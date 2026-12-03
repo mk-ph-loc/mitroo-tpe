@@ -40,6 +40,10 @@ FIXED = {
         ("GEMBIRD EG-UPS-B850 BASIC 850", "UPS"),
         ("CYBER POWER VALUE 800ELCD", "UPS"),
         ("Nezha Inventor's kit for micro:bit", "Ρομποτική / STEM"),
+        ("TP-LINK TG-3269", "Εξάρτημα Η/Υ"),
+        ('GENERIC 2.5" SATA 120GB', "Εξάρτημα Η/Υ"),
+        ("TP-LINK UE200 USB2.0 TO 100MBPS ETHERNET NETWORK ADAPTER", "Εξάρτημα Η/Υ"),
+        ("CISCO SG110 24PORT GIGABIT ETHERNET SWITCH", "Δικτυακός εξοπλισμός"),
         ("ΑΓΝΩΣΤΟ ΑΝΤΙΚΕΙΜΕΝΟ", FALLBACK_CATEGORY),
     ],
 )

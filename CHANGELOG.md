@@ -14,6 +14,9 @@
 - Alembic: `alembic.ini`, `migrations/` και αρχική migration `0001` με CHECK κωδικών (`ΚΤ-nnnnnn`, `ΤΟΠ-nnnn`, τουλάχιστον ένας) και triggers αμεταβλητότητας οριστικών απογραφών (ADR-0009).
 - 45 τεστ σχήματος/περιορισμών (upgrade/downgrade, migrations ≡ models, PRAGMA, UNIQUE, CHECK, FK, triggers, UTC).
 - Domain (M1-T04): `text` (κανονικοποίηση, homoglyphs, `search_key`, ελληνικό `sort_key` με φυσική σειρά αριθμών), `codes` (κανονικοποίηση `ΚΤ-nnnnnn`/`ΤΟΠ-nnnn`, επόμενος τοπικός κωδικός), `model_key` (χωρίς σειριακούς), `categorize` (προεπιλεγμένοι κανόνες με προτεραιότητα, επεξεργάσιμοι), `components` (RAM/CPU/δίσκος/ΛΣ/κάρτες σε δομημένα στοιχεία, σύνοψη μηχανήματος).
+- Seed (M1-T05): `app/services/seed.py` + `tools/seed_db.py` (`--sample` / `--source`, `--db`, `--config`) — χώροι (+ 2 κενοί), κατηγορίες/κανόνες, οριστική απογραφή 233 + 4 υποστοιχεία, assets με συστατικά, events `imported`, audit· μία συναλλαγή, άρνηση σε μη κενή βάση.
+- `app/services/schema.py`: `upgrade_schema()` (alembic upgrade head από κώδικα, FR-SYS-03).
+- Domain: κατηγορία «Εξάρτημα Η/Υ» για υποστοιχεία (κάρτες, δίσκοι, μνήμες) και `extract_serial()` για σειριακούς μέσα στην περιγραφή.
 - `tools/check.sh`: έλεγχος κάλυψης `app/domain` ≥ 70% (NFR-08).
 ### Fixed
 - Κατηγοριοποίηση σε σχέση με το πρωτότυπο parser: UPS «…800ELCD» δεν είναι οθόνη, «USB HUB» είναι αξεσουάρ, η LG 32LG3000 είναι τηλεόραση.

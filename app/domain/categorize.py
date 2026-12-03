@@ -66,6 +66,12 @@ _DEFAULTS: list[tuple[str, str]] = [
         "Σταθμός εργασίας",
         r"VOSTRO \d{4}\b|DC7900|THINKCENTRE|ALTEC|PLATO|QUEST|OPTIPLEX|WORKSTATION|DESKTOP PC",
     ),
+    # Τελευταίο: εξαρτήματα με δικό τους ΚΤ (υποστοιχεία, ADR-0004) — κάρτες, δίσκοι, μνήμες.
+    (
+        "Εξάρτημα Η/Υ",
+        r"NETWORK ADAPTER|ETHERNET|\bNIC\b|TG-\d|\bSATA\b|\bSSD\b|\bHDD\b|\bIDE\b|M\.2|"
+        r"\bDDR\d|SDRAM|DIMM|GEFORCE|RADEON",
+    ),
 ]
 
 DEFAULT_RULES: tuple[CategoryRule, ...] = tuple(

@@ -5,11 +5,11 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from alembic.config import Config as AlembicConfig
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings, load_settings
+from app.services.schema import upgrade_schema
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -40,25 +40,11 @@ def settings(config_file: Path) -> Settings:
     return load_settings(config_file)
 
 
-def alembic_config(db_path: Path) -> AlembicConfig:
-    """Config Alembic που δείχνει σε συγκεκριμένο αρχείο βάσης (χωρίς αλλαγή logging)."""
-    from app.db.session import sqlite_url
-
-    cfg = AlembicConfig(str(REPO_ROOT / "alembic.ini"))
-    cfg.set_main_option("script_location", str(REPO_ROOT / "migrations"))
-    cfg.set_main_option("sqlalchemy.url", sqlite_url(db_path))
-    cfg.attributes["configure_logger"] = False
-    return cfg
-
-
 @pytest.fixture
 def db_path(tmp_path: Path) -> Path:
     """Κενή βάση με εφαρμοσμένες όλες τις migrations (`alembic upgrade head`)."""
-    from alembic import command
-
     path = tmp_path / "db" / "test.db"
-    path.parent.mkdir()
-    command.upgrade(alembic_config(path), "head")
+    upgrade_schema(path)
     return path
 
 

@@ -10,7 +10,7 @@ from sqlalchemy import Engine, create_engine, inspect, text
 
 from app.db.models import Base
 from app.db.session import sqlite_url
-from tests.conftest import alembic_config
+from app.services.schema import alembic_config
 
 CORE_TABLES = {
     "setting",
