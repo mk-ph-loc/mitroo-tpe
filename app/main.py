@@ -9,6 +9,8 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app import __version__
@@ -16,8 +18,14 @@ from app.config import Settings, get_settings
 from app.db.session import make_engine, make_session_factory
 from app.log import setup_logging
 from app.services.auth import LoginThrottle
-from app.web import auth, home
-from app.web.security import SESSION_COOKIE, AuthMiddleware, csrf_protect
+from app.web import assets, auth, home
+from app.web.deps import STATIC_DIR, templates
+from app.web.security import (
+    SESSION_COOKIE,
+    AuthMiddleware,
+    SecurityHeadersMiddleware,
+    csrf_protect,
+)
 
 log = logging.getLogger("app")
 
@@ -46,8 +54,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
     app.state.login_throttle = LoginThrottle()
+    templates.env.globals["app_timezone"] = settings.app.timezone
 
-    # Σειρά: το τελευταίο add_middleware είναι το εξωτερικό → Session πριν από Auth.
+    # Σειρά: το τελευταίο add_middleware είναι το εξωτερικό → Headers ⟶ Session ⟶ Auth.
     app.add_middleware(AuthMiddleware)
     app.add_middleware(
         SessionMiddleware,
@@ -57,6 +66,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         same_site="lax",
         https_only=False,  # μόνο LAN μέσω HTTP (NFR-06)
     )
+    app.add_middleware(SecurityHeadersMiddleware)  # CSP σε κάθε απάντηση, και στις ανακατευθύνσεις
+
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> FileResponse:
+        return FileResponse(STATIC_DIR / "img" / "favicon.svg", media_type="image/svg+xml")
 
     @app.get("/health", include_in_schema=False)
     def health() -> dict[str, object]:
@@ -65,6 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(home.router)
+    app.include_router(assets.router)
 
     log.info(
         "Μητρώο ΤΠΕ %s (%s) — ρυθμίσεις: %s", __version__, settings.app.env, settings.config_file

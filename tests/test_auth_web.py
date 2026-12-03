@@ -2,7 +2,6 @@
 
 import importlib.util
 import re
-from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
 
@@ -10,64 +9,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.db.session import make_engine, make_session_factory
 from app.main import create_app
-from app.services.auth import set_password
-from app.services.schema import upgrade_schema
 from app.web import security
 from app.web.security import SESSION_COOKIE, safe_next
+from tests.web_helpers import PW, Clock, csrf, login
 
-PW = "σωστό-άλογο-42"
 NEW_PW = "καινούριος-κωδικός-7"
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CSRF_RE = re.compile(r'name="csrf_token" value="([^"]+)"')
-
-
-class Clock:
-    def __init__(self) -> None:
-        self.t = 1_800_000_000.0
-
-    def __call__(self) -> float:
-        return self.t
-
-
-@pytest.fixture
-def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
-    c = Clock()
-    monkeypatch.setattr(security, "now", c)
-    return c
-
-
-@pytest.fixture
-def app_settings(settings: Settings) -> Settings:
-    """Ρυθμίσεις dev με migrated βάση και κωδικό διαχειριστή."""
-    upgrade_schema(settings.paths.db)
-    engine = make_engine(settings.paths.db)
-    with make_session_factory(engine)() as s, s.begin():
-        set_password(s, settings, PW, origin="cli")
-    engine.dispose()
-    return settings
-
-
-@pytest.fixture
-def client(app_settings: Settings, clock: Clock) -> Iterator[TestClient]:
-    with TestClient(create_app(app_settings)) as c:
-        yield c
-
-
-def csrf(client: TestClient, path: str = "/login") -> str:
-    m = CSRF_RE.search(client.get(path).text)
-    assert m, f"χωρίς csrf_token στο {path}"
-    return m.group(1)
-
-
-def login(client: TestClient, password: str = PW, next: str = "/", username: str = "admin"):  # type: ignore[no-untyped-def]
-    token = csrf(client)
-    return client.post(
-        "/login",
-        data={"username": username, "password": password, "next": next, "csrf_token": token},
-        follow_redirects=False,
-    )
 
 
 # ── Προστασία σελίδων (FR-AUTH-04) ──

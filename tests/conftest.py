@@ -5,11 +5,13 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings, load_settings
 from app.services.schema import upgrade_schema
+from tests.web_helpers import PW, Clock
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -63,3 +65,37 @@ def session(engine: Engine) -> Iterator[Session]:
 
     with make_session_factory(engine)() as s:
         yield s
+
+
+# ── Εφαρμογή web (M1-T06/T07) ──
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
+    from app.web import security
+
+    c = Clock()
+    monkeypatch.setattr(security, "now", c)
+    return c
+
+
+@pytest.fixture
+def app_settings(settings: Settings) -> Settings:
+    """Ρυθμίσεις dev με migrated βάση και κωδικό διαχειριστή."""
+    from app.db.session import make_engine, make_session_factory
+    from app.services.auth import set_password
+
+    upgrade_schema(settings.paths.db)
+    eng = make_engine(settings.paths.db)
+    with make_session_factory(eng)() as s, s.begin():
+        set_password(s, settings, PW, origin="cli")
+    eng.dispose()
+    return settings
+
+
+@pytest.fixture
+def client(app_settings: Settings, clock: Clock) -> Iterator[TestClient]:
+    from app.main import create_app
+
+    with TestClient(create_app(app_settings)) as c:
+        yield c

@@ -147,3 +147,39 @@ class AuthMiddleware(BaseHTTPMiddleware):
 def _current_fingerprint(request: Request) -> str:
     with request.app.state.session_factory() as db:
         return password_fingerprint(current_password_hash(db, request.app.state.settings))
+
+
+# ── Headers ασφαλείας (NFR-02, NFR-06 — ADR-0011) ──
+
+CONTENT_SECURITY_POLICY = "; ".join(
+    (
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    )
+)
+SECURITY_HEADERS = {
+    "Content-Security-Policy": CONTENT_SECURITY_POLICY,
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "X-Frame-Options": "DENY",
+}
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Προσθέτει CSP κ.λπ. σε κάθε απάντηση: ο browser αρνείται κάθε εξωτερικό πόρο."""
+
+    async def dispatch(
+        self, request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response

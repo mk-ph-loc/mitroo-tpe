@@ -4,23 +4,53 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Μητρώο ΤΠΕ{% endblock %}</title>
-  {# Στυλ, μενού και HTMX έρχονται στο M1-T07 — καμία εξωτερική πηγή (NFR-02). #}
+  {# Όλα τοπικά — κανένα CDN/γραμματοσειρά από internet (NFR-02, CSP default-src 'self'). #}
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/print.css" media="print">
+  <script src="/static/js/htmx.min.js" defer></script>
+  {% block head %}{% endblock %}
 </head>
-<body>
-  <header>
-    <strong>Μητρώο ΤΠΕ</strong>
+<body{% if logged_in %} hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'{% endif %}>
+  <a class="skip-link" href="#main">Μετάβαση στο περιεχόμενο</a>
+  <header class="topbar">
+    <a class="brand" href="/">Μητρώο ΤΠΕ</a>
     {% if logged_in %}
-    <nav>
-      <a href="/">Αρχική</a> ·
-      <a href="/settings/password">Αλλαγή κωδικού</a>
-      <form method="post" action="/logout" style="display:inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button type="submit">Αποσύνδεση</button>
-      </form>
+    <form class="search" method="get" action="{{ search_action }}" role="search">
+      <label class="visually-hidden" for="top-search">Αναζήτηση εξοπλισμού</label>
+      <input id="top-search" type="search" name="q" value="{{ search_q }}"
+             placeholder="Κωδικός, περιγραφή, σειριακός…" autocomplete="off">
+      <button type="submit">Αναζήτηση</button>
+    </form>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <label for="nav-toggle" class="nav-toggle-label">Μενού</label>
+    <nav class="mainnav" aria-label="Κύριο μενού">
+      <ul>
+        {% for item in main_menu %}
+        <li>
+          {% if item.ready %}
+          <a href="{{ item.href }}"{% if item.key == active_section %} aria-current="page" class="active"{% endif %}>{{ item.label }}</a>
+          {% else %}
+          <span class="disabled" aria-disabled="true" title="Έρχεται στην έκδοση {{ item.milestone }}">{{ item.label }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="useractions">
+        <a href="/settings/password">Αλλαγή κωδικού</a>
+        <form method="post" action="/logout" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="linklike">Αποσύνδεση</button>
+        </form>
+      </div>
     </nav>
     {% endif %}
   </header>
-  <main>{% block content %}{% endblock %}</main>
-  <footer><small>mitroo-tpe {{ app_version }}</small></footer>
+  <main id="main" class="{% block main_class %}page{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer"><small>mitroo-tpe {{ app_version }}</small></footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

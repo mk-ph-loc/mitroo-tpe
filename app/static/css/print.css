@@ -1,0 +1,38 @@
+/* Μητρώο ΤΠΕ — εκτύπωση A4 (M1-T07). Φορτώνεται με media="print" μετά το app.css.
+   Τα δελτία/φύλλα ελέγχου (M2-T06, R12) χτίζουν πάνω σε αυτό. */
+
+@page {
+  size: A4;
+  margin: 15mm 12mm 15mm 12mm;
+}
+
+html, body {
+  background: #fff !important;
+  color: #000 !important;
+  font-size: 10.5pt;
+}
+
+.topbar, .mainnav, .search, .skip-link, .nav-toggle, .nav-toggle-label,
+.footer, .toolbar, .no-print, button, .button, .htmx-indicator {
+  display: none !important;
+}
+.print-only { display: block !important; }
+
+main.page { max-width: none; padding: 0; margin: 0; }
+.card, .table-wrap { border: 0; padding: 0; background: none; overflow: visible; }
+
+a { color: #000; text-decoration: none; }
+
+h1 { font-size: 15pt; }
+h2 { font-size: 12.5pt; }
+h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.5pt solid #555; padding: 2pt 4pt; }
+th { background: #e6e6e6 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+thead { display: table-header-group; }   /* επανάληψη κεφαλίδας σε κάθε σελίδα */
+tr, img, .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+tbody tr:hover { background: none; }
+
+.page-break { break-before: page; page-break-before: always; }
+.badge { border: 0.5pt solid #555; background: none !important; color: #000 !important; }

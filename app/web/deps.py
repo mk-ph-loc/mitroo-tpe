@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import Request
 from fastapi.responses import HTMLResponse
@@ -13,10 +15,46 @@ from sqlalchemy.orm import Session
 
 from app import __version__
 from app.config import Settings
+from app.web.menu import MAIN_MENU, SEARCH_ACTION, active_key
 
-TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
+APP_DIR = Path(__file__).resolve().parent.parent
+TEMPLATES_DIR = APP_DIR / "templates"
+STATIC_DIR = APP_DIR / "static"
+DEFAULT_TZ = "Europe/Athens"
+
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 templates.env.globals["app_version"] = __version__
+templates.env.globals["main_menu"] = MAIN_MENU
+templates.env.globals["search_action"] = SEARCH_ACTION
+
+
+def format_date(
+    value: date | datetime | None, tz: str = DEFAULT_TZ, with_time: bool = False
+) -> str:
+    """Εμφάνιση `dd/mm/yyyy` (και `HH:MM`) στη ζώνη της εφαρμογής· naive datetime = UTC."""
+    if value is None:
+        return ""
+    if isinstance(value, datetime):
+        aware = value if value.tzinfo else value.replace(tzinfo=UTC)
+        local = aware.astimezone(ZoneInfo(tz))
+        return local.strftime("%d/%m/%Y %H:%M" if with_time else "%d/%m/%Y")
+    return value.strftime("%d/%m/%Y")
+
+
+def _app_tz() -> str:
+    return str(templates.env.globals.get("app_timezone", DEFAULT_TZ))
+
+
+def _date_filter(value: date | datetime | None) -> str:
+    return format_date(value, _app_tz())
+
+
+def _datetime_filter(value: date | datetime | None) -> str:
+    return format_date(value, _app_tz(), with_time=True)
+
+
+templates.env.filters["date"] = _date_filter
+templates.env.filters["datetime"] = _datetime_filter
 
 
 def get_settings_dep(request: Request) -> Settings:
@@ -33,12 +71,14 @@ def get_db(request: Request) -> Iterator[Session]:
 def render(
     request: Request, template: str, context: dict[str, Any] | None = None, status_code: int = 200
 ) -> HTMLResponse:
-    """Template με κοινά στοιχεία: csrf_token, σύνδεση."""
+    """Template με κοινά στοιχεία: csrf_token, σύνδεση, ενεργή ενότητα μενού, αναζήτηση."""
     from app.web.security import csrf_token, is_authenticated
 
     ctx = {
         "csrf_token": csrf_token(request),
         "logged_in": is_authenticated(request),
+        "active_section": active_key(request.url.path),
+        "search_q": request.query_params.get("q", ""),
         **(context or {}),
     }
     return templates.TemplateResponse(request, template, ctx, status_code=status_code)

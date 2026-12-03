@@ -1,30 +1,30 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T06 (auth μοναδικού διαχειριστή + `tools/reset_password.py`) ☑
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T07 (βάση UI: base.html, μενού, αναζήτηση, app.css, print.css, htmx τοπικά) ☑
 
 ## Έγινε
-- `app/services/auth.py`: argon2id (`hash_password`, `verify_password` σταθερού χρόνου, `rehash_if_needed`), `validate_new_password` (≥ 10, όχι μόνο κενά, όχι = username), `generate_password`, `current_password_hash` (βάση → config → `None`), `set_password` (+ audit `auth/password_set` **χωρίς** hash), `authenticate`, `password_fingerprint`, `LoginThrottle` (5 / 15′ ανά IP).
-- `app/web/security.py`: `AuthMiddleware` **default-deny** (δημόσια: `/health`, `/login`, `/static/`, `/favicon.ico`, `/qr/` αν `public_qr`)· αδράνεια > `session_minutes` → αποσύνδεση (`expired=1`)· αποτύπωμα hash στο session → αλλαγή κωδικού αποσυνδέει τις άλλες συνεδρίες· απαντήσεις: HTML 303 → `/login?next=…`, HTMX 401 + `HX-Redirect`, `/api/` 401 JSON. `csrf_protect` (εξάρτηση όλης της εφαρμογής, πεδίο `csrf_token` ή header `X-CSRF-Token`), `csrf_token()`, `safe_next()`, `login_session()` (νέο session — όχι fixation), `now()` (ρολόι για τεστ).
-- `app/web/auth.py`: `GET/POST /login`, `POST /logout`, `GET/POST /settings/password`. `app/web/home.py`: προσωρινή αρχική `/`. `app/web/deps.py`: `templates`, `render()` (βάζει `csrf_token`, `logged_in`), `get_db`, `get_settings_dep`.
-- `app/main.py`: engine + `session_factory` + `login_throttle` στο `app.state`, `SessionMiddleware` (cookie `mitroo_session`, `max_age = session_minutes`, `SameSite=Lax`, χωρίς `Secure` — HTTP στο LAN), routers, dispose στο lifespan.
-- Templates: `base.html` (λιτό — το M1-T07 το στήνει κανονικά), `auth/login.html`, `auth/password.html`, `home/index.html`.
-- `tools/reset_password.py`: getpass ×2 ή `--generate` (τυπώνει τον κωδικό μία φορά)· `--config`, `--db`· εφαρμόζει migrations.
-- ADR-0010. 02 §6, README (βήμα κωδικού), config.example/dev (σχόλια), CHANGELOG, Roadmap ☑, CONTEXT.
-- Τεστ: `tests/test_auth_service.py`, `tests/test_auth_web.py` (47). Σύνολο 220, πράσινα σε 3.13 και 3.11. Smoke με uvicorn + curl: 303 → login → 303 → αρχική.
-- **Σφάλμα που βρέθηκε και διορθώθηκε:** `hmac.compare_digest` σε `str` με ελληνικούς χαρακτήρες σηκώνει `TypeError` → οι συγκρίσεις γίνονται πλέον σε bytes.
+- `app/web/menu.py`: `MAIN_MENU` (9 ενότητες του docs/05 §1, `ready`/`milestone`), `active_key(path)` (ταίριασμα ανά τμήμα διαδρομής — το `/assetsx` δεν είναι «Εξοπλισμός»), `SEARCH_ACTION = "/assets"`.
+- `app/templates/base.html`: κεφαλίδα (όνομα, αναζήτηση GET `q`, μενού, «Αλλαγή κωδικού», φόρμα αποσύνδεσης POST + `csrf_token`), skip link, `hx-headers` με `X-CSRF-Token` στο `<body>` (μόνο όταν υπάρχει σύνδεση), blocks `title`, `head`, `main_class`, `content`, `scripts`. Μενού κινητού με checkbox + label (χωρίς JS). Ανενεργές ενότητες = `<span aria-disabled>` με tooltip «Έρχεται στην έκδοση vX».
+- `app/static/`: `css/app.css` (μεταβλητές χρωμάτων, κεφαλίδα/μενού, κάρτες, μηνύματα για `role=alert/status`, φόρμες, κουμπιά `.secondary/.danger/.linklike`, πίνακες `.table-wrap`, `.badge`, `.htmx-indicator`, `.print-only`), `css/print.css` (A4, κρύβει κεφαλίδα/μενού/κουμπιά/`.no-print`, `thead` επαναλαμβάνεται, `.page-break`, `.avoid-break`), `js/htmx.min.js` **2.0.11** + `js/VENDOR.md` (άδεια 0BSD, SHA-256), `img/favicon.svg`. Mount `/static`· `GET /favicon.ico` → SVG.
+- `app/web/security.py`: `SecurityHeadersMiddleware` (εξωτερικό) — CSP `default-src 'self'` χωρίς `unsafe-inline`, `nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`. **ADR-0011.**
+- `app/web/deps.py`: globals `main_menu`, `search_action`, `app_timezone` (από config στο `create_app`)· `render()` δίνει `active_section`, `search_q`· `format_date()` + φίλτρα `|date`, `|datetime` (naive = UTC → Europe/Athens, `dd/mm/yyyy`).
+- `app/web/assets.py` + `templates/assets/list.html`: **προσωρινή** `/assets` που δείχνει το `q` — το M1-T08 την αντικαθιστά.
+- Login/αλλαγή κωδικού σε στενή στήλη (`main_class = page narrow`)· αρχική με κάρτα.
+- Τεστ: `tests/test_ui_base.py` (50). Τα fixtures `client`/`app_settings`/`clock` μεταφέρθηκαν στο `conftest.py`, τα `PW`/`Clock`/`csrf`/`login` στο `tests/web_helpers.py`. Σύνολο **270**, `tools/check.sh` πράσινο (3.13). Smoke με uvicorn + curl: 303 → login → `/assets?q=Οθόνη` με ενεργό μενού και CSP.
+- ADR-0011, 02 §6, CHANGELOG, Roadmap ☑, CONTEXT.
 
-## Εξαρτήσεις (αιτιολόγηση)
-- `jinja2` (στοίβα, templates), `argon2-cffi` (στοίβα, FR-AUTH-01).
-- `python-multipart` — απαιτείται από το FastAPI για `Form(...)`.
-- `itsdangerous` — απαιτείται από το Starlette `SessionMiddleware` (υπογεγραμμένο cookie).
+## Εξαρτήσεις
+- Καμία νέα Python εξάρτηση. Το `StaticFiles` είναι του Starlette.
+- Vendored: htmx 2.0.11 (0BSD) — βλ. `app/static/js/VENDOR.md`.
 
 ## Σημειώσεις για επόμενα tasks
-- **M1-T07 (UI):** το `base.html` να κρατήσει τη φόρμα αποσύνδεσης (POST + `csrf_token`) και να βάλει στο `<body>` `hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'` για τα αιτήματα HTMX. Mount `/static` (ήδη δημόσιο στο middleware). Κάθε σελίδα με `render(request, …)`.
-- Νέα routers προστατεύονται αυτόματα· για δημόσια διαδρομή πρέπει ρητή προσθήκη στο `is_public` (π.χ. QR στο M2-T07 κάτω από `/qr/`).
-- Η εφαρμογή δεν εφαρμόζει migrations στην εκκίνηση· τα κάνουν `seed_db.py`, `reset_password.py` και (M1-T10) το deploy.
-- **M1-T10:** η εγκατάσταση να τρέχει `tools/reset_password.py --generate` και να δείχνει τον κωδικό στον χρήστη.
-- Αν μπει ποτέ HTTPS: `https_only=True` στο `SessionMiddleware`.
-- Παραμένει η `DeprecationWarning` της Starlette για `httpx` → `httpx2`.
+- **Κανόνας CSP:** όχι `<script>`/`<style>` inline, όχι `style=`, `onclick=`, `hx-on`. Τα τεστ σαρώνουν όλα τα templates — νέα JS μόνο ως αρχεία στο `static/js/` (π.χ. `plan-editor.js`, `qr-scan.js`). Για δυναμικά μεγέθη/θέσεις (σχεδιάγραμμα M5) χρησιμοποίησε JS που θέτει `element.style` (επιτρέπεται) ή SVG attributes.
+- **M1-T08:** αντικατάστησε το σώμα του `asset_list` και του `assets/list.html`· κράτα το `q` (η αναζήτηση της κεφαλίδας στέλνει εκεί). Τα fragments HTMX στο `templates/partials/` (δημιούργησέ τον). Για πίνακες: `<div class="table-wrap"><table>…`, αριθμοί `td.num`, κατάσταση `.badge ok|warn|danger`, φίλτρα σε `.toolbar`. Σελίδα εκτύπωσης: ό,τι δεν τυπώνεται → `.no-print`.
+- Όταν υλοποιείται ενότητα, άλλαξε `ready=True` στο `menu.py`· το τεστ `test_ready_menu_items_have_pages` ελέγχει ότι η σελίδα υπάρχει.
+- Ημερομηνίες στα templates: `{{ x|date }}` / `{{ x|datetime }}`.
+- Το `test_htmx_is_the_pinned_local_copy` σπάει αν αλλάξει το htmx χωρίς ενημέρωση του `VENDOR.md` και του `HTMX_SHA256`.
+- Δεν έγινε οπτικός έλεγχος σε browser (δεν υπήρχε διαθέσιμος)· να ελεγχθεί η εμφάνιση σε desktop και κινητό στο πρώτο deploy.
+- Από πριν: η εφαρμογή δεν εφαρμόζει migrations στην εκκίνηση· M1-T10 να τρέχει `tools/reset_password.py --generate`· αν μπει HTTPS → `https_only=True`· παραμένει η `DeprecationWarning` της Starlette για `httpx` → `httpx2`.
 
 ## Επόμενο task
-**M1-T07** UI βάση: `base.html`, μενού, αναζήτηση, `app.css`, `print.css`, htmx τοπικά· τεστ ότι κανένα template δεν φορτώνει εξωτερικούς πόρους (`http`).
+**M1-T08** Λίστα ειδών: φίλτρα (χώρος, κατηγορία, κατάσταση, κείμενο), ομαδοποίηση, σελιδοποίηση· καρτέλα είδους (ανάγνωση). Αποδοχή: 233 είδη, φίλτρο «ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1» → 58.

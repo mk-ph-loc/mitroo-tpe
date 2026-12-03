@@ -20,9 +20,16 @@
 - Σύνδεση διαχειριστή (M1-T06, ADR-0010): argon2 hash στη βάση, `/login`, `/logout`, `/settings/password`, session cookie (HttpOnly, SameSite=Lax) με αποσύνδεση λόγω αδράνειας, default-deny προστασία σελίδων, CSRF (φόρμα/`X-CSRF-Token`), ασφαλές `next`, περιορισμός αποτυχημένων προσπαθειών, ακύρωση άλλων συνεδριών σε αλλαγή κωδικού· `tools/reset_password.py` (`--generate`).
 - Βασικά templates (`base.html`, σύνδεση, αλλαγή κωδικού, προσωρινή αρχική).
 - `tools/check.sh`: έλεγχος κάλυψης `app/domain` ≥ 70% (NFR-08).
+- Βάση UI (M1-T07, ADR-0011): `base.html` με κύριο μενού 9 ενοτήτων (ενεργή ενότητα, ανενεργές με την έκδοση που έρχονται), αναζήτηση στην κεφαλίδα (→ `/assets?q=`), responsive μενού χωρίς JS, φόρμα αποσύνδεσης, `hx-headers` με CSRF για HTMX.
+- `static/`: `css/app.css`, `css/print.css` (A4, κρύβει μενού/κουμπιά, επανάληψη κεφαλίδων πινάκων), `js/htmx.min.js` 2.0.11 τοπικά (`VENDOR.md` με SHA-256), favicon· `/favicon.ico`.
+- Headers ασφαλείας σε κάθε απάντηση: CSP `default-src 'self'`, `nosniff`, `Referrer-Policy`, `X-Frame-Options`.
+- Φίλτρα templates `date`/`datetime` (`dd/mm/yyyy`, ζώνη `app.timezone`).
+- Προσωρινή σελίδα `/assets` (δέχεται την αναζήτηση· η λίστα έρχεται στο M1-T08).
+- Τεστ (50): κανένα `http(s)://`/`//` σε templates και CSS, μόνο τοπικά URL στις σελίδες, όχι inline script/style, CSP παντού, μενού, αναζήτηση/escaping, εκτύπωση, ημερομηνίες.
 ### Fixed
 - Κατηγοριοποίηση σε σχέση με το πρωτότυπο parser: UPS «…800ELCD» δεν είναι οθόνη, «USB HUB» είναι αξεσουάρ, η LG 32LG3000 είναι τηλεόραση.
 ### Changed
+- Τα fixtures web (`client`, `app_settings`, `clock`) στο `tests/conftest.py` και τα βοηθητικά σύνδεσης στο `tests/web_helpers.py`.
 - Η εφαρμογή ξεκινά ως factory: `uvicorn --factory app.main:create_app` (οι ρυθμίσεις φορτώνονται στην εκκίνηση, όχι στο import).
 - `config.example.yaml`: νέα κλειδιά `app.env`, `app.timezone`, ενότητα `logging`.
 
