@@ -1,9 +1,11 @@
 # Παράδειγμα — αντιγράψτε στο /etc/mitroo-tpe/config.yaml (ή config.yaml τοπικά, ignored).
 # ΜΗΝ βάζετε πραγματικά στοιχεία σε αυτό το αρχείο.
 app:
-  secret_key: "CHANGE-ME"
+  env: prod               # dev | prod — στο prod απαιτείται τυχαίο secret_key ≥ 32 χαρακτήρων
+  secret_key: "CHANGE-ME"  # π.χ. python3 -c "import secrets; print(secrets.token_urlsafe(48))"
   session_minutes: 120
   base_url: "http://192.0.2.60:8000"
+  timezone: Europe/Athens
   public_qr: true          # η σελίδα QR είναι ανοιχτή στο LAN χωρίς σύνδεση (απόφαση 2026-12-03)
 admin:
   username: admin
@@ -19,3 +21,10 @@ school:
   lab_manager: "<Ονοματεπώνυμο>"
 backup: { keep_daily: 14, keep_weekly: 8 }
 uploads: { max_mb: 15 }
+logging:
+  level: INFO             # DEBUG | INFO | WARNING | ERROR
+  file:                   # κενό → μόνο stderr/journald· π.χ. /var/lib/mitroo-tpe/log/app.log (εγγράψιμο από το systemd)
+  max_kb: 1024
+  backups: 5
+# Οποιοδήποτε κλειδί αντικαθίσταται από μεταβλητή περιβάλλοντος MITROO_<ΕΝΟΤΗΤΑ>__<ΚΛΕΙΔΙ>,
+# π.χ. MITROO_APP__SECRET_KEY. Άλλο αρχείο ρυθμίσεων: MITROO_CONFIG=/διαδρομή/config.yaml

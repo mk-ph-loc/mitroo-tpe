@@ -5,23 +5,20 @@ import re
 from fastapi.testclient import TestClient
 
 import app as app_pkg
+from app.config import Settings
 from app.main import create_app
 
 
-def _client() -> TestClient:
-    return TestClient(create_app())
-
-
-def test_health_returns_ok_and_version() -> None:
+def test_health_returns_ok_and_version(settings: Settings) -> None:
     """FR-SYS-07: το `/health` επιστρέφει `{"ok": true, "version": …}`."""
-    resp = _client().get("/health")
+    resp = TestClient(create_app(settings)).get("/health")
     assert resp.status_code == 200
     assert resp.json() == {"ok": True, "version": app_pkg.__version__}
 
 
-def test_health_open_without_login() -> None:
+def test_health_open_without_login(settings: Settings) -> None:
     """FR-AUTH-04: το `/health` είναι προσβάσιμο χωρίς σύνδεση/cookies."""
-    client = _client()
+    client = TestClient(create_app(settings))
     client.cookies.clear()
     resp = client.get("/health", follow_redirects=False)
     assert resp.status_code == 200
@@ -33,8 +30,13 @@ def test_version_is_pep440() -> None:
     assert re.fullmatch(r"\d+\.\d+\.\d+((a|b|rc)\d+)?(\.post\d+)?(\.dev\d+)?", app_pkg.__version__)
 
 
-def test_api_docs_disabled() -> None:
+def test_api_docs_disabled(settings: Settings) -> None:
     """NFR-06: χωρίς δημόσια τεκμηρίωση API (/docs, /openapi.json)."""
-    client = _client()
+    client = TestClient(create_app(settings))
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404
+
+
+def test_app_keeps_settings(settings: Settings) -> None:
+    """Η εφαρμογή κρατά τις ρυθμίσεις στο `app.state` για τα routers."""
+    assert create_app(settings).state.settings is settings

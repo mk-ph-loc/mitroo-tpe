@@ -16,8 +16,10 @@
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 git config core.hooksPath .githooks
 tools/check.sh                                   # ευαίσθητα, ruff, mypy, pytest
-.venv/bin/uvicorn app.main:app --reload          # http://127.0.0.1:8000/health
+MITROO_CONFIG=config.dev.yaml .venv/bin/uvicorn --factory app.main:create_app --reload   # http://127.0.0.1:8000/health
 ```
+
+Ρυθμίσεις: `config.dev.yaml` για ανάπτυξη· στην παραγωγή `/etc/mitroo-tpe/config.yaml` (πρότυπο: `config.example.yaml`). Κάθε κλειδί αντικαθίσταται από `MITROO_<ΕΝΟΤΗΤΑ>__<ΚΛΕΙΔΙ>`.
 
 ## Δεδομένα εκκίνησης
 Τα πραγματικά δεδομένα της σχολικής μονάδας **δεν ανεβαίνουν στο git**: ζουν στο `private/` (ignored).

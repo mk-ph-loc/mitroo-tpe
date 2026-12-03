@@ -2,3 +2,5 @@
 # Οι υπόλοιπες (SQLAlchemy, Alembic, Jinja2 κ.λπ.) προστίθενται στο task που τις χρειάζεται.
 fastapi>=0.115,<1
 uvicorn>=0.30
+pydantic-settings>=2.4   # ρυθμίσεις (YamlConfigSettingsSource)
+PyYAML>=6                # ανάγνωση config.yaml (απαιτείται από το YamlConfigSettingsSource)

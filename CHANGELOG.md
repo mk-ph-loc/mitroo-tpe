@@ -7,6 +7,12 @@
 - Τεστ pytest για `/health` και έκδοση (FR-AUTH-04, FR-SYS-07).
 - `tools/check.sh`: check_sensitive, ruff check, ruff format --check, mypy (domain), pytest.
 - GitHub Action: job `tests` σε Python 3.11 και 3.13 (`tools/check.sh`).
+- Ρυθμίσεις (M1-T02): `app/config.py` με pydantic-settings από YAML, υπερισχύ μεταβλητών `MITROO_<ΕΝΟΤΗΤΑ>__<ΚΛΕΙΔΙ>`, εύρεση αρχείου (`MITROO_CONFIG` → `./config.yaml` → `/etc/mitroo-tpe/config.yaml`), απόρριψη άγνωστων κλειδιών, έλεγχος secret στην παραγωγή, ελληνικά μηνύματα σφάλματος.
+- Logging (M1-T02): `app/log.py` — stderr (journald) και προαιρετικό αρχείο με εναλλαγή, ενότητα `logging:` στο config.
+- `config.dev.yaml` για ανάπτυξη (διαδρομές στο ignored `var/`).
+### Changed
+- Η εφαρμογή ξεκινά ως factory: `uvicorn --factory app.main:create_app` (οι ρυθμίσεις φορτώνονται στην εκκίνηση, όχι στο import).
+- `config.example.yaml`: νέα κλειδιά `app.env`, `app.timezone`, ενότητα `logging`.
 
 ## [docs-0.0.3] – 2026-12-03
 ### Changed

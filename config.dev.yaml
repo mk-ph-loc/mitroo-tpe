@@ -1,0 +1,22 @@
+# Ρυθμίσεις ανάπτυξης (στο git — ΧΩΡΙΣ πραγματικά στοιχεία).
+# Χρήση: MITROO_CONFIG=config.dev.yaml .venv/bin/uvicorn --factory app.main:create_app --reload
+# Οι σχετικές διαδρομές λύνονται ως προς τον φάκελο αυτού του αρχείου· το var/ είναι ignored.
+app:
+  env: dev
+  secret_key: "dev-only-not-secret"
+  session_minutes: 480
+  base_url: "http://127.0.0.1:8000"
+  public_qr: true
+admin:
+  username: admin
+  password_hash: ""        # ορίζεται με tools/reset_password.py (M1-T06)
+paths:
+  db: var/mitroo.db
+  files: var/files
+  backups: var/backups
+school:
+  name: "Δοκιμαστικό Γυμνάσιο"
+  dde: "Δ.Δ.Ε. Δοκιμής"
+logging:
+  level: DEBUG
+  file: var/log/mitroo-tpe.log
