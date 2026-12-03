@@ -1,0 +1,3316 @@
+{
+ "meta": {
+  "inventory_no": "999",
+  "inventory_date": "13/12/2024",
+  "school": "ΗΜΕΡΗΣΙΟ ΓΥΜΝΑΣΙΟ ΔΟΚΙΜΩΝ"
+ },
+ "items": [
+  {
+   "code": "ΚΤ-900001",
+   "description": "LENOVO B50-50 15.6''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "GENERIC DDR3 SDRAM 4GB 1600MHz",
+    "WINDOWS 10 HOME 64bit",
+    "INTEL 5005U CORE i3 2 GHz",
+    "GENERIC 2.5\" SATA 120GB"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO B50-50 15.6''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900002",
+   "description": "HP COMPAQ DC7900",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "WINDOWS VISTA BUSINESS",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "HP COMPAQ DC7900"
+  },
+  {
+   "code": "ΚΤ-900003",
+   "description": "HP COMPAQ DC7900",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "WINDOWS VISTA BUSINESS",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "HP COMPAQ DC7900"
+  },
+  {
+   "code": "ΚΤ-900004",
+   "description": "LENOVO THINKCENTRE M58 USFF",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "WINDOWS 7 PROFFESIONAL 64bit",
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "LENOVO THINKCENTRE M58 USFF"
+  },
+  {
+   "code": "ΚΤ-900005",
+   "description": "LENOVO THINKCENTRE M58 USFF",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "WINDOWS 7 PROFFESIONAL 64bit",
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "LENOVO THINKCENTRE M58 USFF"
+  },
+  {
+   "code": "ΚΤ-900006",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900007",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900008",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900009",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900010",
+   "description": "NOD KBD-004",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "NOD KBD-004"
+  },
+  {
+   "code": "ΚΤ-900011",
+   "description": "NOD KBD-004",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "NOD KBD-004"
+  },
+  {
+   "code": "ΚΤ-900012",
+   "description": "LEGO MINDSTORMS",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "LEGO MINDSTORMS"
+  },
+  {
+   "code": "ΚΤ-900013",
+   "description": "LEGO MINDSTORMS EDUCATION EV3",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "45544"
+   ],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "LEGO MINDSTORMS EDUCATION EV3 45544"
+  },
+  {
+   "code": "ΚΤ-900014",
+   "description": "CONCEPTUM RD-819",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "CONCEPTUM RD-819"
+  },
+  {
+   "code": "ΚΤ-900015",
+   "description": "ZTE SPEEDPORT ENTRY 2i ADSL",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "ZTE SPEEDPORT ENTRY 2i ADSL"
+  },
+  {
+   "code": "ΚΤ-900016",
+   "description": "DELL KB216t",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "DELL KB216t"
+  },
+  {
+   "code": "ΚΤ-900017",
+   "description": "DELL KB216t",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "DELL KB216t"
+  },
+  {
+   "code": "ΚΤ-900018",
+   "description": "DELL KB216t",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "DELL KB216t"
+  },
+  {
+   "code": "ΚΤ-900019",
+   "description": "DELL KB216t",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "DELL KB216t"
+  },
+  {
+   "code": "ΚΤ-900020",
+   "description": "DELL KB216t",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "DELL KB216t"
+  },
+  {
+   "code": "ΚΤ-900021",
+   "description": "DELL MS116t1 USB",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL MS116t1 USB"
+  },
+  {
+   "code": "ΚΤ-900022",
+   "description": "DELL MS116t1 USB",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL MS116t1 USB"
+  },
+  {
+   "code": "ΚΤ-900023",
+   "description": "DELL MS116t1 USB",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL MS116t1 USB"
+  },
+  {
+   "code": "ΚΤ-900024",
+   "description": "DELL MS116t1 USB",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL MS116t1 USB"
+  },
+  {
+   "code": "ΚΤ-900025",
+   "description": "DELL MS116t1 USB",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL MS116t1 USB"
+  },
+  {
+   "code": "ΚΤ-900026",
+   "description": "DELL VOSTRO 3681",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "GENERIC DDR4 SDRAM 8GB",
+    "INTEL 10400 CORE i5 2.9 GHz",
+    "SK HYNIX BC511 M.2 2280 SSD 256GB",
+    "WINDOWS 10 PRO 64bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 3681"
+  },
+  {
+   "code": "ΚΤ-900027",
+   "description": "DELL VOSTRO 3681",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "GENERIC DDR4 SDRAM 8GB",
+    "INTEL 10400 CORE i5 2.9 GHz",
+    "SK HYNIX BC511 M.2 2280 SSD 256GB",
+    "WINDOWS 10 PRO 64bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 3681"
+  },
+  {
+   "code": "ΚΤ-900028",
+   "description": "DELL VOSTRO 3681",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "GENERIC DDR4 SDRAM 8GB",
+    "INTEL 10400 CORE i5 2.9 GHz",
+    "SK HYNIX BC511 M.2 2280 SSD 256GB",
+    "WINDOWS 10 PRO 64bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 3681"
+  },
+  {
+   "code": "ΚΤ-900029",
+   "description": "DELL VOSTRO 3681",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "GENERIC DDR4 SDRAM 8GB",
+    "INTEL 10400 CORE i5 2.9 GHz",
+    "SK HYNIX BC511 M.2 2280 SSD 256GB",
+    "WINDOWS 10 PRO 64bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 3681"
+  },
+  {
+   "code": "ΚΤ-900030",
+   "description": "DELL VOSTRO 3681",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [
+    "GENERIC DDR4 SDRAM 8GB",
+    "INTEL 10400 CORE i5 2.9 GHz",
+    "SK HYNIX BC511 M.2 2280 SSD 256GB",
+    "WINDOWS 10 PRO 64bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 3681"
+  },
+  {
+   "code": "ΚΤ-900031",
+   "description": "DELL E2421HN FHD 24''",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "DELL E2421HN FHD 24''"
+  },
+  {
+   "code": "ΚΤ-900032",
+   "description": "DELL E2421HN FHD 24''",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "DELL E2421HN FHD 24''"
+  },
+  {
+   "code": "ΚΤ-900033",
+   "description": "DELL E2421HN FHD 24''",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "DELL E2421HN FHD 24''"
+  },
+  {
+   "code": "ΚΤ-900034",
+   "description": "DELL E2421HN FHD 24''",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "DELL E2421HN FHD 24''"
+  },
+  {
+   "code": "ΚΤ-900035",
+   "description": "DELL E2421HN FHD 24''",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "DELL E2421HN FHD 24''"
+  },
+  {
+   "code": "ΚΤ-900036",
+   "description": "LOGITECH S120 BLACK",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH S120 BLACK"
+  },
+  {
+   "code": "ΚΤ-900037",
+   "description": "LOGITECH S120 BLACK",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH S120 BLACK"
+  },
+  {
+   "code": "ΚΤ-900038",
+   "description": "LOGITECH S120 BLACK",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH S120 BLACK"
+  },
+  {
+   "code": "ΚΤ-900039",
+   "description": "LOGITECH S120 BLACK",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH S120 BLACK"
+  },
+  {
+   "code": "ΚΤ-900040",
+   "description": "LOGITECH S120 BLACK",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH S120 BLACK"
+  },
+  {
+   "code": "ΚΤ-900041",
+   "description": "TL-SG1005D 5port GIGABIT DESKTOP",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "TL-SG1005D 5port GIGABIT DESKTOP"
+  },
+  {
+   "code": "ΚΤ-900042",
+   "description": "TL-SG1024D 24Port RACKMOUNT",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "TL-SG1024D 24Port RACKMOUNT"
+  },
+  {
+   "code": "ΚΤ-900043",
+   "description": "Nezha Inventor's kit for micro:bit",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "SN00000001"
+   ],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "SN00000001",
+   "description_full": "Nezha Inventor's kit for micro:bit"
+  },
+  {
+   "code": "ΚΤ-900044",
+   "description": "Nezha Inventor's kit for micro:bit",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "Nezha Inventor's kit for micro:bit"
+  },
+  {
+   "code": "ΚΤ-900045",
+   "description": "Nezha Inventor's kit for micro:bit",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "Nezha Inventor's kit for micro:bit"
+  },
+  {
+   "code": "ΚΤ-900046",
+   "description": "POLYTECH S2.1 & S2.2",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH S2.1 & S2.2"
+  },
+  {
+   "code": "ΚΤ-900047",
+   "description": "POLYTECH S2.1 & S2.2",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH S2.1 & S2.2"
+  },
+  {
+   "code": "ΚΤ-900048",
+   "description": "POLYTECH S2.1 & S2.2",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH S2.1 & S2.2"
+  },
+  {
+   "code": "ΚΤ-900049",
+   "description": "POLYTECH S2.1 & S2.2",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH S2.1 & S2.2"
+  },
+  {
+   "code": "ΚΤ-900050",
+   "description": "POLYTECH S2.1 & S2.2",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH S2.1 & S2.2"
+  },
+  {
+   "code": "ΚΤ-900051",
+   "description": "POLYTECH S2.1 & S2.2",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH S2.1 & S2.2"
+  },
+  {
+   "code": "ΚΤ-900052",
+   "description": "POLYTECH S2.1 & S2.2",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH S2.1 & S2.2"
+  },
+  {
+   "code": "ΚΤ-900053",
+   "description": "POLYTECH R4 / STEM KC13+",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH R4 / STEM KC13+"
+  },
+  {
+   "code": "ΚΤ-900054",
+   "description": "POLYTECH R4 / STEM KC13+",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH R4 / STEM KC13+"
+  },
+  {
+   "code": "ΚΤ-900055",
+   "description": "POLYTECH R4 / STEM KC13+",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH R4 / STEM KC13+"
+  },
+  {
+   "code": "ΚΤ-900056",
+   "description": "POLYTECH R4 / STEM KC13+",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH R4 / STEM KC13+"
+  },
+  {
+   "code": "ΚΤ-900057",
+   "description": "POLYTECH R4 / STEM KC13+",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH R4 / STEM KC13+"
+  },
+  {
+   "code": "ΚΤ-900058",
+   "description": "POLYTECH R4 / STEM KC13+",
+   "quantity": 1,
+   "location": "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "POLYTECH R4 / STEM KC13+"
+  },
+  {
+   "code": "ΚΤ-900059",
+   "description": "EPSON EB 685Wi",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΕΚΔΗΛΩΣΕΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Βιντεοπροβολέας",
+   "serial_candidate": "",
+   "description_full": "EPSON EB 685Wi"
+  },
+  {
+   "code": "ΚΤ-900060",
+   "description": "DELL S2319H LCD 23''",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΕΚΔΗΛΩΣΕΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "DELL S2319H LCD 23''"
+  },
+  {
+   "code": "ΚΤ-900061",
+   "description": "DELL VOSTRO 3670",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΕΚΔΗΛΩΣΕΩΝ",
+   "components": [
+    "UBUNTU LINUX",
+    "GENERIC 2.5\" SATA 1TB",
+    "WINDOWS 10 HOME 64bit",
+    "GENERIC SO DIMM DDR4 4GB 1866MHz",
+    "INTEL 8100 CORE i3 3.6 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 3670"
+  },
+  {
+   "code": "ΚΤ-900062",
+   "description": "GENERIC ΠΛΗΚΤΡΟΛΟΓΙΟ",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΕΚΔΗΛΩΣΕΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "GENERIC ΠΛΗΚΤΡΟΛΟΓΙΟ"
+  },
+  {
+   "code": "ΚΤ-900063",
+   "description": "SKYTEC STWM712C",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΕΚΔΗΛΩΣΕΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "SKYTEC STWM712C"
+  },
+  {
+   "code": "ΚΤ-900064",
+   "description": "LOGITECH Z333",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΕΚΔΗΛΩΣΕΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH Z333"
+  },
+  {
+   "code": "ΚΤ-900065",
+   "description": "DELL S2319H LCD 23''",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΠΡΟΒΟΛΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "DELL S2319H LCD 23''"
+  },
+  {
+   "code": "ΚΤ-900066",
+   "description": "DELL VOSTRO 3670",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΠΡΟΒΟΛΩΝ",
+   "components": [
+    "UBUNTU LINUX",
+    "GENERIC 2.5\" SATA 1TB",
+    "WINDOWS 10 HOME 64bit",
+    "GENERIC SO DIMM DDR4 4GB 1866MHz",
+    "INTEL 8100 CORE i3 3.6 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 3670"
+  },
+  {
+   "code": "ΚΤ-900067",
+   "description": "DELL OPTICAL USB",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΠΡΟΒΟΛΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL OPTICAL USB"
+  },
+  {
+   "code": "ΚΤ-900068",
+   "description": "EPSON WORKFORCE AL-M310DN LASER",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΠΡΟΒΟΛΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Εκτυπωτής / Πολυμηχάνημα",
+   "serial_candidate": "",
+   "description_full": "EPSON WORKFORCE AL-M310DN LASER"
+  },
+  {
+   "code": "ΚΤ-900069",
+   "description": "GENERIC ΠΛΗΚΤΡΟΛΟΓΙΟ",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΠΡΟΒΟΛΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "GENERIC ΠΛΗΚΤΡΟΛΟΓΙΟ"
+  },
+  {
+   "code": "ΚΤ-900070",
+   "description": "VIEWSONIC PA502S",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΠΡΟΒΟΛΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Βιντεοπροβολέας",
+   "serial_candidate": "",
+   "description_full": "VIEWSONIC PA502S"
+  },
+  {
+   "code": "ΚΤ-900071",
+   "description": "LOGITECH Z313",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ ΠΡΟΒΟΛΩΝ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH Z313"
+  },
+  {
+   "code": "ΚΤ-900072",
+   "description": "IBM System x3400",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "INTEL 3065 XEON 2.33 GHz",
+    "EDUBUNTU LINUX",
+    "GENERIC 3.5\" SATA 250GB",
+    "GENERIC 3.5\" SATA 250GB",
+    "GENERIC 3.5\" SATA 250GB",
+    "GENERIC DDR2 SDRAM 2GB 666MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Server",
+   "serial_candidate": "",
+   "description_full": "IBM System x3400"
+  },
+  {
+   "code": "ΚΤ-900073",
+   "description": "LENOVO THINKPAD X220 12.5''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC DDR2 SDRAM 1GB 333MHz",
+    "WINDOWS XP PROFESSIONAL 32bit",
+    "FUJITSU MHW2120BH 2.5\" SATA 120GB",
+    "INTEL L7500 CORE 2 DUO 1.6 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO THINKPAD X220 12.5''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900074",
+   "description": "LENOVO THINKPAD X220 12.5''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC DDR2 SDRAM 1GB 333MHz",
+    "WINDOWS XP PROFESSIONAL 32bit",
+    "FUJITSU MHW2120BH 2.5\" SATA 120GB",
+    "INTEL L7500 CORE 2 DUO 1.6 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO THINKPAD X220 12.5''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900075",
+   "description": "LENOVO THINKPAD X220 12.5''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC DDR2 SDRAM 1GB 333MHz",
+    "WINDOWS XP PROFESSIONAL 32bit",
+    "FUJITSU MHW2120BH 2.5\" SATA 120GB",
+    "INTEL L7500 CORE 2 DUO 1.6 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO THINKPAD X220 12.5''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900076",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900077",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900078",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900079",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900080",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900081",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900082",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900083",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900084",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900085",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900086",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900087",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900088",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900089",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900090",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900091",
+   "description": "HP PHOTOSMART C6380 MULTIFUNCTION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Εκτυπωτής / Πολυμηχάνημα",
+   "serial_candidate": "",
+   "description_full": "HP PHOTOSMART C6380 MULTIFUNCTION"
+  },
+  {
+   "code": "ΚΤ-900092",
+   "description": "CISCO WAP 200",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "CISCO WAP 200"
+  },
+  {
+   "code": "ΚΤ-900093",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900094",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900095",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900096",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900097",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900098",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900099",
+   "description": "LENOVO IDEAPAD S10e 10.1''' NETBOOK",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "WD SCORPIO BLUE 2.5\" SATA 160GB",
+    "GENERIC DDR2 SDRAM 1GB 266MHz",
+    "INTEL N270 ATOM 1.6 GHz",
+    "WINDOWS XP HOME 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO IDEAPAD S10e 10.1''' NETBOOK"
+  },
+  {
+   "code": "ΚΤ-900100",
+   "description": "QUEST XPAND P4",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC RAM SO DIMM 1GB 666MHz",
+    "INTEL PENTIUM IV 3 GHz",
+    "GENERIC 3.5\" ATA 80GB",
+    "WINDOWS XP PROFESSIONAL 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "QUEST XPAND P4"
+  },
+  {
+   "code": "ΚΤ-900101",
+   "description": "PHILIPS 170C LCD 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS 170C LCD 17''"
+  },
+  {
+   "code": "ΚΤ-900102",
+   "description": "PLATO PC P4",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "SEAGATE 3.5\" IDE 250GB",
+    "WINDOWS XP PROFESSIONAL 32bit",
+    "INTEL PENTIUM IV 2.4 GHz",
+    "GENERIC RAM SO DIMM 1GB 666MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "PLATO PC P4"
+  },
+  {
+   "code": "ΚΤ-900103",
+   "description": "Olivetti Simple-way INKJET",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Εκτυπωτής / Πολυμηχάνημα",
+   "serial_candidate": "",
+   "description_full": "Olivetti Simple-way INKJET"
+  },
+  {
+   "code": "ΚΤ-900104",
+   "description": "SAMSUNG SYNCMASTER 172V LCD 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG SYNCMASTER 172V LCD 17''"
+  },
+  {
+   "code": "ΚΤ-900105",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900106",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900107",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900108",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900109",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900110",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900111",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900112",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900113",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900114",
+   "description": "Fujitsu Siemens Scaleo C792 CRT 17''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Fujitsu Siemens Scaleo C792 CRT 17''"
+  },
+  {
+   "code": "ΚΤ-900115",
+   "description": "ALTEC 1C.8024.900",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "GENERIC SDRAM 256MB 133MHz",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "WINDOWS SERVER 2000 32bit",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC 1C.8024.900"
+  },
+  {
+   "code": "ΚΤ-900116",
+   "description": "HP LASERJET 1200 LASER",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Εκτυπωτής / Πολυμηχάνημα",
+   "serial_candidate": "",
+   "description_full": "HP LASERJET 1200 LASER"
+  },
+  {
+   "code": "ΚΤ-900117",
+   "description": "ALTEC WORKSTATION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "WINDOWS 2000 PROFESSIONAL 32bit",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC WORKSTATION"
+  },
+  {
+   "code": "ΚΤ-900118",
+   "description": "ALTEC WORKSTATION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "WINDOWS 2000 PROFESSIONAL 32bit",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC WORKSTATION"
+  },
+  {
+   "code": "ΚΤ-900119",
+   "description": "ALTEC WORKSTATION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "WINDOWS 2000 PROFESSIONAL 32bit",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC WORKSTATION"
+  },
+  {
+   "code": "ΚΤ-900120",
+   "description": "ALTEC WORKSTATION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "WINDOWS 2000 PROFESSIONAL 32bit",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC WORKSTATION"
+  },
+  {
+   "code": "ΚΤ-900121",
+   "description": "ALTEC WORKSTATION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "WINDOWS 2000 PROFESSIONAL 32bit",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC WORKSTATION"
+  },
+  {
+   "code": "ΚΤ-900122",
+   "description": "ALTEC WORKSTATION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "WINDOWS 2000 PROFESSIONAL 32bit",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC WORKSTATION"
+  },
+  {
+   "code": "ΚΤ-900123",
+   "description": "ALTEC WORKSTATION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "WINDOWS 2000 PROFESSIONAL 32bit",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC WORKSTATION"
+  },
+  {
+   "code": "ΚΤ-900124",
+   "description": "ALTEC WORKSTATION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "WINDOWS 2000 PROFESSIONAL 32bit",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC WORKSTATION"
+  },
+  {
+   "code": "ΚΤ-900125",
+   "description": "ALTEC WORKSTATION",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "GENERIC SDRAM 256MB 133MHz",
+    "WINDOWS 2000 PROFESSIONAL 32bit",
+    "MAXTOR HDD 3.5\" IDE < 40 GB",
+    "INTEL PENTIUM IV 2.4 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "ALTEC WORKSTATION"
+  },
+  {
+   "code": "ΚΤ-900126",
+   "description": "3COM OFFICECONNECT DUAL SPEED HUB",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "16"
+   ],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "3COM OFFICECONNECT DUAL SPEED HUB 16"
+  },
+  {
+   "code": "ΚΤ-900127",
+   "description": "HP SCANJET 4500C",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Σαρωτής",
+   "serial_candidate": "",
+   "description_full": "HP SCANJET 4500C"
+  },
+  {
+   "code": "ΚΤ-900128",
+   "description": "ESPERANZA EP115W RITMO BLUETOOTH",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "ESPERANZA EP115W RITMO BLUETOOTH"
+  },
+  {
+   "code": "ΚΤ-900129",
+   "description": "SANDBERG 440-67 MHL-HDMI",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Αξεσουάρ / Αποθήκευση",
+   "serial_candidate": "",
+   "description_full": "SANDBERG 440-67 MHL-HDMI"
+  },
+  {
+   "code": "ΚΤ-900130",
+   "description": "SANDISK ULTRA FLAIR FLASH 32 GB",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Αξεσουάρ / Αποθήκευση",
+   "serial_candidate": "",
+   "description_full": "SANDISK ULTRA FLAIR FLASH 32 GB"
+  },
+  {
+   "code": "ΚΤ-900131",
+   "description": "REEKIN 4-PORT USB HUB JAVELIN",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "REEKIN 4-PORT USB HUB JAVELIN"
+  },
+  {
+   "code": "ΚΤ-900132",
+   "description": "HP COMPAQ DC7900",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "WINDOWS VISTA BUSINESS",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "HP COMPAQ DC7900"
+  },
+  {
+   "code": "ΚΤ-900133",
+   "description": "HP COMPAQ DC7900",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "WINDOWS VISTA BUSINESS",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "HP COMPAQ DC7900"
+  },
+  {
+   "code": "ΚΤ-900134",
+   "description": "HP COMPAQ DC7900",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "WINDOWS VISTA BUSINESS",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "HP COMPAQ DC7900"
+  },
+  {
+   "code": "ΚΤ-900135",
+   "description": "HP COMPAQ DC7900",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "WINDOWS VISTA BUSINESS",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "HP COMPAQ DC7900"
+  },
+  {
+   "code": "ΚΤ-900136",
+   "description": "HP COMPAQ DC7900",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "WINDOWS VISTA BUSINESS",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "HP COMPAQ DC7900"
+  },
+  {
+   "code": "ΚΤ-900137",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900138",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900139",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900140",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900141",
+   "description": "GEMBIRD EG-UPS-B850 BASIC 850",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "UPS",
+   "serial_candidate": "",
+   "description_full": "GEMBIRD EG-UPS-B850 BASIC 850"
+  },
+  {
+   "code": "ΚΤ-900142",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900143",
+   "description": "PHILIPS BRILLIANCE 190P LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "PHILIPS BRILLIANCE 190P LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900144",
+   "description": "NOD KBD-004",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "NOD KBD-004"
+  },
+  {
+   "code": "ΚΤ-900145",
+   "description": "NOD KBD-004",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "NOD KBD-004"
+  },
+  {
+   "code": "ΚΤ-900146",
+   "description": "DELL OPTICAL USB",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL OPTICAL USB"
+  },
+  {
+   "code": "ΚΤ-900147",
+   "description": "DELL OPTICAL USB",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL OPTICAL USB"
+  },
+  {
+   "code": "ΚΤ-900148",
+   "description": "DELL OPTICAL USB",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL OPTICAL USB"
+  },
+  {
+   "code": "ΚΤ-900149",
+   "description": "RASPBERRY ZERO MODULE",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "RASPBERRY ZERO MODULE"
+  },
+  {
+   "code": "ΚΤ-900150",
+   "description": "RASPBERRY ZERO MODULE",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ρομποτική / STEM",
+   "serial_candidate": "",
+   "description_full": "RASPBERRY ZERO MODULE"
+  },
+  {
+   "code": "ΚΤ-900151",
+   "description": "CYBER POWER VALUE 800ELCD",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "CYBER POWER VALUE 800ELCD"
+  },
+  {
+   "code": "ΚΤ-900152",
+   "description": "LinkSys EZXS88W 8PORT",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "LinkSys EZXS88W 8PORT"
+  },
+  {
+   "code": "ΚΤ-900153",
+   "description": "KONICA MINOLTA BIZHUB-282 LASER",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "MULTIFUNCTION"
+   ],
+   "category": "Εκτυπωτής / Πολυμηχάνημα",
+   "serial_candidate": "",
+   "description_full": "KONICA MINOLTA BIZHUB-282 LASER MULTIFUNCTION"
+  },
+  {
+   "code": "ΚΤ-900154",
+   "description": "CISCO SRW2008P 8-PORT GIGABIT",
+   "quantity": 1,
+   "location": "ΑΠΟΘΗΚΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "CISCO SRW2008P 8-PORT GIGABIT"
+  },
+  {
+   "code": "ΚΤ-900155",
+   "description": "LENOVO G560-L 15.6''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΕΚΦΕ 1",
+   "components": [
+    "GENERIC HDD SATA 320GB",
+    "GENERIC DDR3 SDRAM 1GB 1066MHz",
+    "GENERIC DDR3 SDRAM 1GB 1066MHz",
+    "WINDOWS 7 PROFFESIONAL 64bit",
+    "INTEL P6100 PENTIUM DUAL CORE 2 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "LENOVO G560-L 15.6''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900156",
+   "description": "EPSON EB-X6",
+   "quantity": 1,
+   "location": "ΕΚΦΕ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Βιντεοπροβολέας",
+   "serial_candidate": "",
+   "description_full": "EPSON EB-X6"
+  },
+  {
+   "code": "ΚΤ-900157",
+   "description": "LOGITECH Z313",
+   "quantity": 1,
+   "location": "ΕΚΦΕ 1",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH Z313"
+  },
+  {
+   "code": "ΚΤ-900158",
+   "description": "HP ELITEBOOK 840 G6 14''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΕΚΦΕ 1",
+   "components": [
+    "INTEL 8365U CORE i5 1.6 GHz",
+    "MICROSOFT WINDOWS 11 PROFESIONAL 64bit",
+    "GENERIC 2.5\" SATA 120GB",
+    "GENERIC DDR4 SDRAM 8GB 2400MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "HP ELITEBOOK 840 G6 14''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900159",
+   "description": "HP ELITEBOOK 840 G6 14''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΕΚΦΕ 1",
+   "components": [
+    "INTEL 8365U CORE i5 1.6 GHz",
+    "MICROSOFT WINDOWS 11 PROFESIONAL 64bit",
+    "GENERIC 2.5\" SATA 120GB",
+    "GENERIC DDR4 SDRAM 8GB 2400MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "HP ELITEBOOK 840 G6 14''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900160",
+   "description": "HP ELITEBOOK 840 G6 14''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΕΚΦΕ 1",
+   "components": [
+    "INTEL 8365U CORE i5 1.6 GHz",
+    "MICROSOFT WINDOWS 11 PROFESIONAL 64bit",
+    "GENERIC 2.5\" SATA 120GB",
+    "GENERIC DDR4 SDRAM 8GB 2400MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "HP ELITEBOOK 840 G6 14''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900161",
+   "description": "DELL PRECISION 3541 15.6''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΕΚΦΕ 1",
+   "components": [
+    "MICROSOFT WINDOWS 11 PROFESIONAL 64bit",
+    "GENERIC DDR4 SDRAM 8GB 3200MHz",
+    "GENERIC DDR4 SDRAM 8GB 3200MHz",
+    "GENERIC 2.5\" SSD 480GB",
+    "INTEL 9750H CORE i7 2.6 GHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "DELL PRECISION 3541 15.6''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900162",
+   "description": "HITACHI CP-X300",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Βιντεοπροβολέας",
+   "serial_candidate": "",
+   "description_full": "HITACHI CP-X300"
+  },
+  {
+   "code": "ΚΤ-900163",
+   "description": "ACER ASPIRE 5920G 15.4''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [
+    "INTEL T7500 CORE 2 DUO 2.2 GHz",
+    "GENERIC RAM DDR2 SDRAM 1GB 800MHz",
+    "GENERIC RAM DDR2 SDRAM 1GB 800MHz",
+    "GENERIC 3.5\" SATA 250GB",
+    "WINDOWS VISTA HOME PREMIUM 32bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "ACER ASPIRE 5920G 15.4''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900164",
+   "description": "GEMBIRD EG-UPS-B850 BASIC 850",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "UPS",
+   "serial_candidate": "",
+   "description_full": "GEMBIRD EG-UPS-B850 BASIC 850"
+  },
+  {
+   "code": "ΚΤ-900165",
+   "description": "LEXMARK MX317dn LASER",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "MULTIFUNCTION"
+   ],
+   "category": "Εκτυπωτής / Πολυμηχάνημα",
+   "serial_candidate": "",
+   "description_full": "LEXMARK MX317dn LASER MULTIFUNCTION"
+  },
+  {
+   "code": "ΚΤ-900166",
+   "description": "TL-SF1008D 8-PORT",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "TL-SF1008D 8-PORT"
+  },
+  {
+   "code": "ΚΤ-900167",
+   "description": "LEXMARK MS312DN LASER",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Εκτυπωτής / Πολυμηχάνημα",
+   "serial_candidate": "",
+   "description_full": "LEXMARK MS312DN LASER"
+  },
+  {
+   "code": "ΚΤ-900168",
+   "description": "DELL OPTICAL USB",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ποντίκι",
+   "serial_candidate": "",
+   "description_full": "DELL OPTICAL USB"
+  },
+  {
+   "code": "ΚΤ-900169",
+   "description": "EPSON EB-535W",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Βιντεοπροβολέας",
+   "serial_candidate": "",
+   "description_full": "EPSON EB-535W"
+  },
+  {
+   "code": "ΚΤ-900170",
+   "description": "DELL VOSTRO 15-3581 15.6''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [
+    "UBUNTU LINUX",
+    "INTEL 7020U CORE i3 2.3 GHz",
+    "GENERIC 2.5\" SATA 1TB",
+    "WINDOWS 10 HOME 64bit",
+    "GENERIC SO DIMM DDR4 4GB 1866MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 15-3581 15.6''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900171",
+   "description": "DELL VOSTRO 15-3581 15.6''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [
+    "UBUNTU LINUX",
+    "INTEL 7020U CORE i3 2.3 GHz",
+    "GENERIC 2.5\" SATA 1TB",
+    "WINDOWS 10 HOME 64bit",
+    "GENERIC SO DIMM DDR4 4GB 1866MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 15-3581 15.6''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900172",
+   "description": "DELL VOSTRO 15-3581 15.6''' NOTEBOOK",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [
+    "UBUNTU LINUX",
+    "INTEL 7020U CORE i3 2.3 GHz",
+    "GENERIC 2.5\" SATA 1TB",
+    "WINDOWS 10 HOME 64bit",
+    "GENERIC SO DIMM DDR4 4GB 1866MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "DELL VOSTRO 15-3581 15.6''' NOTEBOOK"
+  },
+  {
+   "code": "ΚΤ-900173",
+   "description": "KONICA MINOLTA BIZHUB 223 LASER",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Εκτυπωτής / Πολυμηχάνημα",
+   "serial_candidate": "",
+   "description_full": "KONICA MINOLTA BIZHUB 223 LASER"
+  },
+  {
+   "code": "ΚΤ-900174",
+   "description": "HP PROBOOK 6570b 15.6''' PROBOOK",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [
+    "INTEL 3217U CORE i3 1.8 GHz",
+    "GENERIC DDR3 SDRAM 2GB 1600MHz",
+    "GENERIC 2.5\" SATA 250GB",
+    "WINDOWS 10 PRO 64bit"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Φορητός Η/Υ",
+   "serial_candidate": "",
+   "description_full": "HP PROBOOK 6570b 15.6''' PROBOOK"
+  },
+  {
+   "code": "ΚΤ-900175",
+   "description": "AKAI SS023A-X10",
+   "quantity": 1,
+   "location": "ΔΙΟΙΚΗΣΗ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "AKAI SS023A-X10"
+  },
+  {
+   "code": "ΚΤ-900176",
+   "description": "Samsung SyncMaster S22B150 LED 22''",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "Samsung SyncMaster S22B150 LED 22''"
+  },
+  {
+   "code": "ΚΤ-900177",
+   "description": "EPSON EB-450WI",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Βιντεοπροβολέας",
+   "serial_candidate": "",
+   "description_full": "EPSON EB-450WI"
+  },
+  {
+   "code": "ΚΤ-900178",
+   "description": "LOGITECH Z-4i",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH Z-4i"
+  },
+  {
+   "code": "ΚΤ-900179",
+   "description": "LOGITECH Z-4i",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "LOGITECH Z-4i"
+  },
+  {
+   "code": "ΚΤ-900180",
+   "description": "CISCO WAP 200",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "CISCO WAP 200"
+  },
+  {
+   "code": "ΚΤ-900181",
+   "description": "CISCO WAP 200",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "CISCO WAP 200"
+  },
+  {
+   "code": "ΚΤ-900182",
+   "description": "CISCO WAP 200",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Δικτυακός εξοπλισμός",
+   "serial_candidate": "",
+   "description_full": "CISCO WAP 200"
+  },
+  {
+   "code": "ΚΤ-900183",
+   "description": "EPSON EB-X6",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Βιντεοπροβολέας",
+   "serial_candidate": "",
+   "description_full": "EPSON EB-X6"
+  },
+  {
+   "code": "ΚΤ-900184",
+   "description": "EPSON EB-X6",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Βιντεοπροβολέας",
+   "serial_candidate": "",
+   "description_full": "EPSON EB-X6"
+  },
+  {
+   "code": "ΚΤ-900185",
+   "description": "DELL UltraSharp 1907FP LCD TFT 19''",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "DELL UltraSharp 1907FP LCD TFT 19''"
+  },
+  {
+   "code": "ΚΤ-900186",
+   "description": "HP COMPAQ DC7900",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "WINDOWS VISTA BUSINESS",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [
+    {
+     "code": "ΚΤ-900187",
+     "description": "TP-LINK TG-3269"
+    },
+    {
+     "code": "ΚΤ-900188",
+     "description": "GENERIC 2.5\" SATA 120GB"
+    }
+   ],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "HP COMPAQ DC7900"
+  },
+  {
+   "code": "ΚΤ-900189",
+   "description": "LENOVO THINKCENTRE M58 USFF",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [
+    "WINDOWS 7 PROFFESIONAL 64bit",
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [
+    {
+     "code": "ΚΤ-900190",
+     "description": "TP-LINK UE200 USB2.0 TO 100MBPS ETHERNET NETWORK ADAPTER"
+    },
+    {
+     "code": "ΚΤ-900191",
+     "description": "GENERIC 2.5\" SATA 120GB"
+    }
+   ],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "LENOVO THINKCENTRE M58 USFF"
+  },
+  {
+   "code": "ΚΤ-900192",
+   "description": "LENOVO THINKCENTRE M58 USFF",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [
+    "WINDOWS 7 PROFFESIONAL 64bit",
+    "INTEL E8400 CORE 2 DUO 3 GHz",
+    "GENERIC HDD 160GB",
+    "GENERIC DDR2 SDRAM 4GB 800MHz"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Σταθμός εργασίας",
+   "serial_candidate": "",
+   "description_full": "LENOVO THINKCENTRE M58 USFF"
+  },
+  {
+   "code": "ΚΤ-900193",
+   "description": "NOD KBD-004",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Πληκτρολόγιο",
+   "serial_candidate": "",
+   "description_full": "NOD KBD-004"
+  },
+  {
+   "code": "ΚΤ-900194",
+   "description": "EDIFIER XM2PF FM RADIO MULTIMEDIA 2.1",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "EDIFIER XM2PF FM RADIO MULTIMEDIA 2.1"
+  },
+  {
+   "code": "ΚΤ-900195",
+   "description": "CONCEPTUM RD-819",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Ηχεία / Ήχος",
+   "serial_candidate": "",
+   "description_full": "CONCEPTUM RD-819"
+  },
+  {
+   "code": "ΚΤ-900196",
+   "description": "LG 32LG3000-2A 32'' LCD",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "LG 32LG3000-2A 32'' LCD"
+  },
+  {
+   "code": "ΚΤ-900197",
+   "description": "LENOVO M8 ANDROID 8\" RAM:2 GB 2000",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M8 ANDROID 8\" RAM:2 GB 2000 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900198",
+   "description": "LENOVO M8 ANDROID 8\" RAM:2 GB 2000",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M8 ANDROID 8\" RAM:2 GB 2000 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900199",
+   "description": "LENOVO M8 ANDROID 8\" RAM:2 GB 2000",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M8 ANDROID 8\" RAM:2 GB 2000 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900200",
+   "description": "LENOVO M8 ANDROID 8\" RAM:2 GB 2000",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M8 ANDROID 8\" RAM:2 GB 2000 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900201",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900202",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900203",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900204",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900205",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900206",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900207",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900208",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900209",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900210",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900211",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900212",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900213",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900214",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900215",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900216",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900217",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900218",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900219",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900220",
+   "description": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "ANDROID 10.1\" RAM:2 GB 1600 MHz",
+    "ΜΕΓΕΘΟΣ FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "SAMSUNG GALAXY ΤΑΒ Α Τ510 2019 ANDROID 10.1\" RAM:2 GB 1600 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900221",
+   "description": "BENQ E700 LCD 17''",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [],
+   "category": "Οθόνη",
+   "serial_candidate": "",
+   "description_full": "BENQ E700 LCD 17''"
+  },
+  {
+   "code": "ΚΤ-900222",
+   "description": "LENOVO M10 FHD REL WIFI ANDROID",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ",
+    "FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M10 FHD REL WIFI ANDROID 10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900223",
+   "description": "LENOVO M10 FHD REL WIFI ANDROID",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ",
+    "FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M10 FHD REL WIFI ANDROID 10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900224",
+   "description": "LENOVO M10 FHD REL WIFI ANDROID",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ",
+    "FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M10 FHD REL WIFI ANDROID 10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900225",
+   "description": "LENOVO M10 FHD REL WIFI ANDROID",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ",
+    "FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M10 FHD REL WIFI ANDROID 10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900226",
+   "description": "LENOVO M10 FHD REL WIFI ANDROID",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ",
+    "FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M10 FHD REL WIFI ANDROID 10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900227",
+   "description": "LENOVO M10 FHD REL WIFI ANDROID",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ",
+    "FLASH:32 GB"
+   ],
+   "category": "Tablet",
+   "serial_candidate": "",
+   "description_full": "LENOVO M10 FHD REL WIFI ANDROID 10.1\" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ FLASH:32 GB"
+  },
+  {
+   "code": "ΚΤ-900228",
+   "description": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "SN00000002"
+   ],
+   "category": "Διαδραστικό σύστημα",
+   "serial_candidate": "SN00000002",
+   "description_full": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ"
+  },
+  {
+   "code": "ΚΤ-900229",
+   "description": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "SN00000003"
+   ],
+   "category": "Διαδραστικό σύστημα",
+   "serial_candidate": "SN00000003",
+   "description_full": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ"
+  },
+  {
+   "code": "ΚΤ-900230",
+   "description": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "SN00000004"
+   ],
+   "category": "Διαδραστικό σύστημα",
+   "serial_candidate": "SN00000004",
+   "description_full": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ"
+  },
+  {
+   "code": "ΚΤ-900231",
+   "description": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "SN00000005"
+   ],
+   "category": "Διαδραστικό σύστημα",
+   "serial_candidate": "SN00000005",
+   "description_full": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ"
+  },
+  {
+   "code": "ΚΤ-900232",
+   "description": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [],
+   "subitems": [],
+   "extra": [
+    "SN00000006"
+   ],
+   "category": "Διαδραστικό σύστημα",
+   "serial_candidate": "SN00000006",
+   "description_full": "SAMSUNG WM75B ΣΤΑΘΕΡΟΣ"
+  },
+  {
+   "code": "ΚΤ-900233",
+   "description": "HUSHIDA OPS mini pc SN00000007",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [
+    "WINDOWS 10 HOME 64bit",
+    "WINDOWS 10 PRO 64bit",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "DELL DDR3 SDRAM 8GB 1600MHz",
+    "DELL 2.5\" SSD 256GB"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Mini PC / OPS",
+   "serial_candidate": "",
+   "description_full": "HUSHIDA OPS mini pc SN00000007"
+  },
+  {
+   "code": "ΚΤ-900234",
+   "description": "HUSHIDA OPS mini pc",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [
+    "WINDOWS 10 HOME 64bit",
+    "WINDOWS 10 PRO 64bit",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "DELL DDR3 SDRAM 8GB 1600MHz",
+    "DELL 2.5\" SSD 256GB"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Mini PC / OPS",
+   "serial_candidate": "",
+   "description_full": "HUSHIDA OPS mini pc"
+  },
+  {
+   "code": "ΚΤ-900235",
+   "description": "HUSHIDA OPS mini pc",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [
+    "WINDOWS 10 HOME 64bit",
+    "WINDOWS 10 PRO 64bit",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "DELL DDR3 SDRAM 8GB 1600MHz",
+    "DELL 2.5\" SSD 256GB"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Mini PC / OPS",
+   "serial_candidate": "",
+   "description_full": "HUSHIDA OPS mini pc"
+  },
+  {
+   "code": "ΚΤ-900236",
+   "description": "HUSHIDA OPS mini pc",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [
+    "WINDOWS 10 HOME 64bit",
+    "WINDOWS 10 PRO 64bit",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "DELL DDR3 SDRAM 8GB 1600MHz",
+    "DELL 2.5\" SSD 256GB"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Mini PC / OPS",
+   "serial_candidate": "",
+   "description_full": "HUSHIDA OPS mini pc"
+  },
+  {
+   "code": "ΚΤ-900237",
+   "description": "HUSHIDA OPS mini pc",
+   "quantity": 1,
+   "location": "ΑΙΘΟΥΣΑ",
+   "components": [
+    "WINDOWS 10 HOME 64bit",
+    "WINDOWS 10 PRO 64bit",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "INTEL 10210U CORE i5 1.6 GHz",
+    "DELL DDR3 SDRAM 8GB 1600MHz",
+    "DELL 2.5\" SSD 256GB"
+   ],
+   "subitems": [],
+   "extra": [],
+   "category": "Mini PC / OPS",
+   "serial_candidate": "",
+   "description_full": "HUSHIDA OPS mini pc"
+  }
+ ]
+}

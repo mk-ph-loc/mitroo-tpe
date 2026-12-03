@@ -1,0 +1,8 @@
+#!/bin/sh
+# Απορρίπτει commit με ευαίσθητα στοιχεία (ονόματα σχολείου/προσώπων, IP, email, πραγματικούς ΚΤ)
+# και με αρχεία από φακέλους που δεν πρέπει να ανέβουν.
+if git diff --cached --name-only | grep -E '^(private/|.*config\.yaml$|.*\.local\.)' >/dev/null; then
+  echo "✖ Προσπάθεια commit αρχείων από private/ ή τοπικών ρυθμίσεων. Ακυρώθηκε."; exit 1
+fi
+PY=$(command -v python3 || command -v python)
+exec "$PY" tools/check_sensitive.py --staged

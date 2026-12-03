@@ -1,0 +1,21 @@
+# Παράδειγμα — αντιγράψτε στο /etc/mitroo-tpe/config.yaml (ή config.yaml τοπικά, ignored).
+# ΜΗΝ βάζετε πραγματικά στοιχεία σε αυτό το αρχείο.
+app:
+  secret_key: "CHANGE-ME"
+  session_minutes: 120
+  base_url: "http://192.0.2.60:8000"
+  public_qr: true          # η σελίδα QR είναι ανοιχτή στο LAN χωρίς σύνδεση (απόφαση 2026-12-03)
+admin:
+  username: admin
+  password_hash: "CHANGE-ME"
+paths:
+  db: /var/lib/mitroo-tpe/mitroo.db
+  files: /var/lib/mitroo-tpe/files
+  backups: /var/backups/mitroo-tpe
+school:
+  name: "<Επωνυμία σχολικής μονάδας>"
+  dde: "<Διεύθυνση Δ.Ε.>"
+  principal: "<Ονοματεπώνυμο>"
+  lab_manager: "<Ονοματεπώνυμο>"
+backup: { keep_daily: 14, keep_weekly: 8 }
+uploads: { max_mb: 15 }

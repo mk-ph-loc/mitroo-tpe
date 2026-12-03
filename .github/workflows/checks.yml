@@ -1,0 +1,25 @@
+name: checks
+on:
+  push:
+  pull_request:
+jobs:
+  sensitive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Έλεγχος ευαίσθητων στοιχείων
+        env:
+          SENSITIVE_TERMS: ${{ secrets.SENSITIVE_TERMS }}
+        run: |
+          if [ -z "$SENSITIVE_TERMS" ] && [ "${{ github.event_name }}" = "push" ]; then
+            echo "::error::Λείπει το secret SENSITIVE_TERMS (Settings › Secrets and variables › Actions)"; exit 1
+          fi
+          python3 tools/check_sensitive.py
+      - name: Κανένα αρχείο από private/
+        run: test -z "$(git ls-files private/ '*.pdf' '*config.yaml' '*.db')"
+      - name: Parser σε ανωνυμοποιημένο δείγμα (233 είδη)
+        run: |
+          python3 tools/parse_inventory.py tests/fixtures/inventory_sample_layout.txt /tmp/s > /tmp/out.txt
+          head -1 /tmp/out.txt | grep -q "} 233$"

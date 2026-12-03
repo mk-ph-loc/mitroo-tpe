@@ -1,0 +1,802 @@
+     Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+     στις
+     Απογραφή
+     ::
+                                  Απογραφή: 999 13/12/2024
+     ΗΜΕΡΗΣΙΟ ΓΥΜΝΑΣΙΟ ΔΟΚΙΜΩΝ στις 13/12/2024
+
+
+
+     ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1 στις 13/12/2024
+
+                Κωδ.
+                Κτημ.   Περιγραφή                            Ποσ.     Κατάσταση          Έλεγχος/σχόλια
+     ΚΤ-900001 LENOVO B50-50 15.6''' NOTEBOOK                   1
+                        - GENERIC DDR3 SDRAM 4GB 1600MHz
+                        - WINDOWS 10 HOME 64bit
+                        - INTEL 5005U CORE i3 2 GHz
+                        - GENERIC 2.5" SATA 120GB
+     ΚΤ-900002 HP COMPAQ DC7900                                 1
+                        - INTEL E8400 CORE 2 DUO 3 GHz
+                        - GENERIC HDD 160GB
+                        - WINDOWS VISTA BUSINESS
+                        - GENERIC DDR2 SDRAM 4GB 800MHz
+     ΚΤ-900003 HP COMPAQ DC7900                                 1
+                        - INTEL E8400 CORE 2 DUO 3 GHz
+                        - GENERIC HDD 160GB
+                        - WINDOWS VISTA BUSINESS
+                        - GENERIC DDR2 SDRAM 4GB 800MHz
+     ΚΤ-900004 LENOVO THINKCENTRE M58 USFF                      1
+                        - WINDOWS 7 PROFFESIONAL 64bit
+                        - INTEL E8400 CORE 2 DUO 3 GHz
+                        - GENERIC HDD 160GB
+                        - GENERIC DDR2 SDRAM 4GB 800MHz
+     ΚΤ-900005 LENOVO THINKCENTRE M58 USFF                      1
+                        - WINDOWS 7 PROFFESIONAL 64bit
+                        - INTEL E8400 CORE 2 DUO 3 GHz
+                        - GENERIC HDD 160GB
+                        - GENERIC DDR2 SDRAM 4GB 800MHz
+     ΚΤ-900006 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+     ΚΤ-900007 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+     ΚΤ-900008 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+     ΚΤ-900009 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+     ΚΤ-900010 NOD KBD-004                                      1
+     ΚΤ-900011 NOD KBD-004                                      1
+     ΚΤ-900012 LEGO MINDSTORMS                                  1
+     ΚΤ-900013 LEGO MINDSTORMS EDUCATION EV3                    1
+               45544
+     ΚΤ-900014 CONCEPTUM RD-819                                 1
+     ΚΤ-900015 ZTE SPEEDPORT ENTRY 2i ADSL                      1
+     ΚΤ-900016 DELL KB216t                                      1
+     ΚΤ-900017 DELL KB216t                                      1
+     ΚΤ-900018 DELL KB216t                                      1
+     ΚΤ-900019 DELL KB216t                                      1
+     ΚΤ-900020 DELL KB216t                                      1
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900021 DELL MS116t1 USB                                 1
+ΚΤ-900022 DELL MS116t1 USB                                 1
+ΚΤ-900023 DELL MS116t1 USB                                 1
+ΚΤ-900024 DELL MS116t1 USB                                 1
+ΚΤ-900025 DELL MS116t1 USB                                 1
+ΚΤ-900026 DELL VOSTRO 3681                                 1
+             - GENERIC DDR4 SDRAM 8GB
+             - INTEL 10400 CORE i5 2.9 GHz
+             - SK HYNIX BC511 M.2 2280 SSD 256GB
+             - WINDOWS 10 PRO 64bit
+ΚΤ-900027 DELL VOSTRO 3681                                 1
+             - GENERIC DDR4 SDRAM 8GB
+             - INTEL 10400 CORE i5 2.9 GHz
+             - SK HYNIX BC511 M.2 2280 SSD 256GB
+             - WINDOWS 10 PRO 64bit
+ΚΤ-900028 DELL VOSTRO 3681                                 1
+             - GENERIC DDR4 SDRAM 8GB
+             - INTEL 10400 CORE i5 2.9 GHz
+             - SK HYNIX BC511 M.2 2280 SSD 256GB
+             - WINDOWS 10 PRO 64bit
+ΚΤ-900029 DELL VOSTRO 3681                                 1
+             - GENERIC DDR4 SDRAM 8GB
+             - INTEL 10400 CORE i5 2.9 GHz
+             - SK HYNIX BC511 M.2 2280 SSD 256GB
+             - WINDOWS 10 PRO 64bit
+ΚΤ-900030 DELL VOSTRO 3681                                 1
+             - GENERIC DDR4 SDRAM 8GB
+             - INTEL 10400 CORE i5 2.9 GHz
+             - SK HYNIX BC511 M.2 2280 SSD 256GB
+             - WINDOWS 10 PRO 64bit
+ΚΤ-900031 DELL E2421HN FHD 24''                            1
+ΚΤ-900032 DELL E2421HN FHD 24''                            1
+ΚΤ-900033 DELL E2421HN FHD 24''                            1
+ΚΤ-900034 DELL E2421HN FHD 24''                            1
+ΚΤ-900035 DELL E2421HN FHD 24''                            1
+ΚΤ-900036 LOGITECH S120 BLACK                              1
+ΚΤ-900037 LOGITECH S120 BLACK                              1
+ΚΤ-900038 LOGITECH S120 BLACK                              1
+ΚΤ-900039 LOGITECH S120 BLACK                              1
+ΚΤ-900040 LOGITECH S120 BLACK                              1
+ΚΤ-900041 TL-SG1005D 5port GIGABIT DESKTOP                 1
+ΚΤ-900042 TL-SG1024D 24Port RACKMOUNT                      1
+ΚΤ-900043 Nezha Inventor's kit for micro:bit               1
+          SN00000001
+ΚΤ-900044 Nezha Inventor's kit for micro:bit               1
+ΚΤ-900045 Nezha Inventor's kit for micro:bit               1
+ΚΤ-900046 POLYTECH S2.1 & S2.2                             1
+ΚΤ-900047 POLYTECH S2.1 & S2.2                             1
+ΚΤ-900048 POLYTECH S2.1 & S2.2                             1
+                                                            Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 2
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900049 POLYTECH S2.1 & S2.2                             1
+ΚΤ-900050 POLYTECH S2.1 & S2.2                             1
+ΚΤ-900051 POLYTECH S2.1 & S2.2                             1
+ΚΤ-900052 POLYTECH S2.1 & S2.2                             1
+ΚΤ-900053 POLYTECH R4 / STEM KC13+                         1
+ΚΤ-900054 POLYTECH R4 / STEM KC13+                         1
+ΚΤ-900055 POLYTECH R4 / STEM KC13+                         1
+ΚΤ-900056 POLYTECH R4 / STEM KC13+                         1
+ΚΤ-900057 POLYTECH R4 / STEM KC13+                         1
+ΚΤ-900058 POLYTECH R4 / STEM KC13+                         1
+
+
+
+ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 2 στις 13/12/2024
+
+Δεν υπάρχει απογεγραμμένος εξοπλισμός σε αυτή την τοποθεσία
+
+
+
+
+ΑΙΘΟΥΣΑ ΕΚΔΗΛΩΣΕΩΝ στις 13/12/2024
+
+Κωδ.
+Κτημ.       Περιγραφή                                   Ποσ.     Κατάσταση          Έλεγχος/σχόλια
+ΚΤ-900059 EPSON EB 685Wi                                   1
+ΚΤ-900060 DELL S2319H LCD 23''                             1
+ΚΤ-900061 DELL VOSTRO 3670                                 1
+             - UBUNTU LINUX
+             - GENERIC 2.5" SATA 1TB
+             - WINDOWS 10 HOME 64bit
+             - GENERIC SO DIMM DDR4 4GB 1866MHz
+             - INTEL 8100 CORE i3 3.6 GHz
+ΚΤ-900062 GENERIC ΠΛΗΚΤΡΟΛΟΓΙΟ                             1
+ΚΤ-900063 SKYTEC STWM712C                                  1
+ΚΤ-900064 LOGITECH Z333                                    1
+
+
+
+ΑΙΘΟΥΣΑ ΠΡΟΒΟΛΩΝ στις 13/12/2024
+
+Κωδ.
+Κτημ.       Περιγραφή                                   Ποσ.     Κατάσταση          Έλεγχος/σχόλια
+ΚΤ-900065 DELL S2319H LCD 23''                             1
+ΚΤ-900066 DELL VOSTRO 3670                                 1
+             - UBUNTU LINUX
+             - GENERIC 2.5" SATA 1TB
+             - WINDOWS 10 HOME 64bit
+             - GENERIC SO DIMM DDR4 4GB 1866MHz
+             - INTEL 8100 CORE i3 3.6 GHz
+ΚΤ-900067 DELL OPTICAL USB                                 1
+ΚΤ-900068 EPSON WORKFORCE AL-M310DN LASER                  1
+                                                            Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 3
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900069 GENERIC ΠΛΗΚΤΡΟΛΟΓΙΟ                             1
+ΚΤ-900070 VIEWSONIC PA502S                                 1
+ΚΤ-900071 LOGITECH Z313                                    1
+
+
+
+ΑΠΟΘΗΚΗ στις 13/12/2024
+
+Κωδ.
+Κτημ.       Περιγραφή                                   Ποσ.     Κατάσταση          Έλεγχος/σχόλια
+ΚΤ-900072 IBM System x3400                                 1
+             - INTEL 3065 XEON 2.33 GHz
+             - EDUBUNTU LINUX
+             - GENERIC 3.5" SATA 250GB
+             - GENERIC 3.5" SATA 250GB
+             - GENERIC 3.5" SATA 250GB
+             - GENERIC DDR2 SDRAM 2GB 666MHz
+ΚΤ-900073 LENOVO THINKPAD X220 12.5''' NETBOOK             1
+             - GENERIC DDR2 SDRAM 1GB 333MHz
+             - WINDOWS XP PROFESSIONAL 32bit
+             - FUJITSU MHW2120BH 2.5" SATA 120GB
+             - INTEL L7500 CORE 2 DUO 1.6 GHz
+ΚΤ-900074 LENOVO THINKPAD X220 12.5''' NETBOOK             1
+             - GENERIC DDR2 SDRAM 1GB 333MHz
+             - WINDOWS XP PROFESSIONAL 32bit
+             - FUJITSU MHW2120BH 2.5" SATA 120GB
+             - INTEL L7500 CORE 2 DUO 1.6 GHz
+ΚΤ-900075 LENOVO THINKPAD X220 12.5''' NETBOOK             1
+             - GENERIC DDR2 SDRAM 1GB 333MHz
+             - WINDOWS XP PROFESSIONAL 32bit
+             - FUJITSU MHW2120BH 2.5" SATA 120GB
+             - INTEL L7500 CORE 2 DUO 1.6 GHz
+ΚΤ-900076 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900077 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900078 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900079 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900080 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900081 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+
+                                                            Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 4
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900082 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900083 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900084 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900085 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900086 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900087 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900088 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900089 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900090 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900091 HP PHOTOSMART C6380 MULTIFUNCTION                1
+ΚΤ-900092 CISCO WAP 200                                    1
+ΚΤ-900093 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900094 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900095 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+
+                                                            Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 5
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900096 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900097 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900098 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900099 LENOVO IDEAPAD S10e 10.1''' NETBOOK              1
+             - WD SCORPIO BLUE 2.5" SATA 160GB
+             - GENERIC DDR2 SDRAM 1GB 266MHz
+             - INTEL N270 ATOM 1.6 GHz
+             - WINDOWS XP HOME 32bit
+ΚΤ-900100 QUEST XPAND P4                                   1
+             - GENERIC RAM SO DIMM 1GB 666MHz
+             - INTEL PENTIUM IV 3 GHz
+             - GENERIC 3.5" ATA 80GB
+             - WINDOWS XP PROFESSIONAL 32bit
+ΚΤ-900101 PHILIPS 170C LCD 17''                            1
+ΚΤ-900102 PLATO PC P4                                      1
+             - SEAGATE 3.5" IDE 250GB
+             - WINDOWS XP PROFESSIONAL 32bit
+             - INTEL PENTIUM IV 2.4 GHz
+             - GENERIC RAM SO DIMM 1GB 666MHz
+ΚΤ-900103 Olivetti Simple-way INKJET                       1
+ΚΤ-900104 SAMSUNG SYNCMASTER 172V LCD 17''                 1
+ΚΤ-900105 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900106 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900107 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900108 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900109 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900110 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900111 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900112 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900113 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900114 Fujitsu Siemens Scaleo C792 CRT 17''             1
+ΚΤ-900115 ALTEC 1C.8024.900                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - GENERIC SDRAM 256MB 133MHz
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - WINDOWS SERVER 2000 32bit
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900116 HP LASERJET 1200 LASER                           1
+
+
+
+
+                                                            Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 6
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900117 ALTEC WORKSTATION                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - WINDOWS 2000 PROFESSIONAL 32bit
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900118 ALTEC WORKSTATION                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - WINDOWS 2000 PROFESSIONAL 32bit
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900119 ALTEC WORKSTATION                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - WINDOWS 2000 PROFESSIONAL 32bit
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900120 ALTEC WORKSTATION                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - WINDOWS 2000 PROFESSIONAL 32bit
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900121 ALTEC WORKSTATION                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - WINDOWS 2000 PROFESSIONAL 32bit
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900122 ALTEC WORKSTATION                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - WINDOWS 2000 PROFESSIONAL 32bit
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900123 ALTEC WORKSTATION                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - WINDOWS 2000 PROFESSIONAL 32bit
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900124 ALTEC WORKSTATION                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - WINDOWS 2000 PROFESSIONAL 32bit
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900125 ALTEC WORKSTATION                                1
+             - GENERIC SDRAM 256MB 133MHz
+             - WINDOWS 2000 PROFESSIONAL 32bit
+             - MAXTOR HDD 3.5" IDE < 40 GB
+             - INTEL PENTIUM IV 2.4 GHz
+ΚΤ-900126 3COM OFFICECONNECT DUAL SPEED HUB                1
+          16
+ΚΤ-900127 HP SCANJET 4500C                                 1
+ΚΤ-900128 ESPERANZA EP115W RITMO BLUETOOTH                 1
+ΚΤ-900129 SANDBERG 440-67 MHL-HDMI                         1
+ΚΤ-900130 SANDISK ULTRA FLAIR FLASH 32 GB                  1
+ΚΤ-900131 REEKIN 4-PORT USB HUB JAVELIN                    1
+ΚΤ-900132 HP COMPAQ DC7900                                 1
+             - INTEL E8400 CORE 2 DUO 3 GHz
+             - GENERIC HDD 160GB
+             - WINDOWS VISTA BUSINESS
+             - GENERIC DDR2 SDRAM 4GB 800MHz
+
+
+
+
+                                                            Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 7
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900133 HP COMPAQ DC7900                                 1
+             - INTEL E8400 CORE 2 DUO 3 GHz
+             - GENERIC HDD 160GB
+             - WINDOWS VISTA BUSINESS
+             - GENERIC DDR2 SDRAM 4GB 800MHz
+ΚΤ-900134 HP COMPAQ DC7900                                 1
+             - INTEL E8400 CORE 2 DUO 3 GHz
+             - GENERIC HDD 160GB
+             - WINDOWS VISTA BUSINESS
+             - GENERIC DDR2 SDRAM 4GB 800MHz
+ΚΤ-900135 HP COMPAQ DC7900                                 1
+             - INTEL E8400 CORE 2 DUO 3 GHz
+             - GENERIC HDD 160GB
+             - WINDOWS VISTA BUSINESS
+             - GENERIC DDR2 SDRAM 4GB 800MHz
+ΚΤ-900136 HP COMPAQ DC7900                                 1
+             - INTEL E8400 CORE 2 DUO 3 GHz
+             - GENERIC HDD 160GB
+             - WINDOWS VISTA BUSINESS
+             - GENERIC DDR2 SDRAM 4GB 800MHz
+ΚΤ-900137 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+ΚΤ-900138 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+ΚΤ-900139 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+ΚΤ-900140 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+ΚΤ-900141 GEMBIRD EG-UPS-B850 BASIC 850                    1
+ΚΤ-900142 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+ΚΤ-900143 PHILIPS BRILLIANCE 190P LCD TFT 19''             1
+ΚΤ-900144 NOD KBD-004                                      1
+ΚΤ-900145 NOD KBD-004                                      1
+ΚΤ-900146 DELL OPTICAL USB                                 1
+ΚΤ-900147 DELL OPTICAL USB                                 1
+ΚΤ-900148 DELL OPTICAL USB                                 1
+ΚΤ-900149 RASPBERRY ZERO MODULE                            1
+ΚΤ-900150 RASPBERRY ZERO MODULE                            1
+ΚΤ-900151 CYBER POWER VALUE 800ELCD                        1
+ΚΤ-900152 LinkSys EZXS88W 8PORT                            1
+ΚΤ-900153 KONICA MINOLTA BIZHUB-282 LASER                  1
+          MULTIFUNCTION
+ΚΤ-900154 CISCO SRW2008P 8-PORT GIGABIT                    1
+
+
+
+ΕΚΦΕ 1 στις 13/12/2024
+
+Κωδ.
+Κτημ.       Περιγραφή                                   Ποσ.     Κατάσταση          Έλεγχος/σχόλια
+ΚΤ-900155 LENOVO G560-L 15.6''' NOTEBOOK                   1
+             - GENERIC HDD SATA 320GB
+             - GENERIC DDR3 SDRAM 1GB 1066MHz
+             - GENERIC DDR3 SDRAM 1GB 1066MHz
+             - WINDOWS 7 PROFFESIONAL 64bit
+             - INTEL P6100 PENTIUM DUAL CORE 2 GHz
+                                                            Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 8
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900156 EPSON EB-X6                                      1
+ΚΤ-900157 LOGITECH Z313                                    1
+ΚΤ-900158 HP ELITEBOOK 840 G6 14''' NOTEBOOK               1
+             - INTEL 8365U CORE i5 1.6 GHz
+             - MICROSOFT WINDOWS 11 PROFESIONAL
+             64bit
+             - GENERIC 2.5" SATA 120GB
+             - GENERIC DDR4 SDRAM 8GB 2400MHz
+ΚΤ-900159 HP ELITEBOOK 840 G6 14''' NOTEBOOK               1
+             - INTEL 8365U CORE i5 1.6 GHz
+             - MICROSOFT WINDOWS 11 PROFESIONAL
+             64bit
+             - GENERIC 2.5" SATA 120GB
+             - GENERIC DDR4 SDRAM 8GB 2400MHz
+ΚΤ-900160 HP ELITEBOOK 840 G6 14''' NOTEBOOK               1
+             - INTEL 8365U CORE i5 1.6 GHz
+             - MICROSOFT WINDOWS 11 PROFESIONAL
+             64bit
+             - GENERIC 2.5" SATA 120GB
+             - GENERIC DDR4 SDRAM 8GB 2400MHz
+ΚΤ-900161 DELL PRECISION 3541 15.6''' NOTEBOOK             1
+             - MICROSOFT WINDOWS 11 PROFESIONAL
+             64bit
+             - GENERIC DDR4 SDRAM 8GB 3200MHz
+             - GENERIC DDR4 SDRAM 8GB 3200MHz
+             - GENERIC 2.5" SSD 480GB
+             - INTEL 9750H CORE i7 2.6 GHz
+
+
+
+ΔΙΟΙΚΗΣΗ στις 13/12/2024
+
+Κωδ.
+Κτημ.       Περιγραφή                                   Ποσ.     Κατάσταση          Έλεγχος/σχόλια
+ΚΤ-900162 HITACHI CP-X300                                  1
+ΚΤ-900163 ACER ASPIRE 5920G 15.4''' NOTEBOOK               1
+             - INTEL T7500 CORE 2 DUO 2.2 GHz
+             - GENERIC RAM DDR2 SDRAM 1GB 800MHz
+             - GENERIC RAM DDR2 SDRAM 1GB 800MHz
+             - GENERIC 3.5" SATA 250GB
+             - WINDOWS VISTA HOME PREMIUM 32bit
+ΚΤ-900164 GEMBIRD EG-UPS-B850 BASIC 850                    1
+ΚΤ-900165 LEXMARK MX317dn LASER                            1
+          MULTIFUNCTION
+ΚΤ-900166 TL-SF1008D 8-PORT                                1
+ΚΤ-900167 LEXMARK MS312DN LASER                            1
+ΚΤ-900168 DELL OPTICAL USB                                 1
+ΚΤ-900169 EPSON EB-535W                                    1
+ΚΤ-900170 DELL VOSTRO 15-3581 15.6''' NOTEBOOK             1
+             - UBUNTU LINUX
+             - INTEL 7020U CORE i3 2.3 GHz
+             - GENERIC 2.5" SATA 1TB
+             - WINDOWS 10 HOME 64bit
+             - GENERIC SO DIMM DDR4 4GB 1866MHz
+
+
+
+
+                                                            Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 9
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900171 DELL VOSTRO 15-3581 15.6''' NOTEBOOK             1
+             - UBUNTU LINUX
+             - INTEL 7020U CORE i3 2.3 GHz
+             - GENERIC 2.5" SATA 1TB
+             - WINDOWS 10 HOME 64bit
+             - GENERIC SO DIMM DDR4 4GB 1866MHz
+ΚΤ-900172 DELL VOSTRO 15-3581 15.6''' NOTEBOOK             1
+             - UBUNTU LINUX
+             - INTEL 7020U CORE i3 2.3 GHz
+             - GENERIC 2.5" SATA 1TB
+             - WINDOWS 10 HOME 64bit
+             - GENERIC SO DIMM DDR4 4GB 1866MHz
+ΚΤ-900173 KONICA MINOLTA BIZHUB 223 LASER                  1
+ΚΤ-900174 HP PROBOOK 6570b 15.6''' PROBOOK                 1
+             - INTEL 3217U CORE i3 1.8 GHz
+             - GENERIC DDR3 SDRAM 2GB 1600MHz
+             - GENERIC 2.5" SATA 250GB
+             - WINDOWS 10 PRO 64bit
+ΚΤ-900175 AKAI SS023A-X10                                  1
+
+
+
+ΒΙΒΛΙΟΘΗΚΗ στις 13/12/2024
+
+Δεν υπάρχει απογεγραμμένος εξοπλισμός σε αυτή την τοποθεσία
+
+
+
+
+ΑΙΘΟΥΣΑ στις 13/12/2024
+
+Κωδ.
+Κτημ.       Περιγραφή                                   Ποσ.     Κατάσταση          Έλεγχος/σχόλια
+ΚΤ-900176 Samsung SyncMaster S22B150 LED 22''              1
+ΚΤ-900177 EPSON EB-450WI                                   1
+ΚΤ-900178 LOGITECH Z-4i                                    1
+ΚΤ-900179 LOGITECH Z-4i                                    1
+ΚΤ-900180 CISCO WAP 200                                    1
+ΚΤ-900181 CISCO WAP 200                                    1
+ΚΤ-900182 CISCO WAP 200                                    1
+ΚΤ-900183 EPSON EB-X6                                      1
+ΚΤ-900184 EPSON EB-X6                                      1
+ΚΤ-900185 DELL UltraSharp 1907FP LCD TFT 19''              1
+ΚΤ-900186 HP COMPAQ DC7900                                 1
+             - INTEL E8400 CORE 2 DUO 3 GHz
+             - GENERIC HDD 160GB
+             - WINDOWS VISTA BUSINESS
+             - GENERIC DDR2 SDRAM 4GB 800MHz
+             - #ΚΤ-900187, TP-LINK TG-3269
+             - #ΚΤ-900188, GENERIC 2.5" SATA 120GB
+
+
+
+
+                                                           Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 10
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900189 LENOVO THINKCENTRE M58 USFF                      1
+             - WINDOWS 7 PROFFESIONAL 64bit
+             - INTEL E8400 CORE 2 DUO 3 GHz
+             - GENERIC HDD 160GB
+             - GENERIC DDR2 SDRAM 4GB 800MHz
+             - #ΚΤ-900190, TP-LINK UE200 USB2.0 TO
+             100MBPS ETHERNET NETWORK ADAPTER
+             - #ΚΤ-900191, GENERIC 2.5" SATA 120GB
+ΚΤ-900192 LENOVO THINKCENTRE M58 USFF                      1
+             - WINDOWS 7 PROFFESIONAL 64bit
+             - INTEL E8400 CORE 2 DUO 3 GHz
+             - GENERIC HDD 160GB
+             - GENERIC DDR2 SDRAM 4GB 800MHz
+ΚΤ-900193 NOD KBD-004                                      1
+ΚΤ-900194 EDIFIER XM2PF FM RADIO MULTIMEDIA 2.1            1
+ΚΤ-900195 CONCEPTUM RD-819                                 1
+ΚΤ-900196 LG 32LG3000-2A 32'' LCD                          1
+ΚΤ-900197 LENOVO M8 ANDROID 8" RAM:2 GB 2000               1
+          MHz ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900198 LENOVO M8 ANDROID 8" RAM:2 GB 2000               1
+          MHz ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900199 LENOVO M8 ANDROID 8" RAM:2 GB 2000               1
+          MHz ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900200 LENOVO M8 ANDROID 8" RAM:2 GB 2000               1
+          MHz ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900201 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900202 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900203 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900204 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900205 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900206 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900207 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900208 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+
+
+
+                                                           Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 11
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900209 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900210 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900211 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900212 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900213 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900214 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900215 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900216 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900217 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900218 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900219 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900220 SAMSUNG GALAXY ΤΑΒ Α Τ510 2019                   1
+          ANDROID 10.1" RAM:2 GB 1600 MHz
+          ΜΕΓΕΘΟΣ FLASH:32 GB
+ΚΤ-900221 BENQ E700 LCD 17''                               1
+ΚΤ-900222 LENOVO M10 FHD REL WIFI ANDROID                  1
+          10.1" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ
+          FLASH:32 GB
+ΚΤ-900223 LENOVO M10 FHD REL WIFI ANDROID                  1
+          10.1" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ
+          FLASH:32 GB
+ΚΤ-900224 LENOVO M10 FHD REL WIFI ANDROID                  1
+          10.1" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ
+          FLASH:32 GB
+ΚΤ-900225 LENOVO M10 FHD REL WIFI ANDROID                  1
+          10.1" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ
+          FLASH:32 GB
+
+                                                           Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 12
+
+Κτηματολόγιο υποδομών Τεχνολογίας Πληροφοριών και Επικοινωνίας (ΤΠΕ) των σχολείων
+
+
+
+
+ΚΤ-900226 LENOVO M10 FHD REL WIFI ANDROID                  1
+          10.1" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ
+          FLASH:32 GB
+ΚΤ-900227 LENOVO M10 FHD REL WIFI ANDROID                  1
+          10.1" RAM:3 GB 1800 MHz ΜΕΓΕΘΟΣ
+          FLASH:32 GB
+ΚΤ-900228 SAMSUNG WM75B ΣΤΑΘΕΡΟΣ                           1
+          SN00000002
+ΚΤ-900229 SAMSUNG WM75B ΣΤΑΘΕΡΟΣ                           1
+          SN00000003
+ΚΤ-900230 SAMSUNG WM75B ΣΤΑΘΕΡΟΣ                           1
+          SN00000004
+ΚΤ-900231 SAMSUNG WM75B ΣΤΑΘΕΡΟΣ                           1
+          SN00000005
+ΚΤ-900232 SAMSUNG WM75B ΣΤΑΘΕΡΟΣ                           1
+          SN00000006
+ΚΤ-900233 HUSHIDA OPS mini pc SN00000007                 1
+             - WINDOWS 10 HOME 64bit
+             - WINDOWS 10 PRO 64bit
+             - INTEL 10210U CORE i5 1.6 GHz
+             - INTEL 10210U CORE i5 1.6 GHz
+             - DELL DDR3 SDRAM 8GB 1600MHz
+             - DELL 2.5" SSD 256GB
+ΚΤ-900234 HUSHIDA OPS mini pc                              1
+             - WINDOWS 10 HOME 64bit
+             - WINDOWS 10 PRO 64bit
+             - INTEL 10210U CORE i5 1.6 GHz
+             - INTEL 10210U CORE i5 1.6 GHz
+             - DELL DDR3 SDRAM 8GB 1600MHz
+             - DELL 2.5" SSD 256GB
+ΚΤ-900235 HUSHIDA OPS mini pc                              1
+             - WINDOWS 10 HOME 64bit
+             - WINDOWS 10 PRO 64bit
+             - INTEL 10210U CORE i5 1.6 GHz
+             - INTEL 10210U CORE i5 1.6 GHz
+             - DELL DDR3 SDRAM 8GB 1600MHz
+             - DELL 2.5" SSD 256GB
+ΚΤ-900236 HUSHIDA OPS mini pc                              1
+             - WINDOWS 10 HOME 64bit
+             - WINDOWS 10 PRO 64bit
+             - INTEL 10210U CORE i5 1.6 GHz
+             - INTEL 10210U CORE i5 1.6 GHz
+             - DELL DDR3 SDRAM 8GB 1600MHz
+             - DELL 2.5" SSD 256GB
+ΚΤ-900237 HUSHIDA OPS mini pc                              1
+             - WINDOWS 10 HOME 64bit
+             - WINDOWS 10 PRO 64bit
+             - INTEL 10210U CORE i5 1.6 GHz
+             - INTEL 10210U CORE i5 1.6 GHz
+             - DELL DDR3 SDRAM 8GB 1600MHz
+             - DELL 2.5" SSD 256GB
+
+
+
+
+                                                           Εκτυπώθηκε στις: 13/12/2024 13:09 - σελίδα: 13
+
