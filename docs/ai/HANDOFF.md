@@ -1,30 +1,28 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-03 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T03 (models πυρήνα + Alembic αρχική migration) ☑
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T04 (domain: κανονικοποίηση, model_key, κατηγοριοποίηση, συστατικά) ☑
 
 ## Έγινε
-- `app/domain/enums.py`: `AssetStatus`, `ComponentKind`, `ComponentOrigin`, `SnapshotState`, `SnapshotSource`, `EventType`, `EventOrigin` (StrEnum, `.label` ελληνικά, `.values()`), μοτίβα `KT_CODE_GLOB` / `LOCAL_CODE_GLOB`.
-- `app/db/base.py`: `Base` με naming convention (σταθερά ονόματα constraints → batch migrations), `UTCDateTime` (UTC στη βάση, aware UTC στην ανάγνωση, naive → σφάλμα), `utcnow()`, `check_in()`.
-- `app/db/models.py`: 10 πίνακες πυρήνα όπως στο 03, με σχέσεις (`Asset.parent/subitems/components/events`, `Snapshot.items`, `Category.rules`) και `Asset.code`.
-  - CHECK: `has_code`, `kt_code_format`, `local_code_format`, `quantity_positive`, `not_own_parent`, τιμές status/kind/origin/state/source/type, `finalized_iff_final`.
-  - FK: `location`/`category`/`parent`/snapshot refs → `SET NULL`· `component`, `category_rule`, `snapshot_item` → `CASCADE`· `event.asset_id` **χωρίς** cascade (είδος με ιστορικό δεν διαγράφεται — αποσύρεται).
-- `app/db/session.py`: `make_engine(path)` (PRAGMA WAL, foreign_keys, busy_timeout 5000, synchronous NORMAL), `engine_from_settings`, `make_session_factory`.
-- Alembic: `alembic.ini`, `migrations/env.py` (βάση από `sqlalchemy.url` → `-x db=…` → `paths.db` των ρυθμίσεων· `render_as_batch=True`), `migrations/script.py.mako`, `migrations/versions/0001_initial_core_schema.py` (+ 5 triggers αμεταβλητότητας).
-- ADR-0009 (μορφή κωδικών, triggers, UTC). 03: σημείωση υλοποίησης. README: `alembic upgrade head`.
-- Τεστ: `tests/test_db_schema.py` (6), `tests/test_db_constraints.py` (39)· fixtures `db_path`/`engine`/`session` στο `conftest.py` (κάθε τεστ σε νέα migrated βάση). Σύνολο 65, πράσινα σε 3.13 και 3.11. Το ruff ελέγχει πλέον και το `migrations/`.
+Όλα καθαρό `app/domain` (χωρίς DB/HTTP), `mypy --strict`, κάλυψη 98%.
+- `text.py`: `clean`, `normalize_text` (docs/03 §4: κεφαλαία, κενά, `'''`/`''` → `"`), `strip_accents`, `fold_homoglyphs` (ελληνικά-όμοια-λατινικών σε κυρίως λατινικό κείμενο: «GALAXY ΤΑΒ Α Τ510» → «GALAXY TAB A T510»), `search_key`, **`sort_key`** (χωρίς τόνους, casefold, φυσική σειρά αριθμών: «ΑΙΘΟΥΣΑ 2» < «ΑΙΘΟΥΣΑ 10»).
+- `codes.py`: `normalize_kt_code` (λατινικά/πεζά/κενά/παύλες → `ΚΤ-nnnnnn` με ελληνικά), `is_kt_code`, `normalize_local_code` (`τοπ-7` → `ΤΟΠ-0007`), `format_local_code`, `next_local_code`, `InvalidCodeError`. Η έξοδος ικανοποιεί το CHECK της βάσης (ADR-0009).
+- `model_key.py`: `model_key(description, serial=None)` — κανονικοποίηση + homoglyphs + αφαίρεση σειριακών (`SN…`, `S/N: …` και το `serial_candidate`). Κωδικοί μοντέλων τύπου `SRW2008P` **δεν** αφαιρούνται.
+- `categorize.py`: `CategoryRule`, `DEFAULT_RULES` (18 κανόνες, priority 10…180), `DEFAULT_CATEGORIES` (+ «Λοιπό»), `Categorizer`, `categorize(*texts, rules=None)`. Στο δείγμα: 233/233 κατηγοριοποιημένα, κανένα «Λοιπό».
+  - **Διαφορές από το `tools/parse_inventory.py` (διορθώσεις):** «CYBER POWER VALUE 800ELCD» → UPS (όχι Οθόνη), «REEKIN 4-PORT USB HUB» → Αξεσουάρ (όχι Δικτυακός), «LG 32LG3000» → Τηλεόραση (όχι Οθόνη). Ο κανόνας του parser στο `tools/` δεν άλλαξε (θα μεταφερθεί στο M4-T02).
+- `components.py`: `classify_component`, `parse_component` → `ParsedComponent(kind, text, data)` με `ram_gb/ram_type/mhz/form`, `vendor/family/model/ghz`, `disk_gb/approx/disk_type/interface/form`, `os_name/os_family/os_version/bits` (διορθώνει «PROFESIONAL/PROFFESIONAL», αφαιρεί «MICROSOFT»), `summarize()` → `MachineSummary` (σύνολο RAM/δίσκων, SSD, CPU, ΛΣ) για FR-TEC-07.
+- Τεστ: `test_domain_text.py`, `test_domain_codes.py`, `test_domain_model_key.py`, `test_domain_categorize.py`, `test_domain_components.py` (81 νέα, με τα δεδομένα του `data/sample/`). Σύνολο 146, πράσινα σε 3.13 και 3.11.
+- `tools/check.sh`: pytest με `--cov=app/domain --cov-fail-under=70` (NFR-08).
 
-## Εξαρτήσεις (αιτιολόγηση)
-- `sqlalchemy>=2.0.30,<3`, `alembic>=1.13` — στοίβα του CLAUDE.md / ADR-0002.
+## Εξαρτήσεις
+Καμία νέα (το `pytest-cov` ήταν ήδη στο `requirements-dev.txt`).
 
-## Σημειώσεις για επόμενα tasks
-- **Batch migrations σε `snapshot`/`snapshot_item` χάνουν τα triggers** (το SQLite ξαναφτιάχνει τον πίνακα): η migration πρέπει να τα ξαναδημιουργεί. Το `test_immutability_triggers_exist_at_head` θα αποτύχει αν ξεχαστεί.
-- Τα CHECK/UNIQUE/FK σηκώνουν `IntegrityError` ήδη στο flush/execute· το trigger δίνει μήνυμα «Η απογραφή είναι οριστική και δεν αλλάζει». Ο service (M4) πρέπει να ελέγχει πρώτα και να δίνει φιλικό μήνυμα.
-- Οριστικοποίηση απογραφής: εισαγωγή ως `preview` + items, μετά `state='final'` **και** `finalized_at` στο ίδιο UPDATE (M1-T05 seed).
-- Οι κωδικοί πρέπει να κανονικοποιούνται πριν φτάσουν στη βάση (λατινικά KT → ελληνικά ΚΤ): **M1-T04** `domain`.
-- Αναβληθείσες στήλες: `asset.seat_id` (M5), `asset.receipt_id` (M7), `location.plan_attachment_id` (M5).
-- Η εφαρμογή ακόμη δεν ανοίγει βάση στο startup· το `alembic upgrade head` θα το τρέχει το deploy (M1-T10, FR-SYS-03).
-- Το mypy τρέχει μόνο στο `app/domain` (όπως ορίζει το 08)· τα `app/db` και `app/config.py` περνούν και με `mypy --strict` αν θελήσουμε να τα προσθέσουμε.
-- Παραμένει η `DeprecationWarning` της Starlette για `httpx` → `httpx2`.
+## Σημειώσεις για το M1-T05 (seed)
+- Κωδικοί: `normalize_kt_code` για `code`, `subitems[].code` και `parent_kt_code` πριν από κάθε αποθήκευση.
+- Κατηγορίες/κανόνες στη βάση από `DEFAULT_CATEGORIES` / `DEFAULT_RULES` (όχι από τον πίνακα `CATS` του parser — το 03 §5 το αναφέρει, αλλά οι κανόνες του domain είναι πλέον η πηγή). Κατηγοριοποίηση: `categorize(description, " ".join(extra))`.
+- `asset.model_key = model_key(description_full, serial_candidate)`· `asset.serial = serial_candidate or None`.
+- Συστατικά: `parse_component(text)` → `component.kind`, `parsed_json = data`, `origin='official'`, `ord` κατά σειρά. Τα υποστοιχεία (`subitems`) είναι **assets** με `parent_asset_id` (ADR-0004) — κατηγοριοποιούνται κι αυτά (π.χ. «TP-LINK TG-3269» → προς το παρόν «Λοιπό»· ίσως χρειαστεί κανόνας «Κάρτα δικτύου» / «Δίσκος»).
+- Τα tablets έχουν προδιαγραφές μέσα στην περιγραφή («RAM:2 GB … FLASH:32 GB»), όχι σε συστατικά — δεν αναλύονται ακόμη.
+- Ημερομηνία απογραφής στο JSON: `dd/mm/yyyy` → `date`.
 
 ## Επόμενο task
-**M1-T04** `domain/`: κανονικοποίηση (κωδικοί ΚΤ, κείμενα, `sort_key`), `model_key`, κατηγοριοποίηση, parsing συστατικών (RAM/CPU/δίσκος/ΛΣ)· unit tests με γραμμές του δείγματος.
+**M1-T05** `tools/seed_db.py`: εισαγωγή seed (`private/seed` στην παραγωγή, `data/sample` σε dev/τεστ) → snapshot final + assets· τεστ: μεγέθη ανά χώρο όπως στο 03 §5, 4 υποστοιχεία με parent.

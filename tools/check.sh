@@ -20,7 +20,7 @@ step "ruff format --check"
 step "mypy app/domain"
 "$PY" -m mypy
 
-step "pytest"
-"$PY" -m pytest -q
+step "pytest (+ κάλυψη app/domain ≥ 70%, NFR-08)"
+"$PY" -m pytest -q --cov=app/domain --cov-report=term:skip-covered --cov-fail-under=70
 
 printf '\n✔ Όλοι οι έλεγχοι πέρασαν.\n'

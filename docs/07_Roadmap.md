@@ -24,7 +24,7 @@
 | ☑ M1-T01 | Σκελετός repo: pyproject, requirements, `app/__init__.py` (0.1.0.dev0), app factory, `/health`, ruff, pytest, `tools/check.sh` (περιλαμβάνει `check_sensitive.py`), GitHub Action για tests | `pytest` πράσινο σε 3.11 και 3.13· `/health` → `{"ok":true,"version":…}` |
 | ☑ M1-T02 | config.py (pydantic-settings από YAML), logging, ρυθμίσεις για dev (`config.dev.yaml`) | Τεστ φόρτωσης· χωρίς hardcoded διαδρομές |
 | ☑ M1-T03 | DB: models πυρήνα (location, category, category_rule, asset, component, snapshot, snapshot_item, event, audit_log, setting) + Alembic αρχική migration | `alembic upgrade head` σε κενή βάση· τεστ περιορισμών (UQ kt_code, CHECK κωδικού) |
-| ☐ M1-T04 | `domain/`: κανονικοποίηση, model_key, κατηγοριοποίηση, parsing συστατικών (RAM/CPU/δίσκος/ΛΣ) | Unit tests με πραγματικές γραμμές του 847 |
+| ☑ M1-T04 | `domain/`: κανονικοποίηση, model_key, κατηγοριοποίηση, parsing συστατικών (RAM/CPU/δίσκος/ΛΣ) | Unit tests με πραγματικές γραμμές του 847 |
 | ☐ M1-T05 | `tools/seed_db.py`: εισαγωγή seed (`private/seed` στην παραγωγή, `data/sample` σε dev/τεστ) → snapshot final + assets | Μεγέθη ανά χώρο όπως στο 03 §5· 4 υποστοιχεία με parent |
 | ☐ M1-T06 | Auth μοναδικού διαχειριστή (argon2, session, CSRF, αδράνεια) + `tools/reset_password.py` | Τεστ login/logout/προστασίας σελίδων |
 | ☐ M1-T07 | UI βάση: base.html, μενού, αναζήτηση, `app.css`, `print.css`, htmx τοπικά | Χωρίς εξωτερικά αιτήματα (τεστ που ελέγχει τα templates για `http`) |
