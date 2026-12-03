@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{%- set a = d.asset -%}
+{% macro input(name, type="text", attrs="") -%}
+{%- set spec = fields[name] -%}
+<div class="form-field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="f-{{ name }}">{{ spec.label }}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name, '') }}" {{ attrs|safe }}
+         {% if errors.get(name) %}aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>
+  {% if errors.get(name) %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}
+</div>
+{%- endmacro %}
+{% block title %}Επεξεργασία {{ a.code }} · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/assets">Εξοπλισμός</a> › <a href="{{ asset_url(a.code) }}">{{ a.code }}</a> › Επεξεργασία</p>
+<h1>Επεξεργασία · <span class="mono">{{ a.code }}</span></h1>
+<p class="muted">{{ a.description }} — τα επίσημα στοιχεία (κωδικός, περιγραφή, ποσότητα) δεν αλλάζουν εδώ.
+  Χώρος και κατάσταση αλλάζουν από τις αντίστοιχες ενέργειες.</p>
+{% if alert %}<p role="alert">{{ alert }}</p>{% endif %}
+
+<form method="post" action="{{ asset_url(a.code) }}/edit" class="edit-form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="version" value="{{ version }}">
+
+  <fieldset class="card">
+    <legend>Αναγνώριση</legend>
+    <div class="form-grid">
+      {{ input("serial", attrs='autocomplete="off" maxlength="100"') }}
+      <div class="form-field{% if errors.get('category_id') %} has-error{% endif %}">
+        <label for="f-category_id">Κατηγορία</label>
+        <select id="f-category_id" name="category_id"{% if errors.get('category_id') %} aria-invalid="true" aria-describedby="e-category_id"{% endif %}>
+          <option value="">—</option>
+          {% for value, label in categories %}
+          <option value="{{ value }}"{% if values.get('category_id') == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.get('category_id') %}<p class="field-error" id="e-category_id">{{ errors['category_id'] }}</p>{% endif %}
+      </div>
+      {{ input("acquired_year", "number", 'inputmode="numeric" min="1980" step="1"') }}
+      {{ input("funding", attrs='maxlength="200" placeholder="π.χ. Ψηφιακός Μετασχηματισμός 2022"') }}
+      {{ input("warranty_until", "date") }}
+    </div>
+  </fieldset>
+
+  <fieldset class="card">
+    <legend>Δίκτυο</legend>
+    <div class="form-grid">
+      {{ input("hostname", attrs='autocomplete="off" spellcheck="false" placeholder="π.χ. lab-pc-05"') }}
+      {{ input("ip", attrs='autocomplete="off" spellcheck="false" inputmode="decimal"') }}
+      {{ input("mac", attrs='autocomplete="off" spellcheck="false" placeholder="AA:BB:CC:DD:EE:FF"') }}
+      {{ input("switch_port", attrs='maxlength="50" placeholder="π.χ. SW1/12"') }}
+    </div>
+  </fieldset>
+
+  <fieldset class="card">
+    <legend>Σημειώσεις</legend>
+    {{ input("tags", attrs='maxlength="500" placeholder="χωρισμένες με κόμμα, π.χ. προβολή, δάνειο"') }}
+    <div class="form-field{% if errors.get('notes') %} has-error{% endif %}">
+      <label for="f-notes">Σημειώσεις</label>
+      <textarea id="f-notes" name="notes" rows="5" maxlength="5000"{% if errors.get('notes') %} aria-invalid="true" aria-describedby="e-notes"{% endif %}>{{ values.get('notes', '') }}</textarea>
+      {% if errors.get('notes') %}<p class="field-error" id="e-notes">{{ errors['notes'] }}</p>{% endif %}
+    </div>
+  </fieldset>
+
+  <div class="toolbar">
+    <button type="submit">Αποθήκευση</button>
+    <a class="button secondary" href="{{ asset_url(a.code) }}">Άκυρο</a>
+  </div>
+</form>
+{% endblock %}

@@ -453,6 +453,24 @@ class AssetDetail:
         return self.official[0] if self.official else None
 
 
+def describe_event(session: Session, event: Event) -> str:
+    """Λεπτομέρειες γεγονότος για το ιστορικό της καρτέλας."""
+    from app.services.asset_edit import FIELD_LABELS, describe_change
+
+    data = event.data_json or {}
+    if event.type == "imported" and data.get("inventory_no"):
+        return f"Απογραφή {data['inventory_no']}"
+    if event.type == "edited" and isinstance(data.get("fields"), dict):
+        parts = []
+        for name, (before, after) in data["fields"].items():
+            label = FIELD_LABELS.get(name, name)
+            old = describe_change(session, name, before)
+            new = describe_change(session, name, after)
+            parts.append(f"{label}: {old} → {new}")
+        return " · ".join(parts)
+    return ""
+
+
 def normalize_code(raw: str) -> str | None:
     """Κωδικός από URL/αναζήτηση → κανονική μορφή (ΚΤ-nnnnnn ή ΤΟΠ-nnnn), αλλιώς None."""
     for normalize in (normalize_kt_code, normalize_local_code):

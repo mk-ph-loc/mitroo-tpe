@@ -1,6 +1,14 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0 · **Task:** M1-T11 (release v0.1.0) ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M2-T01 — επεξεργασία τοπικών πεδίων (FR-AST-05, FR-SYS-05)
+- `app/domain/fields.py`: `FieldError` και κανονικοποίηση — `normalize_serial` (κεφαλαία), `normalize_mac` (`AA:BB:CC:DD:EE:FF` από `-`, `.`, χωρίς διαχωριστικό), `normalize_ip` (IPv4/6), `normalize_hostname` (RFC 1123, πεζά), `parse_year` (1980…τρέχον+1), `parse_date` (ηη/μμ/εεεε, `.`/`-`, ISO), `normalize_tags` (κόμμα/`;`, χωρίς διπλές ανεξάρτητα από πεζά/**τόνους**), `optional_text`, `multiline_text`, `split_tags`.
+- `app/services/asset_edit.py`: `FIELDS` (FieldSpec: όνομα, ετικέτα, parser, `unique`), `CATEGORY_FIELD`, `FIELD_LABELS`, `form_values`, `validate` (σφάλματα ανά πεδίο + μοναδικά MAC/hostname «Χρησιμοποιείται ήδη από το ΚΤ-…»), `apply_edit` (optimistic locking με `version_token` = `updated_at`, **ένα** event `edited` με `{"fields": {όνομα: [παλιά, νέα]}}` και **ένα** `audit_log` `asset/update` με before/after μόνο των αλλαγμένων + `code`· χωρίς αλλαγές τίποτα), `category_options`, `describe_change`.
+- `app/services/assets.py`: `describe_event()` για το ιστορικό (εισαγωγή, επεξεργασία «Hostname: — → lab-pc-02»).
+- Web: `GET/POST /assets/{code}/edit` (μη κανονικός κωδικός → 301, άγνωστος → 404, σφάλματα → 422 με `aria-invalid`/`aria-describedby` και διατήρηση εισαγωγής, ταυτόχρονη αλλαγή → 409 με το νέο σήμα έκδοσης ώστε η δεύτερη αποθήκευση να είναι συνειδητή, επιτυχία → 303 στην καρτέλα `?saved=1|0#stoixeia` με μήνυμα). Κουμπί «Επεξεργασία» στην καρτέλα. Template `assets/edit.html` (fieldsets Αναγνώριση/Δίκτυο/Σημειώσεις, `input type=date` για την εγγύηση).
+- **Εκτός φόρμας σκόπιμα:** κατάσταση και χώρος (M2-T02 — δημιουργούν εκκρεμότητες Κτηματολογίου, δικά τους events `status`/`moved`), επίσημα πεδία (κωδικός, περιγραφή, ποσότητα), θέση στον χώρο (`seat`, M5).
+- Τεστ: `tests/test_asset_edit.py` (24). Σύνολο **409**, check.sh πράσινο.
 
 ## Release v0.1.0 (M1-T11)
 - `app/__init__.py` → `0.1.0`· CHANGELOG: νέα ενότητα `## [0.1.0] – 2026-12-04` (σύνοψη + Migrations `0001`), κενό `[Unreleased]` από πάνω.

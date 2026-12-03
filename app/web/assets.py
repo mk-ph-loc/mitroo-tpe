@@ -15,11 +15,21 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.exporters.csv_export import to_csv
 from app.exporters.xlsx import to_xlsx
+from app.services.asset_edit import (
+    FIELDS,
+    ConcurrentEditError,
+    apply_edit,
+    category_options,
+    form_values,
+    validate,
+    version_token,
+)
 from app.services.assets import (
     GROUPS,
     PER_PAGE_CHOICES,
     SORTS,
     AssetQuery,
+    describe_event,
     export_assets,
     filter_options,
     get_asset_detail,
@@ -216,4 +226,93 @@ def asset_detail(code: str, request: Request, db: Db) -> Response:
     canonical = detail.asset.code
     if code != canonical:  # π.χ. /assets/kt900001 → /assets/ΚΤ-900001
         return RedirectResponse(asset_url(canonical), status_code=301)
-    return render(request, "assets/detail.html", {"d": detail, "asset_url": asset_url})
+    saved = request.query_params.get("saved")
+    notice = {"1": "Οι αλλαγές αποθηκεύτηκαν.", "0": "Δεν υπήρχαν αλλαγές."}.get(saved or "")
+    return render(
+        request,
+        "assets/detail.html",
+        {
+            "d": detail,
+            "asset_url": asset_url,
+            "notice": notice,
+            "describe_event": lambda e: describe_event(db, e),
+        },
+    )
+
+
+def _edit_page(
+    request: Request,
+    db: Session,
+    code: str,
+    values: dict[str, str],
+    version: str,
+    errors: dict[str, str] | None = None,
+    alert: str | None = None,
+    status_code: int = 200,
+) -> Response:
+    detail = get_asset_detail(db, code)
+    assert detail is not None
+    return render(
+        request,
+        "assets/edit.html",
+        {
+            "d": detail,
+            "values": values,
+            "version": version,
+            "errors": errors or {},
+            "alert": alert,
+            "fields": {s.name: s for s in FIELDS},
+            "categories": category_options(db),
+            "asset_url": asset_url,
+        },
+        status_code=status_code,
+    )
+
+
+@router.get("/assets/{code}/edit", response_class=HTMLResponse)
+def asset_edit_form(code: str, request: Request, db: Db) -> Response:
+    """FR-AST-05: φόρμα τοπικών πεδίων."""
+    detail = get_asset_detail(db, code)
+    if detail is None:
+        return render(request, "assets/not_found.html", {"code": code}, status_code=404)
+    if code != detail.asset.code:
+        return RedirectResponse(asset_url(detail.asset.code) + "/edit", status_code=301)
+    asset = detail.asset
+    return _edit_page(request, db, asset.code, form_values(asset), version_token(asset))
+
+
+@router.post("/assets/{code}/edit", response_class=HTMLResponse)
+async def asset_edit_submit(code: str, request: Request, db: Db) -> Response:
+    """FR-AST-05, FR-SYS-05: αποθήκευση με event `edited` και audit_log."""
+    detail = get_asset_detail(db, code)
+    if detail is None:
+        return render(request, "assets/not_found.html", {"code": code}, status_code=404)
+    asset = detail.asset
+    form = {k: v for k, v in (await request.form()).items() if isinstance(v, str)}
+    submitted_version = form.get("version", "")
+    values, errors = validate(db, asset, form)
+    if errors:
+        return _edit_page(
+            request,
+            db,
+            asset.code,
+            form,
+            submitted_version,
+            errors,
+            "Διορθώστε τα πεδία με σφάλμα.",
+            422,
+        )
+    try:
+        changes = apply_edit(db, asset, values, submitted_version)
+    except ConcurrentEditError as exc:
+        db.rollback()
+        fresh = get_asset_detail(db, asset.code)
+        assert fresh is not None
+        return _edit_page(
+            request, db, asset.code, form, version_token(fresh.asset), None, str(exc), 409
+        )
+    db.commit()
+    return RedirectResponse(
+        asset_url(asset.code) + ("?saved=1" if changes else "?saved=0") + "#stoixeia",
+        status_code=303,
+    )

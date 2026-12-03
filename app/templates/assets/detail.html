@@ -13,6 +13,7 @@
 <p class="breadcrumb no-print"><a href="/assets">Εξοπλισμός</a>
   {% if a.location %} › <a href="/assets?location_id={{ a.location_id }}">{{ a.location.official_name }}</a>{% endif %}</p>
 
+{% if notice %}<p role="status">{{ notice }}</p>{% endif %}
 <header class="asset-head">
   <h1><span class="mono">{{ a.code }}</span> · {{ a.description }}</h1>
   <p>
@@ -21,6 +22,7 @@
     {% if not a.kt_code %}<span class="badge warn">Τοπικό — χωρίς κωδικό ΚΤ</span>{% endif %}
     {% if a.kt_code and a.local_code %}<span class="badge">{{ a.local_code }}</span>{% endif %}
   </p>
+  <p class="toolbar no-print"><a class="button" href="{{ asset_url(a.code) }}/edit">Επεξεργασία</a></p>
 </header>
 
 <nav class="tabs no-print" aria-label="Ενότητες καρτέλας">
@@ -136,7 +138,7 @@
           <td class="nowrap">{{ e.ts|datetime }}</td>
           <td>{{ event_type_label(e.type) }}</td>
           <td>{{ event_origin_label(e.origin) }}</td>
-          <td>{% if e.data_json and e.data_json.inventory_no %}Απογραφή {{ e.data_json.inventory_no }}{% endif %}</td>
+          <td>{{ describe_event(e) }}</td>
         </tr>
         {% endfor %}
       </tbody>
