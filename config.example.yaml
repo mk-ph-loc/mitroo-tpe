@@ -9,7 +9,7 @@ app:
   public_qr: true          # η σελίδα QR είναι ανοιχτή στο LAN χωρίς σύνδεση (απόφαση 2026-12-03)
 admin:
   username: admin
-  password_hash: "CHANGE-ME"
+  password_hash: "CHANGE-ME"  # προαιρετικό· ο κωδικός ορίζεται με tools/reset_password.py (αποθηκεύεται στη βάση, ADR-0010)
 paths:
   db: /var/lib/mitroo-tpe/mitroo.db
   files: /var/lib/mitroo-tpe/files

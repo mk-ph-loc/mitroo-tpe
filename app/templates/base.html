@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Μητρώο ΤΠΕ{% endblock %}</title>
+  {# Στυλ, μενού και HTMX έρχονται στο M1-T07 — καμία εξωτερική πηγή (NFR-02). #}
+</head>
+<body>
+  <header>
+    <strong>Μητρώο ΤΠΕ</strong>
+    {% if logged_in %}
+    <nav>
+      <a href="/">Αρχική</a> ·
+      <a href="/settings/password">Αλλαγή κωδικού</a>
+      <form method="post" action="/logout" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit">Αποσύνδεση</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer><small>mitroo-tpe {{ app_version }}</small></footer>
+</body>
+</html>

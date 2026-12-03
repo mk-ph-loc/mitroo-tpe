@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Σύνδεση · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<h1>Σύνδεση</h1>
+{% if message %}<p role="status">{{ message }}</p>{% endif %}
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/login" autocomplete="on">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <p><label>Όνομα χρήστη<br>
+    <input name="username" value="{{ username or '' }}" autocomplete="username" required autofocus></label></p>
+  <p><label>Κωδικός<br>
+    <input type="password" name="password" autocomplete="current-password" required></label></p>
+  <p><button type="submit">Σύνδεση</button></p>
+</form>
+{% endblock %}

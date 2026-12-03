@@ -9,7 +9,7 @@ app:
   public_qr: true
 admin:
   username: admin
-  password_hash: ""        # ορίζεται με tools/reset_password.py (M1-T06)
+  password_hash: ""        # ο κωδικός ορίζεται με tools/reset_password.py (στη βάση, ADR-0010)
 paths:
   db: var/mitroo.db
   files: var/files

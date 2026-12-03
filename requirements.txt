@@ -1,8 +1,12 @@
 # Εξαρτήσεις εκτέλεσης (βλ. docs/02 και CLAUDE.md «Στοίβα»).
-# Οι υπόλοιπες (Jinja2, openpyxl κ.λπ.) προστίθενται στο task που τις χρειάζεται.
+# Οι υπόλοιπες (openpyxl, docxtpl, qrcode κ.λπ.) προστίθενται στο task που τις χρειάζεται.
 fastapi>=0.115,<1
 uvicorn>=0.30
 pydantic-settings>=2.4   # ρυθμίσεις (YamlConfigSettingsSource)
 PyYAML>=6                # ανάγνωση config.yaml (απαιτείται από το YamlConfigSettingsSource)
 sqlalchemy>=2.0.30,<3   # ORM (ADR-0002)
 alembic>=1.13           # migrations (ADR-0002, FR-SYS-03)
+jinja2>=3.1             # templates (ADR-0001)
+python-multipart>=0.0.9 # ανάγνωση φορμών στο FastAPI (Form)
+argon2-cffi>=23.1       # hash κωδικού (FR-AUTH-01)
+itsdangerous>=2.1       # υπογεγραμμένο cookie του SessionMiddleware (FR-AUTH-02)

@@ -17,6 +17,8 @@
 - Seed (M1-T05): `app/services/seed.py` + `tools/seed_db.py` (`--sample` / `--source`, `--db`, `--config`) — χώροι (+ 2 κενοί), κατηγορίες/κανόνες, οριστική απογραφή 233 + 4 υποστοιχεία, assets με συστατικά, events `imported`, audit· μία συναλλαγή, άρνηση σε μη κενή βάση.
 - `app/services/schema.py`: `upgrade_schema()` (alembic upgrade head από κώδικα, FR-SYS-03).
 - Domain: κατηγορία «Εξάρτημα Η/Υ» για υποστοιχεία (κάρτες, δίσκοι, μνήμες) και `extract_serial()` για σειριακούς μέσα στην περιγραφή.
+- Σύνδεση διαχειριστή (M1-T06, ADR-0010): argon2 hash στη βάση, `/login`, `/logout`, `/settings/password`, session cookie (HttpOnly, SameSite=Lax) με αποσύνδεση λόγω αδράνειας, default-deny προστασία σελίδων, CSRF (φόρμα/`X-CSRF-Token`), ασφαλές `next`, περιορισμός αποτυχημένων προσπαθειών, ακύρωση άλλων συνεδριών σε αλλαγή κωδικού· `tools/reset_password.py` (`--generate`).
+- Βασικά templates (`base.html`, σύνδεση, αλλαγή κωδικού, προσωρινή αρχική).
 - `tools/check.sh`: έλεγχος κάλυψης `app/domain` ≥ 70% (NFR-08).
 ### Fixed
 - Κατηγοριοποίηση σε σχέση με το πρωτότυπο parser: UPS «…800ELCD» δεν είναι οθόνη, «USB HUB» είναι αξεσουάρ, η LG 32LG3000 είναι τηλεόραση.

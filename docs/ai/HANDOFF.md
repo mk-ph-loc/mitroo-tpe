@@ -1,34 +1,30 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T05 (`tools/seed_db.py`: seed → snapshot final + assets) ☑
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T06 (auth μοναδικού διαχειριστή + `tools/reset_password.py`) ☑
 
 ## Έγινε
-- `app/services/seed.py` — `seed_inventory(session, source, extra_locations=…) -> SeedReport`. Δεν κάνει commit· ο καλών τυλίγει σε `session.begin()` (όλα ή τίποτα).
-  1. Χώροι με τη σειρά εμφάνισης (`official_name` κεφαλαία **χωρίς τόνους**, `sort` 10, 20, …) + κενοί «ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 2», «ΒΙΒΛΙΟΘΗΚΗ» (`DEFAULT_EXTRA_LOCATIONS`).
-  2. Κατηγορίες/κανόνες από `DEFAULT_CATEGORIES` / `DEFAULT_RULES`.
-  3. Snapshot `preview` → 237 `snapshot_item` (233 + 4 με `parent_kt_code`, `row_hash` sha1) → `final` + `finalized_at` (από εκεί τα triggers το κλειδώνουν).
-  4. 237 assets (`status=unknown`, `first/last_seen_snapshot_id`, `model_key`, `serial` από `serial_candidate` ή από την περιγραφή), 4 υποστοιχεία με `parent_asset_id` στον χώρο του γονέα, 314 συστατικά με `parse_component`, 237 events `imported`/`import`, 1 `audit_log` (`snapshot`/`seed`).
-  - Κωδικοί πάντα από `normalize_kt_code` (και των υποστοιχείων). `SeedError` για: μη κενή βάση, λάθος JSON/μορφή, άκυρο κωδικό, διπλό κωδικό, άκυρη ημερομηνία, κενό seed.
-- `app/services/schema.py` — `alembic_config(db_path)`, `upgrade_schema(db_path)` (FR-SYS-03· το `conftest.py` το χρησιμοποιεί πλέον κι αυτό).
-- `tools/seed_db.py` — `--sample` | `--source FILE`, `--db`, `--config`· εφαρμόζει migrations, κάνει seed, τυπώνει σύνοψη ανά χώρο/κατηγορία. Exit 0 / 1 (SeedError) / 2 (ρυθμίσεις).
-- Domain: νέα κατηγορία **«Εξάρτημα Η/Υ»** (τελευταίος κανόνας, priority 190: κάρτες δικτύου, δίσκοι, μνήμες, GPU) για τα υποστοιχεία· `extract_serial()` στο `model_key.py`.
-- Docs: 03 §5 (κανόνες από domain, σειριακός, εκτέλεση), README (`seed_db.py --sample`), CHANGELOG, Roadmap ☑, CONTEXT.
-- Τεστ: `tests/test_seed.py` (19 + παραμετρικά) — μεγέθη ανά χώρο 83/58/58/14/7/7/6 = 233, 9 χώροι, 4 υποστοιχεία με parent, απογραφή final αμετάβλητη, 314 συστατικά, events/audit, κανονικοποίηση λατινικών KT, ατομικότητα σε λάθος seed, CLI από άκρη σε άκρη. Σύνολο 173, πράσινα σε 3.13 και 3.11. Το ruff ελέγχει και το `tools/seed_db.py`.
+- `app/services/auth.py`: argon2id (`hash_password`, `verify_password` σταθερού χρόνου, `rehash_if_needed`), `validate_new_password` (≥ 10, όχι μόνο κενά, όχι = username), `generate_password`, `current_password_hash` (βάση → config → `None`), `set_password` (+ audit `auth/password_set` **χωρίς** hash), `authenticate`, `password_fingerprint`, `LoginThrottle` (5 / 15′ ανά IP).
+- `app/web/security.py`: `AuthMiddleware` **default-deny** (δημόσια: `/health`, `/login`, `/static/`, `/favicon.ico`, `/qr/` αν `public_qr`)· αδράνεια > `session_minutes` → αποσύνδεση (`expired=1`)· αποτύπωμα hash στο session → αλλαγή κωδικού αποσυνδέει τις άλλες συνεδρίες· απαντήσεις: HTML 303 → `/login?next=…`, HTMX 401 + `HX-Redirect`, `/api/` 401 JSON. `csrf_protect` (εξάρτηση όλης της εφαρμογής, πεδίο `csrf_token` ή header `X-CSRF-Token`), `csrf_token()`, `safe_next()`, `login_session()` (νέο session — όχι fixation), `now()` (ρολόι για τεστ).
+- `app/web/auth.py`: `GET/POST /login`, `POST /logout`, `GET/POST /settings/password`. `app/web/home.py`: προσωρινή αρχική `/`. `app/web/deps.py`: `templates`, `render()` (βάζει `csrf_token`, `logged_in`), `get_db`, `get_settings_dep`.
+- `app/main.py`: engine + `session_factory` + `login_throttle` στο `app.state`, `SessionMiddleware` (cookie `mitroo_session`, `max_age = session_minutes`, `SameSite=Lax`, χωρίς `Secure` — HTTP στο LAN), routers, dispose στο lifespan.
+- Templates: `base.html` (λιτό — το M1-T07 το στήνει κανονικά), `auth/login.html`, `auth/password.html`, `home/index.html`.
+- `tools/reset_password.py`: getpass ×2 ή `--generate` (τυπώνει τον κωδικό μία φορά)· `--config`, `--db`· εφαρμόζει migrations.
+- ADR-0010. 02 §6, README (βήμα κωδικού), config.example/dev (σχόλια), CHANGELOG, Roadmap ☑, CONTEXT.
+- Τεστ: `tests/test_auth_service.py`, `tests/test_auth_web.py` (47). Σύνολο 220, πράσινα σε 3.13 και 3.11. Smoke με uvicorn + curl: 303 → login → 303 → αρχική.
+- **Σφάλμα που βρέθηκε και διορθώθηκε:** `hmac.compare_digest` σε `str` με ελληνικούς χαρακτήρες σηκώνει `TypeError` → οι συγκρίσεις γίνονται πλέον σε bytes.
 
-## Αποτέλεσμα στο δείγμα (ανά κατηγορία)
-Φορητός 36 · Οθόνη 32 · Σταθμός εργασίας 31 · Tablet 30 · Ρομποτική 20 · Ηχεία 16 · Πληκτρολόγιο 12 · Δικτυακός 11 · Ποντίκι 10 · Βιντεοπροβολέας 8 · Εκτυπωτής 8 · Διαδραστικό 5 · Mini PC 5 · Εξάρτημα 4 · Αξεσουάρ 3 · UPS 3 · Server 1 · Σαρωτής 1 · Τηλεόραση 1.
+## Εξαρτήσεις (αιτιολόγηση)
+- `jinja2` (στοίβα, templates), `argon2-cffi` (στοίβα, FR-AUTH-01).
+- `python-multipart` — απαιτείται από το FastAPI για `Form(...)`.
+- `itsdangerous` — απαιτείται από το Starlette `SessionMiddleware` (υπογεγραμμένο cookie).
 
-## Για τον χρήστη (πραγματικά δεδομένα — μόνο τοπικά)
-`python3 tools/seed_db.py --source private/seed/seed_inventory.json --db /tmp/dokimi.db` για επαλήθευση στην πραγματική απογραφή 847 (αναμένονται τα ίδια μεγέθη ανά χώρο). Στο LXC θα γίνει στο M1-T10.
-
-## Σημειώσεις
-- Είδη που αποσύρονται δεν διαγράφονται (FK `event.asset_id` χωρίς cascade).
-- Για άλλες εισαγωγές (M4) ο ίδιος κανόνας: γραμμές σε `preview`, μετά `final` + `finalized_at` στο ίδιο flush.
-- Η εφαρμογή ακόμη δεν ανοίγει τη βάση (θα χρειαστεί στο M1-T06/T08).
+## Σημειώσεις για επόμενα tasks
+- **M1-T07 (UI):** το `base.html` να κρατήσει τη φόρμα αποσύνδεσης (POST + `csrf_token`) και να βάλει στο `<body>` `hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'` για τα αιτήματα HTMX. Mount `/static` (ήδη δημόσιο στο middleware). Κάθε σελίδα με `render(request, …)`.
+- Νέα routers προστατεύονται αυτόματα· για δημόσια διαδρομή πρέπει ρητή προσθήκη στο `is_public` (π.χ. QR στο M2-T07 κάτω από `/qr/`).
+- Η εφαρμογή δεν εφαρμόζει migrations στην εκκίνηση· τα κάνουν `seed_db.py`, `reset_password.py` και (M1-T10) το deploy.
+- **M1-T10:** η εγκατάσταση να τρέχει `tools/reset_password.py --generate` και να δείχνει τον κωδικό στον χρήστη.
+- Αν μπει ποτέ HTTPS: `https_only=True` στο `SessionMiddleware`.
 - Παραμένει η `DeprecationWarning` της Starlette για `httpx` → `httpx2`.
 
-## Εξαρτήσεις
-Καμία νέα.
-
 ## Επόμενο task
-**M1-T06** Auth μοναδικού διαχειριστή (argon2, session, CSRF, αδράνεια) + `tools/reset_password.py`· τεστ login/logout/προστασίας σελίδων (FR-AUTH-01..04, NFR-06).
+**M1-T07** UI βάση: `base.html`, μενού, αναζήτηση, `app.css`, `print.css`, htmx τοπικά· τεστ ότι κανένα template δεν φορτώνει εξωτερικούς πόρους (`http`).

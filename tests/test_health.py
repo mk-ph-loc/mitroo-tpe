@@ -33,8 +33,10 @@ def test_version_is_pep440() -> None:
 def test_api_docs_disabled(settings: Settings) -> None:
     """NFR-06: χωρίς δημόσια τεκμηρίωση API (/docs, /openapi.json)."""
     client = TestClient(create_app(settings))
-    assert client.get("/docs").status_code == 404
-    assert client.get("/openapi.json").status_code == 404
+    for path in ("/docs", "/openapi.json", "/redoc"):
+        resp = client.get(path, follow_redirects=False)
+        assert resp.status_code in (303, 404)  # χωρίς σύνδεση → /login· ποτέ 200
+        assert "openapi" not in resp.text
 
 
 def test_app_keeps_settings(settings: Settings) -> None:
