@@ -1,22 +1,26 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-03 · **Έκδοση:** docs v0.0.3 · **Task:** M0 (προδιαγραφές + προστασία ευαίσθητων)
+**Ημ/νία:** 2026-12-03 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T01 (σκελετός repo + `/health` + `tools/check.sh` + Action για tests) ☑
 
 ## Έγινε
-- SRS (57 FR + 10 NFR), αρχιτεκτονική, μοντέλο δεδομένων, ροές απογραφής, αναφορές/οθόνες, roadmap M1–M9, ADR 0001–0008, κανόνες AI.
-- Parser απογραφής (`tools/parse_inventory.py`) επαληθευμένος στην πραγματική απογραφή: 233 είδη + 4 υποστοιχεία = 237 κωδικοί.
-- **Ευαίσθητα:** πραγματικά δεδομένα και στοιχεία εγκατάστασης μεταφέρθηκαν στο `private/` (ignored). Ανωνυμοποιημένο δείγμα: `data/sample/`, `tests/fixtures/inventory_sample_layout.txt` (`tools/make_sample.py`). Έλεγχος `tools/check_sensitive.py` + `.githooks/pre-commit` + `.github/workflows/checks.yml`.
+- `pyproject.toml`: έκδοση δυναμικά από `app.__version__` (μοναδική πηγή), εξαρτήσεις από `requirements.txt`, ρυθμίσεις ruff (py311, line 100, E/F/W/I/B/UP/SIM), pytest, mypy `strict` μόνο στο `app.domain`.
+- `app/__init__.py` (`0.1.0.dev0`), `app/main.py` με `create_app()` και `GET /health` → `{"ok": true, "version": …}`. Τα `/docs`, `/redoc`, `/openapi.json` είναι **απενεργοποιημένα** (NFR-06· η εφαρμογή δεν εκθέτει API τεκμηρίωση).
+- Κενά πακέτα `app/web`, `app/services`, `app/domain` (το `domain` χρειάζεται ήδη ως στόχος του mypy).
+- `tests/test_health.py`: 4 τεστ (FR-SYS-07, FR-AUTH-04, NFR-06).
+- `tools/check.sh`: check_sensitive → ruff check → ruff format --check → mypy → pytest. Χρησιμοποιεί `.venv/` αν υπάρχει.
+- `.github/workflows/checks.yml`: νέο job `tests` (matrix 3.11/3.13) που τρέχει το `tools/check.sh` με το secret `SENSITIVE_TERMS`.
+- README: ενότητα «Ανάπτυξη (τοπικά)». CONTEXT: τρέχουσα έκδοση/επόμενο.
+- Επαλήθευση: `tools/check.sh` πράσινο σε 3.13· pytest + mypy πράσινα σε 3.11.
 
-## Αποφάσεις χρήστη (2026-12-03)
-- CTID και IP: αποφασίστηκαν — βλ. `private/SITE.md`.
-- Κατηγορίες εξοπλισμού: εγκρίθηκαν όπως στο 03.
-- Σελίδα QR: **ανοιχτή στο LAN** χωρίς σύνδεση (`app.public_qr: true`) — μόνο ανάγνωση βασικών στοιχείων.
-- Πρώτα έντυπα DOCX: **Π09 και Π05**.
-- Αποθετήριο: GitHub `mk-ph-loc/mitroo-tpe`, **δημόσιο** → η λίστα απαγορευμένων όρων βγήκε από το repo (τοπικά `private/forbidden_terms.txt`, στο GitHub secret `SENSITIVE_TERMS`).
+## Εξαρτήσεις (αιτιολόγηση)
+- Εκτέλεσης: `fastapi`, `uvicorn` — στοίβα του CLAUDE.md. Οι υπόλοιπες (SQLAlchemy, Alembic, Jinja2, pydantic-settings…) μπαίνουν στο task που τις χρειάζεται.
+- Ανάπτυξης: `pytest`, `pytest-cov`, `ruff`, `mypy` (docs/02) και `httpx` (απαιτείται από το `fastapi.testclient`).
 
-## Ανοιχτά
-- Δημιουργία του κενού δημόσιου repo στο GitHub από τον χρήστη (το περιβάλλον AI δεν μπορεί να δημιουργήσει νέο repo).
-- Ορισμός του secret `SENSITIVE_TERMS` στο GitHub (αλλιώς το Action αποτυγχάνει στα push).
+## Σημειώσεις / ανοιχτά
+- Το ruff ελέγχει μόνο `app/` και `tests/`. Τα υπάρχοντα `tools/*.py` (parse_inventory, make_sample, check_sensitive) δεν πέρασαν από ruff — θα μορφοποιηθούν όταν τα αγγίξει κάποιο task (π.χ. M4-T02 μεταφέρει τον parser στο `app/importers/`).
+- Πρόσφατες εκδόσεις Starlette βγάζουν `DeprecationWarning` ότι προτιμούν `httpx2` αντί `httpx` στο TestClient. Δεν σπάει τίποτα· αν γίνει σφάλμα σε μελλοντική έκδοση, αλλαγή στο `requirements-dev.txt`.
+- Τοπικά απαιτείται `private/forbidden_terms.txt` για πλήρη έλεγχο ευαίσθητων (αλλιώς ελέγχονται μόνο τα γενικά μοτίβα).
+- Εκκρεμεί από πριν: secret `SENSITIVE_TERMS` στο GitHub (αλλιώς αποτυγχάνουν τα jobs σε push).
 
 ## Επόμενο task
-**M1-T01** Σκελετός repo + `/health` + `tools/check.sh` (με check_sensitive) + GitHub Action για pytest.
+**M1-T02** `app/config.py` (pydantic-settings από YAML), logging, `config.dev.yaml` για dev· τεστ φόρτωσης, χωρίς hardcoded διαδρομές.
