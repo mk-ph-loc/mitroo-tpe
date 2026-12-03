@@ -1,30 +1,36 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T07 (βάση UI: base.html, μενού, αναζήτηση, app.css, print.css, htmx τοπικά) ☑
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T08 (λίστα ειδών: φίλτρα, ομαδοποίηση, σελιδοποίηση· καρτέλα είδους — ανάγνωση) ☑
 
 ## Έγινε
-- `app/web/menu.py`: `MAIN_MENU` (9 ενότητες του docs/05 §1, `ready`/`milestone`), `active_key(path)` (ταίριασμα ανά τμήμα διαδρομής — το `/assetsx` δεν είναι «Εξοπλισμός»), `SEARCH_ACTION = "/assets"`.
-- `app/templates/base.html`: κεφαλίδα (όνομα, αναζήτηση GET `q`, μενού, «Αλλαγή κωδικού», φόρμα αποσύνδεσης POST + `csrf_token`), skip link, `hx-headers` με `X-CSRF-Token` στο `<body>` (μόνο όταν υπάρχει σύνδεση), blocks `title`, `head`, `main_class`, `content`, `scripts`. Μενού κινητού με checkbox + label (χωρίς JS). Ανενεργές ενότητες = `<span aria-disabled>` με tooltip «Έρχεται στην έκδοση vX».
-- `app/static/`: `css/app.css` (μεταβλητές χρωμάτων, κεφαλίδα/μενού, κάρτες, μηνύματα για `role=alert/status`, φόρμες, κουμπιά `.secondary/.danger/.linklike`, πίνακες `.table-wrap`, `.badge`, `.htmx-indicator`, `.print-only`), `css/print.css` (A4, κρύβει κεφαλίδα/μενού/κουμπιά/`.no-print`, `thead` επαναλαμβάνεται, `.page-break`, `.avoid-break`), `js/htmx.min.js` **2.0.11** + `js/VENDOR.md` (άδεια 0BSD, SHA-256), `img/favicon.svg`. Mount `/static`· `GET /favicon.ico` → SVG.
-- `app/web/security.py`: `SecurityHeadersMiddleware` (εξωτερικό) — CSP `default-src 'self'` χωρίς `unsafe-inline`, `nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`. **ADR-0011.**
-- `app/web/deps.py`: globals `main_menu`, `search_action`, `app_timezone` (από config στο `create_app`)· `render()` δίνει `active_section`, `search_q`· `format_date()` + φίλτρα `|date`, `|datetime` (naive = UTC → Europe/Athens, `dd/mm/yyyy`).
-- `app/web/assets.py` + `templates/assets/list.html`: **προσωρινή** `/assets` που δείχνει το `q` — το M1-T08 την αντικαθιστά.
-- Login/αλλαγή κωδικού σε στενή στήλη (`main_class = page narrow`)· αρχική με κάρτα.
-- Τεστ: `tests/test_ui_base.py` (50). Τα fixtures `client`/`app_settings`/`clock` μεταφέρθηκαν στο `conftest.py`, τα `PW`/`Clock`/`csrf`/`login` στο `tests/web_helpers.py`. Σύνολο **270**, `tools/check.sh` πράσινο (3.13). Smoke με uvicorn + curl: 303 → login → `/assets?q=Οθόνη` με ενεργό μενού και CSP.
-- ADR-0011, 02 §6, CHANGELOG, Roadmap ☑, CONTEXT.
+- **Domain:** `text.match_key()` (χωρίς τόνους, casefold, ελληνικά-όμοια-λατινικών → λατινικά: «kt-900001» = «ΚΤ-900001», «galaxy tab» = «GALAXY ΤΑΒ») και `text.matches()` (όλες οι λέξεις, οποιαδήποτε σειρά)· `components.os_label()` («Windows XP», «Linux», «Χωρίς ΛΣ»).
+- **`app/services/assets.py`:**
+  - `AssetQuery` (q, location_id, category_id, status, model, os, snapshot_id, local_only, with_subitems, group, sort, desc, page, per_page) + `normalized()` — άκυρες τιμές → προεπιλογές.
+  - `list_assets()` → `AssetPage` (rows, total, total_quantity, page/pages, groups). Φίλτρα στήλης σε SQL· αναζήτηση, ΛΣ, ταξινόμηση (`sort_key`) και ομαδοποίηση στην Python. Μετρήθηκε: 1.000 είδη ≈ 50–90 ms (NFR-03).
+  - `all_rows()` — ίδια φίλτρα/ταξινόμηση χωρίς σελιδοποίηση· **για την εξαγωγή του M1-T09**. Το `AssetRow` έχει ό,τι δείχνει η οθόνη.
+  - `filter_options()` (χώροι/κατηγορίες/καταστάσεις/ΛΣ με πλήθη, μοντέλα, απογραφές), `get_asset_detail()` (είδος + εμφανίσεις σε απογραφές + γεγονότα), `normalize_code()`.
+- **`app/web/assets.py`:** `GET /assets` (πλήρης σελίδα ή fragment όταν `HX-Request` + `HX-Target: results`, όχι σε επαναφορά ιστορικού· `HX-Push-Url` με καθαρό URL), `GET /assets/{code}`. Βοηθητικά `parse_query`, `query_params`, `list_url` (αλλαγή φίλτρου → σελίδα 1), `asset_url`. Αναζήτηση με σκέτο υπαρκτό κωδικό → 303 στην καρτέλα· μη κανονικός κωδικός στο URL → 301· άγνωστος → 404 (`assets/not_found.html`).
+- **Templates:** `assets/list.html` (φόρμα φίλτρων — δουλεύει και χωρίς JS· με HTMX ζωντανό φιλτράρισμα, πληκτρολόγηση με καθυστέρηση 400 ms), `partials/asset_results.html` (σύνοψη, πίνακας ομάδων με «N×» και σύνδεσμο-φίλτρο, πίνακας με ταξινομήσιμες στήλες, σελιδοποίηση με HTMX), `assets/detail.html` (Στοιχεία: επίσημα/τοπικά · Συστατικά · Δίκτυο · Λογισμικό/Βλάβες/Συνημμένα «έρχεται» · Ιστορικό).
+- `deps.py`: globals `status_label`, `component_kind_label`, `component_origin_label`, `event_type_label`, `event_origin_label`. CSS: φίλτρα, σελιδοποίηση, καρτέλες, `dl.fields`· `print.css` για την καρτέλα.
+- Τεστ: `tests/test_assets.py` (44) + domain (12). Σύνολο **336**, `tools/check.sh` πράσινο. Smoke με uvicorn + `seed_db.py --sample`: 233 είδη, φίλτρα, 303 σε καρτέλα, `HX-Push-Url`.
+- CHANGELOG, Roadmap ☑, CONTEXT.
 
-## Εξαρτήσεις
-- Καμία νέα Python εξάρτηση. Το `StaticFiles` είναι του Starlette.
-- Vendored: htmx 2.0.11 (0BSD) — βλ. `app/static/js/VENDOR.md`.
+## Αποφάσεις (χωρίς ADR — μικρές, τεκμηριωμένες στο docstring του service)
+- Αναζήτηση/ταξινόμηση στην Python και όχι σε SQL: το SQLite `LIKE`/`ORDER BY` δεν ξέρει ελληνικά χωρίς τόνους ούτε ΚΤ/KT. Αν το μητρώο ξεπεράσει τις ~5.000 γραμμές, εξετάζεται στήλη `search_text` ή FTS5 (με ADR).
+- Η λίστα δείχνει εξ ορισμού μόνο **κύρια** είδη (233)· τα υποστοιχεία με «Με υποστοιχεία».
+- Τοπικά είδη (χωρίς ΚΤ) μετά τα ΚΤ στην ταξινόμηση κατά κωδικό.
+
+## Δεν έγινε / για αργότερα
+- Φίλτρο «με εκκρεμότητα» (FR-AST-02) → μετά το `domain/diff.py` (M4-T01/T05).
+- Φίλτρο «έτος απόκτησης»: το `acquired_year` είναι κενό στο seed· προστίθεται όταν γίνει επεξεργάσιμο (M2-T01). Υπάρχει το φίλτρο «απογραφή εισαγωγής».
+- Μαζικές ενέργειες στη λίστα → M2-T02. Επεξεργασία στην καρτέλα → M2-T01.
+- Οπτικός έλεγχος σε browser δεν έγινε (μόνο HTML/curl).
 
 ## Σημειώσεις για επόμενα tasks
-- **Κανόνας CSP:** όχι `<script>`/`<style>` inline, όχι `style=`, `onclick=`, `hx-on`. Τα τεστ σαρώνουν όλα τα templates — νέα JS μόνο ως αρχεία στο `static/js/` (π.χ. `plan-editor.js`, `qr-scan.js`). Για δυναμικά μεγέθη/θέσεις (σχεδιάγραμμα M5) χρησιμοποίησε JS που θέτει `element.style` (επιτρέπεται) ή SVG attributes.
-- **M1-T08:** αντικατάστησε το σώμα του `asset_list` και του `assets/list.html`· κράτα το `q` (η αναζήτηση της κεφαλίδας στέλνει εκεί). Τα fragments HTMX στο `templates/partials/` (δημιούργησέ τον). Για πίνακες: `<div class="table-wrap"><table>…`, αριθμοί `td.num`, κατάσταση `.badge ok|warn|danger`, φίλτρα σε `.toolbar`. Σελίδα εκτύπωσης: ό,τι δεν τυπώνεται → `.no-print`.
-- Όταν υλοποιείται ενότητα, άλλαξε `ready=True` στο `menu.py`· το τεστ `test_ready_menu_items_have_pages` ελέγχει ότι η σελίδα υπάρχει.
-- Ημερομηνίες στα templates: `{{ x|date }}` / `{{ x|datetime }}`.
-- Το `test_htmx_is_the_pinned_local_copy` σπάει αν αλλάξει το htmx χωρίς ενημέρωση του `VENDOR.md` και του `HTMX_SHA256`.
-- Δεν έγινε οπτικός έλεγχος σε browser (δεν υπήρχε διαθέσιμος)· να ελεγχθεί η εμφάνιση σε desktop και κινητό στο πρώτο deploy.
-- Από πριν: η εφαρμογή δεν εφαρμόζει migrations στην εκκίνηση· M1-T10 να τρέχει `tools/reset_password.py --generate`· αν μπει HTTPS → `https_only=True`· παραμένει η `DeprecationWarning` της Starlette για `httpx` → `httpx2`.
+- **M1-T09 (εξαγωγή XLSX/CSV):** `all_rows(session, parse_query(request.query_params))` δίνει ακριβώς τη λίστα της οθόνης. Στήλες όπως στην οθόνη: Κωδικός, Περιγραφή, Κατηγορία, Χώρος, Κατάσταση (`status_label`), ΛΣ (`os` αν `summary.os_family`), Ποσότητα. **Προσοχή:** η διαδρομή `/assets/{code}` πιάνει ό,τι είναι κάτω από `/assets/`, οπότε η εξαγωγή πρέπει να δηλωθεί **πριν** από αυτήν στον router ή να είναι σε άλλο πρόθεμα (π.χ. `/assets.xlsx`). Εξάρτηση `openpyxl` (στη στοίβα) → αιτιολόγηση στο HANDOFF.
+- Fixtures web με δεδομένα: `seeded_settings`, `web`, `web_db` στο `tests/test_assets.py` — αν χρειαστούν αλλού, μεταφορά στο `conftest.py`.
+- Badges κατάστασης: η αντιστοίχιση status → `ok|warn|danger` υπάρχει σε `asset_results.html` και `detail.html`· αν χρειαστεί τρίτη φορά, να γίνει global.
+- Από πριν: κανένας inline κώδικας (CSP, ADR-0011)· migrations δεν εφαρμόζονται στην εκκίνηση· M1-T10 να τρέχει `reset_password.py --generate`· παραμένει η `DeprecationWarning` `httpx` → `httpx2`.
 
 ## Επόμενο task
-**M1-T08** Λίστα ειδών: φίλτρα (χώρος, κατηγορία, κατάσταση, κείμενο), ομαδοποίηση, σελιδοποίηση· καρτέλα είδους (ανάγνωση). Αποδοχή: 233 είδη, φίλτρο «ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1» → 58.
+**M1-T09** Εξαγωγή λίστας σε XLSX/CSV. Αποδοχή: το αρχείο ανοίγει· στήλες όπως στην οθόνη.
