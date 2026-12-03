@@ -30,7 +30,7 @@
 | ☑ M1-T07 | UI βάση: base.html, μενού, αναζήτηση, `app.css`, `print.css`, htmx τοπικά | Χωρίς εξωτερικά αιτήματα (τεστ που ελέγχει τα templates για `http`) |
 | ☑ M1-T08 | Λίστα ειδών: φίλτρα (χώρος, κατηγορία, κατάσταση, κείμενο), ομαδοποίηση, σελιδοποίηση· καρτέλα είδους (ανάγνωση) | 233 είδη, φίλτρο «ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1» → 58 |
 | ☑ M1-T09 | Εξαγωγή λίστας σε XLSX/CSV | Το αρχείο ανοίγει· στήλες όπως στην οθόνη |
-| ☐ M1-T10 | Ανάπτυξη: proxmox/install-lxc.sh, provision-inside.sh, deploy-mitroo-tpe.ps1, make_release.py, backup cron | Εγκατάσταση στο CT του `private/SITE.md`, `/health` OK· τα site-specific στοιχεία του deploy σε `deploy/site.local.ps1` (ignored), backup ημερήσιο |
+| ◐ M1-T10 | Ανάπτυξη: proxmox/install-lxc.sh, provision-inside.sh, deploy-mitroo-tpe.ps1, make_release.py, backup cron | Εγκατάσταση στο CT του `private/SITE.md`, `/health` OK· τα site-specific στοιχεία του deploy σε `deploy/site.local.ps1` (ignored), backup ημερήσιο |
 | ☐ M1-T11 | Release v0.1.0: CHANGELOG, tag, HANDOFF | Zip με `mitroo-tpe/` στη ρίζα |
 
 ## M2 — Επεξεργασία & δελτίο (v0.2.0)
