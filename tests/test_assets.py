@@ -1,8 +1,6 @@
 """Τεστ λίστας ειδών και καρτέλας είδους (M1-T08 · FR-AST-01..04, NFR-03)."""
 
 import time
-from collections.abc import Iterator
-from pathlib import Path
 from urllib.parse import quote
 
 import pytest
@@ -11,8 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.db.models import Asset, Category, Location
-from app.db.session import make_engine, make_session_factory
+from app.db.models import Asset, Category
 from app.domain.enums import AssetStatus
 from app.services.assets import (
     DEFAULT_PER_PAGE,
@@ -22,14 +19,11 @@ from app.services.assets import (
     get_asset_detail,
     list_assets,
 )
-from app.services.seed import SeedReport, seed_inventory
+from app.services.seed import SeedReport
 from app.web.assets import list_url, parse_query, query_params
 from tests.test_ui_base import _assert_local_urls
-from tests.web_helpers import login
+from tests.web_helpers import LAB, location_id
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-SAMPLE = REPO_ROOT / "data" / "sample" / "seed_inventory_sample.json"
-LAB = "ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1"
 EXPECTED_PER_LOCATION = {
     "ΑΠΟΘΗΚΗ": 83,
     LAB: 58,
@@ -39,48 +33,6 @@ EXPECTED_PER_LOCATION = {
     "ΕΚΦΕ 1": 7,
     "ΑΙΘΟΥΣΑ ΕΚΔΗΛΩΣΕΩΝ": 6,
 }
-
-
-# ── Fixtures ──
-
-
-@pytest.fixture
-def seeded(session: Session) -> SeedReport:
-    with session.begin():
-        report = seed_inventory(session, SAMPLE)
-    return report
-
-
-def _location_id(session: Session, name: str) -> int:
-    loc_id = session.scalar(select(Location.id).where(Location.official_name == name))
-    assert loc_id is not None
-    return loc_id
-
-
-@pytest.fixture
-def seeded_settings(app_settings: Settings) -> Settings:
-    engine = make_engine(app_settings.paths.db)
-    with make_session_factory(engine)() as s, s.begin():
-        seed_inventory(s, SAMPLE)
-    engine.dispose()
-    return app_settings
-
-
-@pytest.fixture
-def web(seeded_settings: Settings, clock: object) -> Iterator[TestClient]:
-    from app.main import create_app
-
-    with TestClient(create_app(seeded_settings)) as c:
-        assert login(c).status_code == 303
-        yield c
-
-
-@pytest.fixture
-def web_db(seeded_settings: Settings) -> Iterator[Session]:
-    engine = make_engine(seeded_settings.paths.db)
-    with make_session_factory(engine)() as s:
-        yield s
-    engine.dispose()
 
 
 # ── Service: λίστα (FR-AST-01..03) ──
@@ -97,7 +49,7 @@ def test_all_main_items(session: Session, seeded: SeedReport) -> None:
 
 def test_lab_filter_gives_58(session: Session, seeded: SeedReport) -> None:
     """Κριτήριο αποδοχής M1-T08 / FR-AST-02: φίλτρο «ΕΡΓΑΣΤΗΡΙΟ ΠΛΗΡ/ΚΗΣ 1» → 58."""
-    page = list_assets(session, AssetQuery(location_id=_location_id(session, LAB), per_page=100))
+    page = list_assets(session, AssetQuery(location_id=location_id(session, LAB), per_page=100))
     assert page.total == 58
     assert {r.location for r in page.rows} == {LAB}
 
@@ -108,7 +60,7 @@ def test_group_by_location(session: Session, seeded: SeedReport) -> None:
     assert {g.label: g.count for g in page.groups} == EXPECTED_PER_LOCATION
     assert page.groups[0].label == "ΑΠΟΘΗΚΗ"  # μεγαλύτερη ομάδα πρώτη
     lab = next(g for g in page.groups if g.label == LAB)
-    assert lab.param == ("location_id", str(_location_id(session, LAB)))
+    assert lab.param == ("location_id", str(location_id(session, LAB)))
 
 
 def test_group_by_model_and_filter(session: Session, seeded: SeedReport) -> None:
@@ -308,7 +260,7 @@ def test_list_page(web: TestClient) -> None:
 
 def test_list_page_lab_filter(web: TestClient, web_db: Session) -> None:
     """Κριτήριο αποδοχής: φίλτρο εργαστηρίου → 58, και επιλεγμένο στη φόρμα."""
-    loc_id = _location_id(web_db, LAB)
+    loc_id = location_id(web_db, LAB)
     resp = web.get(f"/assets?location_id={loc_id}&per=100")
     assert "<strong>58</strong> είδη" in resp.text
     assert f'<option value="{loc_id}" selected>{LAB} (58)</option>' in resp.text
@@ -316,7 +268,7 @@ def test_list_page_lab_filter(web: TestClient, web_db: Session) -> None:
 
 def test_htmx_results_fragment(web: TestClient, web_db: Session) -> None:
     """HTMX: μόνο τα αποτελέσματα, με καθαρό URL στο HX-Push-Url."""
-    loc_id = _location_id(web_db, LAB)
+    loc_id = location_id(web_db, LAB)
     headers = {"HX-Request": "true", "HX-Target": "results"}
     resp = web.get(f"/assets?q=&location_id={loc_id}&status=&per=50", headers=headers)
     assert resp.status_code == 200

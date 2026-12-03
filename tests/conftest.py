@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings, load_settings
 from app.services.schema import upgrade_schema
-from tests.web_helpers import PW, Clock
+from app.services.seed import SeedReport, seed_inventory
+from tests.web_helpers import PW, SAMPLE, Clock, login
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -99,3 +100,46 @@ def client(app_settings: Settings, clock: Clock) -> Iterator[TestClient]:
 
     with TestClient(create_app(app_settings)) as c:
         yield c
+
+
+# ── Με το ανωνυμοποιημένο δείγμα απογραφής (M1-T08/T09) ──
+
+
+@pytest.fixture
+def seeded(session: Session) -> SeedReport:
+    """Βάση με το δείγμα (233 είδη + 4 υποστοιχεία)."""
+    with session.begin():
+        report = seed_inventory(session, SAMPLE)
+    return report
+
+
+@pytest.fixture
+def seeded_settings(app_settings: Settings) -> Settings:
+    from app.db.session import make_engine, make_session_factory
+
+    eng = make_engine(app_settings.paths.db)
+    with make_session_factory(eng)() as s, s.begin():
+        seed_inventory(s, SAMPLE)
+    eng.dispose()
+    return app_settings
+
+
+@pytest.fixture
+def web(seeded_settings: Settings, clock: Clock) -> Iterator[TestClient]:
+    """Συνδεδεμένος client σε εφαρμογή με το δείγμα."""
+    from app.main import create_app
+
+    with TestClient(create_app(seeded_settings)) as c:
+        assert login(c).status_code == 303
+        yield c
+
+
+@pytest.fixture
+def web_db(seeded_settings: Settings) -> Iterator[Session]:
+    """Session στη βάση της εφαρμογής του `web`."""
+    from app.db.session import make_engine, make_session_factory
+
+    eng = make_engine(seeded_settings.paths.db)
+    with make_session_factory(eng)() as s:
+        yield s
+    eng.dispose()

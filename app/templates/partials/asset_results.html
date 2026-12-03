@@ -9,6 +9,12 @@
   Κανένα είδος δεν ταιριάζει στα κριτήρια.
   {% endif %}
   {% if active_filters %}· <a href="/assets">όλα τα είδη</a>{% endif %}
+  {% if page.total %}
+  <span class="exports no-print">Εξαγωγή:
+    <a class="button secondary" href="{{ export_url('xlsx') }}" download>XLSX</a>
+    <a class="button secondary" href="{{ export_url('csv') }}" download>CSV</a>
+  </span>
+  {% endif %}
 </p>
 
 {% if page.groups %}
@@ -43,7 +49,7 @@
         </th>
         {% endfor %}
         <th scope="col">ΛΣ</th>
-        <th scope="col" class="num"><a href="{{ list_url(sort='quantity', desc=(query.sort == 'quantity' and not query.desc)) }}">Ποσ.</a></th>
+        <th scope="col" class="num"{% if query.sort == 'quantity' %} aria-sort="{{ 'descending' if query.desc else 'ascending' }}"{% endif %}><a href="{{ list_url(sort='quantity', desc=(query.sort == 'quantity' and not query.desc)) }}">Ποσότητα{% if query.sort == 'quantity' %} {{ "▼" if query.desc else "▲" }}{% endif %}</a></th>
       </tr>
     </thead>
     <tbody>

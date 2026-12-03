@@ -3,27 +3,40 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
+from app.config import Settings
+from app.exporters.csv_export import to_csv
+from app.exporters.xlsx import to_xlsx
 from app.services.assets import (
     GROUPS,
     PER_PAGE_CHOICES,
     SORTS,
     AssetQuery,
+    export_assets,
     filter_options,
     get_asset_detail,
     list_assets,
     normalize_code,
 )
-from app.web.deps import get_db, render
+from app.web.deps import get_db, get_settings_dep, render
 
 router = APIRouter()
 Db = Annotated[Session, Depends(get_db)]
+Cfg = Annotated[Settings, Depends(get_settings_dep)]
+ExportFormat = Literal["xlsx", "csv"]
+EXPORT_MEDIA = {
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "csv": "text/csv; charset=utf-8",
+}
+EXPORT_BASENAME = "mitroo-tpe_eksoplismos"  # ASCII: ασφαλές σε κάθε browser/ΛΣ
 
 RESULTS_ID = "results"
 # Παράμετροι URL της λίστας (σειρά = σειρά στο query string).
@@ -113,6 +126,12 @@ def list_url(params: Mapping[str, str], **changes: object) -> str:
     return "/assets" + ("?" + urlencode(ordered) if ordered else "")
 
 
+def export_url(params: Mapping[str, str], fmt: ExportFormat) -> str:
+    """URL εξαγωγής με τα ίδια κριτήρια (χωρίς σελίδα/μέγεθος σελίδας: εξάγονται όλα)."""
+    kept = [(k, params[k]) for k in LIST_PARAMS if k in params and k not in ("page", "per")]
+    return f"/assets.{fmt}" + ("?" + urlencode(kept) if kept else "")
+
+
 def asset_url(code: str) -> str:
     return "/assets/" + quote(code, safe="")
 
@@ -145,6 +164,7 @@ def asset_list(request: Request, db: Db) -> Response:
         "params": params,
         "page": page,
         "list_url": lambda **changes: list_url(params, **changes),
+        "export_url": lambda fmt: export_url(params, fmt),
         "asset_url": asset_url,
         "groups": GROUPS,
         "sorts": SORTS,
@@ -158,6 +178,33 @@ def asset_list(request: Request, db: Db) -> Response:
         return response
     context["options"] = filter_options(db)
     return render(request, "assets/list.html", context)
+
+
+def _export(request: Request, db: Session, settings: Settings, fmt: ExportFormat) -> Response:
+    now = datetime.now(ZoneInfo(settings.app.timezone))
+    export = export_assets(db, parse_query(request.query_params), now.strftime("%d/%m/%Y %H:%M"))
+    content = to_xlsx(export) if fmt == "xlsx" else to_csv(export)
+    filename = f"{EXPORT_BASENAME}_{now:%Y-%m-%d_%H%M}.{fmt}"
+    return Response(
+        content,
+        media_type=EXPORT_MEDIA[fmt],
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get("/assets.xlsx")
+def asset_list_xlsx(request: Request, db: Db, settings: Cfg) -> Response:
+    """FR-REP-03: η λίστα της οθόνης σε XLSX (+ φύλλα ομάδων και κριτηρίων)."""
+    return _export(request, db, settings, "xlsx")
+
+
+@router.get("/assets.csv")
+def asset_list_csv(request: Request, db: Db, settings: Cfg) -> Response:
+    """FR-REP-03: η λίστα της οθόνης σε CSV (UTF-8 με BOM, «;»)."""
+    return _export(request, db, settings, "csv")
 
 
 @router.get("/assets/{code}", response_class=HTMLResponse)

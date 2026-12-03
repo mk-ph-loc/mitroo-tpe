@@ -230,3 +230,6 @@ dl.fields dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 520px) {
   dl.fields .field { grid-template-columns: 1fr; gap: 0; }
 }
+.result-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.exports { margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem; }
+.exports .button { padding: 0.15rem 0.6rem; font-size: 0.9em; }

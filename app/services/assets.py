@@ -22,6 +22,7 @@ from app.domain.codes import InvalidCodeError, normalize_kt_code, normalize_loca
 from app.domain.components import MachineSummary, ParsedComponent, os_label, summarize
 from app.domain.enums import AssetStatus, ComponentKind
 from app.domain.text import match_key, matches, sort_key
+from app.exporters.table import Column, Export, Sheet
 
 PER_PAGE_CHOICES = (25, 50, 100, 200)
 DEFAULT_PER_PAGE = 50
@@ -331,6 +332,99 @@ def filter_options(session: Session) -> FilterOptions:
             Option(str(s.id), f"{s.inventory_no} / {s.inventory_date:%d/%m/%Y}") for s in snapshots
         ],
     )
+
+
+# ── Εξαγωγή (FR-REP-03) ──
+
+EXPORT_TITLE = "Εξοπλισμός"
+
+
+def describe_query(session: Session, query: AssetQuery) -> list[tuple[str, str]]:
+    """Τα ενεργά κριτήρια με ελληνικές ετικέτες (φύλλο «Κριτήρια» της εξαγωγής)."""
+    query = query.normalized()
+    out: list[tuple[str, str]] = []
+    if query.q:
+        out.append(("Αναζήτηση", query.q))
+    if query.location_id is not None:
+        loc = session.get(Location, query.location_id)
+        out.append(("Χώρος", loc.official_name if loc else f"#{query.location_id}"))
+    if query.category_id is not None:
+        cat = session.get(Category, query.category_id)
+        out.append(("Κατηγορία", cat.name if cat else f"#{query.category_id}"))
+    if query.status:
+        out.append(("Κατάσταση", AssetStatus(query.status).label))
+    if query.os:
+        out.append(("Λειτουργικό σύστημα", query.os))
+    if query.model:
+        out.append(("Μοντέλο", query.model))
+    if query.snapshot_id is not None:
+        snap = session.get(Snapshot, query.snapshot_id)
+        label = f"{snap.inventory_no} / {snap.inventory_date:%d/%m/%Y}" if snap else "—"
+        out.append(("Απογραφή εισαγωγής", label))
+    if query.local_only:
+        out.append(("Μόνο τοπικά", "Ναι"))
+    if query.with_subitems:
+        out.append(("Με υποστοιχεία", "Ναι"))
+    if query.group:
+        out.append(("Ομαδοποίηση ανά", GROUPS[query.group]))
+    out.append(("Ταξινόμηση", SORTS[query.sort] + (" (φθίνουσα)" if query.desc else "")))
+    return out
+
+
+def export_assets(session: Session, query: AssetQuery, generated_at: str) -> Export:
+    """Η λίστα της οθόνης (ίδια φίλτρα/ταξινόμηση/στήλες), όλες οι σελίδες.
+
+    `generated_at`: ημερομηνία/ώρα εξαγωγής ήδη μορφοποιημένη στη ζώνη της εφαρμογής.
+    """
+    query = query.normalized()
+    rows = all_rows(session, query)
+    columns = [
+        Column("Κωδικός", 12),
+        Column("Περιγραφή", 50),
+        Column("Κατηγορία", 22),
+        Column("Χώρος", 26),
+        Column("Κατάσταση", 16),
+        Column("ΛΣ", 16),
+        Column("Ποσότητα", 10, "int"),
+    ]
+    if query.with_subitems:
+        columns.append(Column("Υποστοιχείο του", 14))
+    data: list[list[Any]] = []
+    for r in rows:
+        line: list[Any] = [
+            r.code,
+            r.description,
+            r.category,
+            r.location,
+            r.status_label,
+            r.os if r.summary.os_family else "",
+            r.quantity,
+        ]
+        if query.with_subitems:
+            line.append(r.parent_code or "")
+        data.append(line)
+
+    extra: list[Sheet] = []
+    if query.group:
+        groups = _group(rows, query.group)
+        extra.append(
+            Sheet(
+                f"Ανά {GROUPS[query.group].lower()}",
+                [
+                    Column(GROUPS[query.group], 40),
+                    Column("Είδη", 10, "int"),
+                    Column("Ποσότητα", 10, "int"),
+                ],
+                [[g.label, g.count, g.quantity] for g in groups],
+            )
+        )
+    criteria = [
+        ("Εξαγωγή", generated_at),
+        ("Είδη", str(len(rows))),
+        ("Συνολική ποσότητα", str(sum(r.quantity for r in rows))),
+        *describe_query(session, query),
+    ]
+    return Export(main=Sheet(EXPORT_TITLE, columns, data), extra=extra, criteria=criteria)
 
 
 # ── Καρτέλα είδους (FR-AST-04) ──

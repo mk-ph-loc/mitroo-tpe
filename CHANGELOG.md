@@ -30,10 +30,14 @@
 - Καρτέλα είδους (M1-T08, FR-AST-04): `/assets/{κωδικός}` — επίσημα στοιχεία από την απογραφή (ανάγνωση), τοπικά στοιχεία, συστατικά με σύνοψη, δίκτυο, υποστοιχεία/γονικό, ιστορικό, εμφανίσεις σε απογραφές· ενότητες Λογισμικό/Βλάβες/Συνημμένα ως «έρχεται». Μη κανονικός κωδικός στο URL → 301, άγνωστος → 404.
 - `app/services/assets.py` (`list_assets`, `all_rows`, `filter_options`, `get_asset_detail`)· domain: `text.match_key`/`matches`, `components.os_label`.
 - Τεστ (M1-T08, 44): κριτήρια αποδοχής (233 είδη, εργαστήριο → 58), φίλτρα, αναζήτηση, ομαδοποίηση, σελιδοποίηση, ταξινόμηση, HTMX fragment/ιστορικό, καρτέλα, 1.000 είδη (NFR-03).
+- Εξαγωγή λίστας ειδών (M1-T09, FR-REP-03, ADR-0012): `/assets.xlsx` και `/assets.csv` με τα ίδια φίλτρα/ταξινόμηση/στήλες με την οθόνη, όλες οι σελίδες· XLSX με πάγωμα κεφαλίδας, αυτόματο φίλτρο, φύλλο ομάδων και φύλλο «Κριτήρια»· CSV UTF-8 με BOM και «;» για το ελληνικό Excel· προστασία από formula/CSV injection. Κουμπιά «Εξαγωγή: XLSX · CSV» πάνω από τα αποτελέσματα.
+- `app/exporters/` (`table.py`, `xlsx.py`, `csv_export.py`) — κοινοί εξαγωγείς πινάκων για όλες τις λίστες/αναφορές· νέα εξάρτηση `openpyxl`.
+- Τεστ (M1-T09, 20): στήλες αρχείου = στήλες οθόνης, ίδια σειρά, φίλτρα/κριτήρια, υποστοιχεία, ομάδες, μορφή CSV, injection, κεφαλίδες HTTP, σύνδεσμοι.
 ### Fixed
 - Κατηγοριοποίηση σε σχέση με το πρωτότυπο parser: UPS «…800ELCD» δεν είναι οθόνη, «USB HUB» είναι αξεσουάρ, η LG 32LG3000 είναι τηλεόραση.
 ### Changed
-- Τα fixtures web (`client`, `app_settings`, `clock`) στο `tests/conftest.py` και τα βοηθητικά σύνδεσης στο `tests/web_helpers.py`.
+- Τα fixtures web (`client`, `app_settings`, `clock`, `seeded`, `seeded_settings`, `web`, `web_db`) στο `tests/conftest.py` και τα βοηθητικά (`login`, `csrf`, `location_id`, `SAMPLE`, `LAB`) στο `tests/web_helpers.py`.
+- Η στήλη «Ποσ.» της λίστας ειδών λέγεται «Ποσότητα» (ίδια με την εξαγωγή).
 - Η εφαρμογή ξεκινά ως factory: `uvicorn --factory app.main:create_app` (οι ρυθμίσεις φορτώνονται στην εκκίνηση, όχι στο import).
 - `config.example.yaml`: νέα κλειδιά `app.env`, `app.timezone`, ενότητα `logging`.
 
