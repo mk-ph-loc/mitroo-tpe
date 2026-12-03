@@ -8,7 +8,7 @@
 - **Ευαίσθητα:** πραγματικά δεδομένα και στοιχεία εγκατάστασης μεταφέρθηκαν στο `private/` (ignored). Ανωνυμοποιημένο δείγμα: `data/sample/`, `tests/fixtures/inventory_sample_layout.txt` (`tools/make_sample.py`). Έλεγχος `tools/check_sensitive.py` + `.githooks/pre-commit` + `.github/workflows/checks.yml`.
 
 ## Αποφάσεις χρήστη (2026-12-03)
-- CTID και IP: αποφασίστηκαν — βλ. `private/SITE.md` (η IP χρειάζεται επιβεβαίωση γραφής).
+- CTID και IP: αποφασίστηκαν — βλ. `private/SITE.md`.
 - Κατηγορίες εξοπλισμού: εγκρίθηκαν όπως στο 03.
 - Σελίδα QR: **ανοιχτή στο LAN** χωρίς σύνδεση (`app.public_qr: true`) — μόνο ανάγνωση βασικών στοιχείων.
 - Πρώτα έντυπα DOCX: **Π09 και Π05**.
