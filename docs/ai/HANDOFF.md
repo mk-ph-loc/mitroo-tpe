@@ -1,6 +1,14 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T10 (ανάπτυξη σε LXC) ◐ — γράφτηκε και δοκιμάστηκε όσο γίνεται εκτός Proxmox· **εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη**.
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.1.0 · **Task:** M1-T11 (release v0.1.0) ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## Release v0.1.0 (M1-T11)
+- `app/__init__.py` → `0.1.0`· CHANGELOG: νέα ενότητα `## [0.1.0] – 2026-12-04` (σύνοψη + Migrations `0001`), κενό `[Unreleased]` από πάνω.
+- `python3 tools/make_release.py --smoke` → `mitroo-tpe-v0.1.0.zip` (97 αρχεία, 194 KB)· smoke ✔ (migrations, `/health`, backup από το αποσυμπιεσμένο zip). Το zip στάλθηκε στον χρήστη μαζί με το `deploy-mitroo-tpe.ps1`.
+- **Tag `v0.1.0`:** το βάζει ο χρήστης από τον υπολογιστή του (`.\deploy-mitroo-tpe.ps1 .\mitroo-tpe-v0.1.0.zip -PushTag -SkipServer`, με `$REPO_DIR` στο site.local.ps1) — το Claude δεν σπρώχνει tags.
+- Επόμενη ανάπτυξη (M2): πρώτα `__version__ = "0.2.0.dev0"`.
+
+# M1-T10 (ανάπτυξη σε LXC)
 
 ## Έγινε
 - **`proxmox/install-lxc.sh`** (Proxmox host, root): `--auto|--install|--update|--pack`, `--ctid --ip --gw [--dns --bridge --storage --template-storage --cores --memory --swap --disk --port --seed --reset-password] <zip>`. Install: πρότυπο debian-12-standard (λήψη αν λείπει), `pct create` unprivileged + `nesting=1`, `onboot`, 1 πυρήνας/768 MB/256 swap/8 GB, αναμονή DNS, `pct push` zip + provision (από το ίδιο το zip) + seed, provision, `/health` από τον host, `/root/mitroo-tpe-ct<ID>-credentials.txt` (0600). Update: start αν είναι σταματημένο, push, provision `--update`, health. Pack: `vzdump` snapshot.

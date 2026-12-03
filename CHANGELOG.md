@@ -2,6 +2,13 @@
 Μορφή: [Keep a Changelog](https://keepachangelog.com/) · Εκδόσεις: [SemVer](https://semver.org/)
 
 ## [Unreleased]
+
+## [0.1.0] – 2026-12-04
+Πρώτη εγκαταστάσιμη έκδοση (M1 — Θεμέλια): μητρώο **ανάγνωσης** της απογραφής εκκίνησης.
+Σύνδεση διαχειριστή, λίστα ειδών με αναζήτηση/φίλτρα/ομαδοποίηση, καρτέλα είδους, εξαγωγή XLSX/CSV,
+εγκατάσταση/ενημέρωση σε Proxmox LXC με ημερήσια αντίγραφα ασφαλείας.
+### Migrations
+- `0001` αρχικό σχήμα πυρήνα (νέα εγκατάσταση).
 ### Added
 - Σκελετός εφαρμογής (M1-T01): `pyproject.toml`, `requirements.txt`, `requirements-dev.txt`, `app/__init__.py` (έκδοση 0.1.0.dev0), app factory `app.main:create_app` με `GET /health` → `{"ok": true, "version": …}`, κενά πακέτα `app/web`, `app/services`, `app/domain`.
 - Τεστ pytest για `/health` και έκδοση (FR-AUTH-04, FR-SYS-07).
