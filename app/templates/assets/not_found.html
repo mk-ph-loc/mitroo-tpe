@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Δεν βρέθηκε · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<h1>Δεν βρέθηκε είδος</h1>
+<p role="alert">Δεν υπάρχει είδος με κωδικό <strong>{{ code }}</strong> στο μητρώο.</p>
+<p><a href="/assets?q={{ code|urlencode }}">Αναζήτηση «{{ code }}»</a> · <a href="/assets">Όλος ο εξοπλισμός</a></p>
+{% endblock %}

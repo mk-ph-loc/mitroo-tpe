@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{%- set a = d.asset -%}
+{%- set badge = {"operational": "ok", "faulty": "danger", "repair": "warn", "out_of_service": "warn",
+                 "to_dispose": "warn", "disposed": "", "missing": "danger", "unknown": ""} -%}
+{% macro field(label, value) -%}
+<div class="field"><dt>{{ label }}</dt><dd>{% if value not in (None, "") %}{{ value }}{% else %}<span class="muted">—</span>{% endif %}</dd></div>
+{%- endmacro %}
+{% macro coming(version) -%}
+<p class="muted">Έρχεται στην έκδοση {{ version }}.</p>
+{%- endmacro %}
+{% block title %}{{ a.code }} · Εξοπλισμός · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/assets">Εξοπλισμός</a>
+  {% if a.location %} › <a href="/assets?location_id={{ a.location_id }}">{{ a.location.official_name }}</a>{% endif %}</p>
+
+<header class="asset-head">
+  <h1><span class="mono">{{ a.code }}</span> · {{ a.description }}</h1>
+  <p>
+    <span class="badge {{ badge.get(a.status, '') }}">{{ d.row.status_label }}</span>
+    {% if a.category %}<span class="badge">{{ a.category.name }}</span>{% endif %}
+    {% if not a.kt_code %}<span class="badge warn">Τοπικό — χωρίς κωδικό ΚΤ</span>{% endif %}
+    {% if a.kt_code and a.local_code %}<span class="badge">{{ a.local_code }}</span>{% endif %}
+  </p>
+</header>
+
+<nav class="tabs no-print" aria-label="Ενότητες καρτέλας">
+  <a href="#stoixeia">Στοιχεία</a>
+  <a href="#systatika">Συστατικά</a>
+  <a href="#diktyo">Δίκτυο</a>
+  <a href="#logismiko">Λογισμικό</a>
+  <a href="#vlaves">Βλάβες</a>
+  <a href="#istoriko">Ιστορικό</a>
+  <a href="#synimmena">Συνημμένα</a>
+</nav>
+
+<section id="stoixeia" class="card">
+  <h2>Στοιχεία</h2>
+  <div class="two-col">
+    <div>
+      <h3>Επίσημα (Κτηματολόγιο)</h3>
+      {% set off = d.latest_official %}
+      {% if off %}
+      <p class="muted">Όπως στην απογραφή {{ off.inventory_no }} / {{ off.inventory_date|date }}{% if not off.final %} (προεπισκόπηση){% endif %} — μόνο για ανάγνωση.</p>
+      <dl class="fields">
+        {{ field("Κωδικός ΚΤ", off.item.kt_code) }}
+        {{ field("Περιγραφή", off.item.description) }}
+        {{ field("Χώρος", off.item.location_name) }}
+        {{ field("Ποσότητα", off.item.quantity) }}
+        {{ field("Κατάσταση", off.item.status_text) }}
+        {{ field("Σχόλιο", off.item.comment_text) }}
+        {% if off.item.parent_kt_code %}{{ field("Υποστοιχείο του", off.item.parent_kt_code) }}{% endif %}
+      </dl>
+      {% elif a.kt_code %}
+      <p class="muted">Δεν υπάρχει σε καμία εισαγμένη απογραφή.</p>
+      {% else %}
+      <p class="muted">Τοπικό είδος — δεν υπάρχει στο Κτηματολόγιο.</p>
+      {% endif %}
+    </div>
+    <div>
+      <h3>Τοπικά (μητρώο)</h3>
+      <dl class="fields">
+        {{ field("Χώρος", a.location.official_name if a.location else None) }}
+        {{ field("Κατηγορία", a.category.name if a.category else None) }}
+        {{ field("Κατάσταση", d.row.status_label) }}
+        {{ field("Μοντέλο", a.model_key) }}
+        {{ field("Σειριακός", a.serial) }}
+        {{ field("Ποσότητα", a.quantity) }}
+        {{ field("Έτος απόκτησης", a.acquired_year) }}
+        {{ field("Χρηματοδότηση/έργο", a.funding) }}
+        {{ field("Εγγύηση έως", a.warranty_until|date if a.warranty_until else None) }}
+        {{ field("Ετικέτες", a.tags) }}
+        {{ field("Σημειώσεις", a.notes) }}
+        {% if a.retired_at %}{{ field("Αποσύρθηκε", a.retired_at|date) }}{% endif %}
+        {{ field("Τελευταία αλλαγή", a.updated_at|datetime) }}
+      </dl>
+    </div>
+  </div>
+  {% if a.parent or a.subitems %}
+  <h3>Υποστοιχεία</h3>
+  {% if a.parent %}<p>Υποστοιχείο του <a href="{{ asset_url(a.parent.code) }}">{{ a.parent.code }}</a> · {{ a.parent.description }}</p>{% endif %}
+  {% if a.subitems %}
+  <ul>
+    {% for s in a.subitems %}<li><a href="{{ asset_url(s.code) }}">{{ s.code }}</a> · {{ s.description }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% endif %}
+</section>
+
+<section id="systatika" class="card">
+  <h2>Συστατικά</h2>
+  {% set s = d.row.summary %}
+  {% if a.components %}
+  <p class="summary">
+    {% if s.cpu %}<span>CPU: {{ s.cpu }}</span>{% endif %}
+    {% if s.ram_gb %}<span>RAM: {{ s.ram_gb }} GB</span>{% endif %}
+    {% if s.disk_gb %}<span>Δίσκος: {{ s.disk_gb }} GB{% if s.ssd %} (SSD){% endif %}</span>{% endif %}
+    {% if s.os_family %}<span>ΛΣ: {{ d.row.os }}</span>{% endif %}
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Είδος</th><th>Περιγραφή</th><th>Προέλευση</th></tr></thead>
+      <tbody>
+        {% for c in a.components %}
+        <tr><td>{{ component_kind_label(c.kind) }}</td><td>{{ c.text }}</td><td>{{ component_origin_label(c.origin) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Χωρίς καταγεγραμμένα συστατικά.</p>
+  {% endif %}
+</section>
+
+<section id="diktyo" class="card">
+  <h2>Δίκτυο</h2>
+  <dl class="fields">
+    {{ field("Hostname", a.hostname) }}
+    {{ field("IP", a.ip) }}
+    {{ field("MAC", a.mac) }}
+    {{ field("Θύρα switch", a.switch_port) }}
+  </dl>
+</section>
+
+<section id="logismiko" class="card"><h2>Λογισμικό</h2>{{ coming("v0.6") }}</section>
+<section id="vlaves" class="card"><h2>Βλάβες</h2>{{ coming("v0.6") }}</section>
+
+<section id="istoriko" class="card">
+  <h2>Ιστορικό</h2>
+  {% if d.events %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Ημερομηνία</th><th>Γεγονός</th><th>Προέλευση</th><th>Λεπτομέρειες</th></tr></thead>
+      <tbody>
+        {% for e in d.events %}
+        <tr>
+          <td class="nowrap">{{ e.ts|datetime }}</td>
+          <td>{{ event_type_label(e.type) }}</td>
+          <td>{{ event_origin_label(e.origin) }}</td>
+          <td>{% if e.data_json and e.data_json.inventory_no %}Απογραφή {{ e.data_json.inventory_no }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Χωρίς γεγονότα.</p>
+  {% endif %}
+  {% if d.official|length > 1 %}
+  <h3>Εμφανίσεις σε απογραφές</h3>
+  <ul>
+    {% for o in d.official %}<li>{{ o.inventory_no }} / {{ o.inventory_date|date }} — {{ o.item.location_name or "—" }}{% if o.item.status_text %} · {{ o.item.status_text }}{% endif %}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section id="synimmena" class="card"><h2>Συνημμένα</h2>{{ coming("v0.2") }}</section>
+{% endblock %}

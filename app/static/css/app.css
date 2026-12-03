@@ -181,3 +181,52 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
 
 .print-only { display: none; }
+
+/* ── Εξοπλισμός: φίλτρα, λίστα, καρτέλα (M1-T08) ── */
+.nowrap { white-space: nowrap; }
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.6rem;
+}
+.filter-grid label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9em; }
+.filter-grid .wide { grid-column: 1 / -1; }
+.filters .toolbar { margin-bottom: 0; }
+label.check { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 400; }
+.result-summary { margin: 0 0 0.6rem; }
+.groups table { max-width: 46rem; }
+table.assets td:first-child a { font-family: var(--mono); }
+th a { color: inherit; text-decoration: none; }
+th a:hover { text-decoration: underline; }
+
+.pagination { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; margin-top: var(--gap); }
+.pagination a, .pagination .current {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+}
+.pagination .current { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+
+.breadcrumb { margin: 0 0 0.4rem; font-size: 0.9em; }
+.asset-head h1 { margin-bottom: 0.3rem; }
+.asset-head p { margin: 0 0 var(--gap); display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tabs {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; gap: 0.2rem;
+  padding: 0.35rem 0; margin-bottom: var(--gap);
+  background: var(--bg);
+}
+.tabs a { padding: 0.25rem 0.65rem; border-radius: var(--radius); text-decoration: none; border: 1px solid var(--border); background: var(--surface); }
+section[id] { scroll-margin-top: 3rem; }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0 2rem; }
+dl.fields { margin: 0; }
+dl.fields .field { display: grid; grid-template-columns: 11rem 1fr; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 1px solid var(--border); }
+dl.fields dt { color: var(--muted); }
+dl.fields dd { margin: 0; overflow-wrap: anywhere; }
+.summary { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+@media (max-width: 520px) {
+  dl.fields .field { grid-template-columns: 1fr; gap: 0; }
+}

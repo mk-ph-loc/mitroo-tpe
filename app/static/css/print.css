@@ -36,3 +36,8 @@ tbody tr:hover { background: none; }
 
 .page-break { break-before: page; page-break-before: always; }
 .badge { border: 0.5pt solid #555; background: none !important; color: #000 !important; }
+
+/* Καρτέλα είδους: όλες οι ενότητες στη σειρά, χωρίς sticky καρτέλες. */
+.tabs, .breadcrumb, .pagination, .filters { display: none !important; }
+.two-col { display: block; }
+dl.fields .field { border-bottom: 0.3pt solid #999; }

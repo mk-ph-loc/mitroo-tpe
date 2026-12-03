@@ -2,9 +2,90 @@
 {% block title %}Εξοπλισμός · Μητρώο ΤΠΕ{% endblock %}
 {% block content %}
 <h1>Εξοπλισμός</h1>
-{% if q %}<p>Αναζήτηση: <strong>{{ q }}</strong></p>{% endif %}
-<div class="card">
-  <p class="muted">Η λίστα ειδών με φίλτρα (χώρος, κατηγορία, κατάσταση, κείμενο), ομαδοποίηση και
-    σελιδοποίηση έρχεται στο επόμενο βήμα (M1-T08).</p>
+
+<form id="filters" class="filters card no-print" method="get" action="/assets"
+      hx-get="/assets" hx-target="#results" hx-swap="innerHTML" hx-indicator="#loading"
+      hx-trigger="change, submit, keyup changed delay:400ms from:#f-q">
+  <div class="filter-grid">
+    <label class="wide">Αναζήτηση
+      <input id="f-q" type="search" name="q" value="{{ query.q }}"
+             placeholder="Κωδικός, περιγραφή, σειριακός, hostname, σημειώσεις">
+    </label>
+    <label>Χώρος
+      <select name="location_id">
+        <option value="">Όλοι</option>
+        {% for o in options.locations %}
+        <option value="{{ o.value }}"{% if params.location_id == o.value %} selected{% endif %}>{{ o.label }} ({{ o.count }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Κατηγορία
+      <select name="category_id">
+        <option value="">Όλες</option>
+        {% for o in options.categories %}
+        <option value="{{ o.value }}"{% if params.category_id == o.value %} selected{% endif %}>{{ o.label }} ({{ o.count }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Κατάσταση
+      <select name="status">
+        <option value="">Όλες</option>
+        {% for o in options.statuses %}
+        <option value="{{ o.value }}"{% if query.status == o.value %} selected{% endif %}>{{ o.label }} ({{ o.count }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Λειτουργικό σύστημα
+      <select name="os">
+        <option value="">Όλα</option>
+        {% for o in options.os %}
+        <option value="{{ o.value }}"{% if query.os == o.value %} selected{% endif %}>{{ o.label }} ({{ o.count }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Μοντέλο
+      <input name="model" value="{{ query.model }}" list="models" autocomplete="off" placeholder="π.χ. HP COMPAQ DC7900">
+      <datalist id="models">
+        {% for m in options.models %}<option value="{{ m }}">{% endfor %}
+      </datalist>
+    </label>
+    <label>Απογραφή εισαγωγής
+      <select name="snapshot_id">
+        <option value="">Όλες</option>
+        {% for o in options.snapshots %}
+        <option value="{{ o.value }}"{% if params.snapshot_id == o.value %} selected{% endif %}>{{ o.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Ομαδοποίηση ανά
+      <select name="group">
+        <option value="">—</option>
+        {% for key, label in groups.items() %}
+        <option value="{{ key }}"{% if query.group == key %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Ανά σελίδα
+      <select name="per">
+        {% for n in per_page_choices %}
+        <option value="{{ n }}"{% if query.per_page == n %} selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="toolbar">
+    <label class="check"><input type="checkbox" name="local" value="1"{% if query.local_only %} checked{% endif %}> Μόνο τοπικά (χωρίς ΚΤ)</label>
+    <label class="check"><input type="checkbox" name="sub" value="1"{% if query.with_subitems %} checked{% endif %}> Με υποστοιχεία</label>
+    {% if query.sort != "code" %}<input type="hidden" name="sort" value="{{ query.sort }}">{% endif %}
+    {% if query.desc %}<input type="hidden" name="desc" value="1">{% endif %}
+    <span class="spacer"></span>
+    <span id="loading" class="htmx-indicator muted">Φόρτωση…</span>
+    <button type="submit">Εφαρμογή</button>
+    <a class="button secondary" href="/assets">Καθαρισμός</a>
+  </div>
+</form>
+
+<div id="results" aria-live="polite">
+  {% include "partials/asset_results.html" %}
 </div>
 {% endblock %}

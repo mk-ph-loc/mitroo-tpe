@@ -198,3 +198,15 @@ def summarize(components: Iterable[str | ParsedComponent]) -> MachineSummary:
         os_family=os_.get("os_family"),
         os_version=os_.get("os_version"),
     )
+
+
+OS_FAMILY_LABELS = {"windows": "Windows", "linux": "Linux", "android": "Android", "apple": "Apple"}
+NO_OS_LABEL = "Χωρίς ΛΣ"
+
+
+def os_label(summary: MachineSummary) -> str:
+    """Ετικέτα ΛΣ για φίλτρα/ομαδοποίηση (FR-AST-02): «Windows XP», «Linux», «Χωρίς ΛΣ»."""
+    if not summary.os_family:
+        return NO_OS_LABEL
+    family = OS_FAMILY_LABELS.get(summary.os_family, summary.os_family.capitalize())
+    return f"{family} {summary.os_version}" if summary.os_version else family

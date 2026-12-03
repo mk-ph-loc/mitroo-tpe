@@ -5,6 +5,8 @@ import pytest
 from app.domain.text import (
     clean,
     fold_homoglyphs,
+    match_key,
+    matches,
     normalize_text,
     search_key,
     sort_key,
@@ -62,3 +64,26 @@ def test_sort_key_final_sigma_and_none() -> None:
     assert sort_key("ΕΚΦΕΣ") == sort_key("εκφες") == sort_key("εκφεσ")
     assert sort_key(None) == ()
     assert sorted(["ΚΤ-900010", "ΚΤ-900002"], key=sort_key) == ["ΚΤ-900002", "ΚΤ-900010"]
+
+
+@pytest.mark.parametrize(
+    ("text", "query", "expected"),
+    [
+        ("ΚΤ-900001", "kt-900001", True),  # ελληνικά Κ, Τ ↔ λατινικά
+        ("KT-900001", "κτ-900001", True),
+        ("ΚΤ-900001", "900001", True),
+        ("Οθόνη LG 22''", "οθονη", True),  # χωρίς τόνους, πεζά
+        ("SAMSUNG GALAXY ΤΑΒ Α Τ510", "galaxy tab", True),  # homoglyphs στο κείμενο
+        ("ΠΛΗΚΤΡΟΛΟΓΙΟ USB", "usb πληκτρολόγιο", True),  # όλες οι λέξεις, σε οποιαδήποτε σειρά
+        ("ΠΛΗΚΤΡΟΛΟΓΙΟ USB", "ποντίκι usb", False),
+        ("ΓΡΑΦΕΙΟ ΔΙΟΙΚΗΣΗΣ", "διοικησης", True),  # τελικό ς
+        ("HP COMPAQ", "", True),
+    ],
+)
+def test_match_key_and_matches(text: str, query: str, expected: bool) -> None:
+    """FR-AST-01: αναζήτηση χωρίς τόνους/πεζά-κεφαλαία και ανεξάρτητη από ΚΤ/KT."""
+    assert matches(match_key(text), query) is expected
+
+
+def test_match_key_none() -> None:
+    assert match_key(None) == ""

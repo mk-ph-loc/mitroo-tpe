@@ -64,6 +64,21 @@ def search_key(text: str | None) -> str:
     return strip_accents(clean(text)).casefold()
 
 
+def match_key(text: str | None) -> str:
+    """Κλειδί σύγκρισης για αναζήτηση (FR-AST-01): όπως το `search_key`, και επιπλέον τα
+    ελληνικά γράμματα που μοιάζουν με λατινικά γίνονται λατινικά.
+
+    Έτσι «kt-900001», «ΚΤ-900001» (ελληνικά) και «KT-900001» (λατινικά) ταιριάζουν, όπως και
+    «GALAXY ΤΑΒ» με «galaxy tab». Εφαρμόζεται και στο κείμενο και στην ερώτηση.
+    """
+    return strip_accents(clean(text)).upper().translate(GREEK_TO_LATIN).casefold()
+
+
+def matches(haystack: str, query: str) -> bool:
+    """Όλες οι λέξεις της ερώτησης υπάρχουν στο κείμενο (και τα δύο ως `match_key`)."""
+    return all(word in haystack for word in match_key(query).split())
+
+
 def sort_key(text: str | None) -> tuple[tuple[int, int | str], ...]:
     """Ελληνική ταξινόμηση: χωρίς τόνους, casefold, «φυσική» σειρά αριθμών.
 

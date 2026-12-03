@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app import __version__
 from app.config import Settings
+from app.domain.enums import AssetStatus, ComponentKind, ComponentOrigin, EventOrigin, EventType
 from app.web.menu import MAIN_MENU, SEARCH_ACTION, active_key
 
 APP_DIR = Path(__file__).resolve().parent.parent
@@ -53,6 +54,25 @@ def _datetime_filter(value: date | datetime | None) -> str:
     return format_date(value, _app_tz(), with_time=True)
 
 
+def _labeler(enum: type[Any]) -> Any:
+    """Τιμή λεξιλογίου → ελληνική ετικέτα (άγνωστη τιμή → η ίδια η τιμή)."""
+
+    def label(value: str | None) -> str:
+        try:
+            return str(enum(value).label)
+        except ValueError:
+            return value or ""
+
+    return label
+
+
+templates.env.globals.update(
+    status_label=_labeler(AssetStatus),
+    component_kind_label=_labeler(ComponentKind),
+    component_origin_label=_labeler(ComponentOrigin),
+    event_type_label=_labeler(EventType),
+    event_origin_label=_labeler(EventOrigin),
+)
 templates.env.filters["date"] = _date_filter
 templates.env.filters["datetime"] = _datetime_filter
 

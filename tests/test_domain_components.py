@@ -5,7 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from app.domain.components import classify_component, parse_component, summarize
+from app.domain.components import (
+    NO_OS_LABEL,
+    classify_component,
+    os_label,
+    parse_component,
+    summarize,
+)
 from app.domain.enums import ComponentKind
 
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "sample" / "seed_inventory_sample.json"
@@ -133,3 +139,19 @@ def test_summarize_empty() -> None:
     s = summarize([])
     assert s.ram_gb is None and s.disk_gb is None and s.os_name is None
     assert classify_component(None) is ComponentKind.OTHER
+
+
+@pytest.mark.parametrize(
+    ("components", "expected"),
+    [
+        (["WINDOWS 10 PRO 64bit"], "Windows 10"),
+        (["MICROSOFT WINDOWS XP PROFESSIONAL"], "Windows XP"),
+        (["UBUNTU 22.04"], "Linux"),
+        (["ANDROID 11"], "Android"),
+        (["GENERIC HDD 160GB"], NO_OS_LABEL),
+        ([], NO_OS_LABEL),
+    ],
+)
+def test_os_label(components: list[str], expected: str) -> None:
+    """FR-AST-02: ετικέτα ΛΣ για το φίλτρο/ομαδοποίηση."""
+    assert os_label(summarize(components)) == expected

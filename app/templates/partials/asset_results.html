@@ -1,0 +1,79 @@
+{%- set badge = {"operational": "ok", "faulty": "danger", "repair": "warn", "out_of_service": "warn",
+                 "to_dispose": "warn", "disposed": "", "missing": "danger", "unknown": ""} -%}
+<p class="result-summary">
+  {% if page.total %}
+  <strong>{{ page.total }}</strong> {{ "είδος" if page.total == 1 else "είδη" }}
+  {%- if page.total_quantity != page.total %} (συνολική ποσότητα {{ page.total_quantity }}){% endif %}
+  {%- if page.pages > 1 %} · εμφανίζονται {{ page.first_index }}–{{ page.last_index }}{% endif %}
+  {% else %}
+  Κανένα είδος δεν ταιριάζει στα κριτήρια.
+  {% endif %}
+  {% if active_filters %}· <a href="/assets">όλα τα είδη</a>{% endif %}
+</p>
+
+{% if page.groups %}
+<section class="card groups">
+  <h2>Ανά {{ groups[query.group]|lower }}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{{ groups[query.group] }}</th><th class="num">Είδη</th><th class="num">Ποσότητα</th></tr></thead>
+      <tbody>
+        {% for g in page.groups %}
+        <tr>
+          <td>{% if g.param %}<a href="{{ list_url(**{g.param[0]: g.param[1], 'group': ''}) }}">{{ g.label }}</a>{% else %}{{ g.label }}{% endif %}</td>
+          <td class="num">{{ g.count }}×</td>
+          <td class="num">{{ g.quantity }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if page.rows %}
+<div class="table-wrap">
+  <table class="assets">
+    <thead>
+      <tr>
+        {% for key, label in [("code", "Κωδικός"), ("description", "Περιγραφή"), ("category", "Κατηγορία"),
+                              ("location", "Χώρος"), ("status", "Κατάσταση")] %}
+        <th scope="col"{% if query.sort == key %} aria-sort="{{ 'descending' if query.desc else 'ascending' }}"{% endif %}>
+          <a href="{{ list_url(sort=key, desc=(query.sort == key and not query.desc)) }}">{{ label }}{% if query.sort == key %} {{ "▼" if query.desc else "▲" }}{% endif %}</a>
+        </th>
+        {% endfor %}
+        <th scope="col">ΛΣ</th>
+        <th scope="col" class="num"><a href="{{ list_url(sort='quantity', desc=(query.sort == 'quantity' and not query.desc)) }}">Ποσ.</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in page.rows %}
+      <tr>
+        <td class="nowrap"><a href="{{ asset_url(r.code) }}">{{ r.code }}</a>{% if r.is_local %} <span class="badge">τοπικό</span>{% endif %}</td>
+        <td>{{ r.description }}{% if r.parent_code %}<br><small class="muted">υποστοιχείο του {{ r.parent_code }}</small>{% endif %}</td>
+        <td>{{ r.category }}</td>
+        <td>{{ r.location }}</td>
+        <td><span class="badge {{ badge.get(r.status, '') }}">{{ r.status_label }}</span></td>
+        <td class="nowrap">{{ r.os if r.summary.os_family else "" }}</td>
+        <td class="num">{{ r.quantity }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if page.pages > 1 %}
+<nav class="pagination no-print" aria-label="Σελίδες">
+  {% macro page_link(n, label) -%}
+  <a href="{{ list_url(page=n) }}" hx-get="{{ list_url(page=n) }}" hx-target="#results" hx-push-url="true">{{ label }}</a>
+  {%- endmacro %}
+  {% if page.page > 1 %}{{ page_link(page.page - 1, "‹ Προηγούμενη") }}{% endif %}
+  {% for n in range(1, page.pages + 1) %}
+    {% if n == page.page %}<span aria-current="page" class="current">{{ n }}</span>
+    {% elif n == 1 or n == page.pages or (n - page.page)|abs <= 2 %}{{ page_link(n, n) }}
+    {% elif (n - page.page)|abs == 3 %}<span class="muted">…</span>{% endif %}
+  {% endfor %}
+  {% if page.page < page.pages %}{{ page_link(page.page + 1, "Επόμενη ›") }}{% endif %}
+</nav>
+{% endif %}
