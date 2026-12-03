@@ -10,6 +10,9 @@
 - Ρυθμίσεις (M1-T02): `app/config.py` με pydantic-settings από YAML, υπερισχύ μεταβλητών `MITROO_<ΕΝΟΤΗΤΑ>__<ΚΛΕΙΔΙ>`, εύρεση αρχείου (`MITROO_CONFIG` → `./config.yaml` → `/etc/mitroo-tpe/config.yaml`), απόρριψη άγνωστων κλειδιών, έλεγχος secret στην παραγωγή, ελληνικά μηνύματα σφάλματος.
 - Logging (M1-T02): `app/log.py` — stderr (journald) και προαιρετικό αρχείο με εναλλαγή, ενότητα `logging:` στο config.
 - `config.dev.yaml` για ανάπτυξη (διαδρομές στο ignored `var/`).
+- Βάση δεδομένων (M1-T03): models πυρήνα (`app/db/models.py`: setting, location, category, category_rule, asset, component, snapshot, snapshot_item, event, audit_log), engine SQLite με WAL/foreign keys/busy timeout (`app/db/session.py`), τύπος `UTCDateTime`, λεξιλόγια με ελληνικές ετικέτες (`app/domain/enums.py`).
+- Alembic: `alembic.ini`, `migrations/` και αρχική migration `0001` με CHECK κωδικών (`ΚΤ-nnnnnn`, `ΤΟΠ-nnnn`, τουλάχιστον ένας) και triggers αμεταβλητότητας οριστικών απογραφών (ADR-0009).
+- 45 τεστ σχήματος/περιορισμών (upgrade/downgrade, migrations ≡ models, PRAGMA, UNIQUE, CHECK, FK, triggers, UTC).
 ### Changed
 - Η εφαρμογή ξεκινά ως factory: `uvicorn --factory app.main:create_app` (οι ρυθμίσεις φορτώνονται στην εκκίνηση, όχι στο import).
 - `config.example.yaml`: νέα κλειδιά `app.env`, `app.timezone`, ενότητα `logging`.

@@ -1,0 +1,130 @@
+"""Σταθερά λεξιλόγια του μοντέλου (docs/03 §3), με ελληνικές ετικέτες για το UI.
+
+Οι τιμές αποθηκεύονται ως κείμενο στη βάση και ελέγχονται με CHECK constraints.
+Αλλαγή τιμής = νέα migration.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class _Labeled(StrEnum):
+    """StrEnum με ελληνική ετικέτα (`label`)."""
+
+    @property
+    def label(self) -> str:
+        return _LABELS.get(self, self.value)
+
+    @classmethod
+    def values(cls) -> tuple[str, ...]:
+        return tuple(m.value for m in cls)
+
+
+class AssetStatus(_Labeled):
+    OPERATIONAL = "operational"
+    FAULTY = "faulty"
+    REPAIR = "repair"
+    OUT_OF_SERVICE = "out_of_service"
+    TO_DISPOSE = "to_dispose"
+    DISPOSED = "disposed"
+    MISSING = "missing"
+    UNKNOWN = "unknown"
+
+
+class ComponentKind(_Labeled):
+    CPU = "cpu"
+    RAM = "ram"
+    DISK = "disk"
+    OS = "os"
+    NIC = "nic"
+    GPU = "gpu"
+    OTHER = "other"
+
+
+class ComponentOrigin(_Labeled):
+    OFFICIAL = "official"
+    LOCAL = "local"
+
+
+class SnapshotState(_Labeled):
+    PREVIEW = "preview"
+    FINAL = "final"
+
+
+class SnapshotSource(_Labeled):
+    SEED = "seed"
+    PDF = "pdf"
+    CSV = "csv"
+    XLSX = "xlsx"
+    CAMPAIGN = "campaign"
+
+
+class EventType(_Labeled):
+    CREATED = "created"
+    IMPORTED = "imported"
+    MOVED = "moved"
+    STATUS = "status"
+    EDITED = "edited"
+    KT_LINKED = "kt_linked"
+    FOUND = "found"
+    MISSING = "missing"
+    TICKET = "ticket"
+    LOAN = "loan"
+    DISPOSED = "disposed"
+    NOTE = "note"
+
+
+class EventOrigin(_Labeled):
+    UI = "ui"
+    CAMPAIGN = "campaign"
+    IMPORT = "import"
+    SYSTEM = "system"
+
+
+_LABELS: dict[StrEnum, str] = {
+    AssetStatus.OPERATIONAL: "Λειτουργικό",
+    AssetStatus.FAULTY: "Με βλάβη",
+    AssetStatus.REPAIR: "Σε επισκευή",
+    AssetStatus.OUT_OF_SERVICE: "Εκτός λειτουργίας",
+    AssetStatus.TO_DISPOSE: "Προς απόσυρση",
+    AssetStatus.DISPOSED: "Αποσύρθηκε",
+    AssetStatus.MISSING: "Δεν βρέθηκε",
+    AssetStatus.UNKNOWN: "Άγνωστη",
+    ComponentKind.CPU: "Επεξεργαστής",
+    ComponentKind.RAM: "Μνήμη RAM",
+    ComponentKind.DISK: "Δίσκος",
+    ComponentKind.OS: "Λειτουργικό σύστημα",
+    ComponentKind.NIC: "Κάρτα δικτύου",
+    ComponentKind.GPU: "Κάρτα γραφικών",
+    ComponentKind.OTHER: "Άλλο",
+    ComponentOrigin.OFFICIAL: "Κτηματολόγιο",
+    ComponentOrigin.LOCAL: "Τοπικό",
+    SnapshotState.PREVIEW: "Προεπισκόπηση",
+    SnapshotState.FINAL: "Οριστική",
+    SnapshotSource.SEED: "Αρχική εισαγωγή",
+    SnapshotSource.PDF: "PDF",
+    SnapshotSource.CSV: "CSV",
+    SnapshotSource.XLSX: "XLSX",
+    SnapshotSource.CAMPAIGN: "Καμπάνια",
+    EventType.CREATED: "Δημιουργία",
+    EventType.IMPORTED: "Εισαγωγή",
+    EventType.MOVED: "Μετακίνηση",
+    EventType.STATUS: "Αλλαγή κατάστασης",
+    EventType.EDITED: "Επεξεργασία",
+    EventType.KT_LINKED: "Σύνδεση με ΚΤ",
+    EventType.FOUND: "Βρέθηκε",
+    EventType.MISSING: "Δεν βρέθηκε",
+    EventType.TICKET: "Βλάβη",
+    EventType.LOAN: "Δανεισμός",
+    EventType.DISPOSED: "Απόσυρση",
+    EventType.NOTE: "Σημείωση",
+    EventOrigin.UI: "Χρήστης",
+    EventOrigin.CAMPAIGN: "Καμπάνια",
+    EventOrigin.IMPORT: "Εισαγωγή",
+    EventOrigin.SYSTEM: "Σύστημα",
+}
+
+# Κανονική μορφή κωδικών (ADR-0004, ADR-0009). Ελληνικά γράμματα Κ, Τ, Ο, Π.
+KT_CODE_GLOB = "ΚΤ-[0-9][0-9][0-9][0-9][0-9][0-9]"
+LOCAL_CODE_GLOB = "ΤΟΠ-[0-9][0-9][0-9][0-9]"

@@ -16,6 +16,7 @@
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 git config core.hooksPath .githooks
 tools/check.sh                                   # ευαίσθητα, ruff, mypy, pytest
+MITROO_CONFIG=config.dev.yaml .venv/bin/alembic upgrade head          # σχήμα βάσης (var/mitroo.db)
 MITROO_CONFIG=config.dev.yaml .venv/bin/uvicorn --factory app.main:create_app --reload   # http://127.0.0.1:8000/health
 ```
 

@@ -12,10 +12,10 @@ step "Ευαίσθητα στοιχεία (check_sensitive)"
 "$PY" tools/check_sensitive.py
 
 step "ruff check"
-"$PY" -m ruff check app tests
+"$PY" -m ruff check app tests migrations
 
 step "ruff format --check"
-"$PY" -m ruff format --check app tests
+"$PY" -m ruff format --check app tests migrations
 
 step "mypy app/domain"
 "$PY" -m mypy

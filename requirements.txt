@@ -1,6 +1,8 @@
 # Εξαρτήσεις εκτέλεσης (βλ. docs/02 και CLAUDE.md «Στοίβα»).
-# Οι υπόλοιπες (SQLAlchemy, Alembic, Jinja2 κ.λπ.) προστίθενται στο task που τις χρειάζεται.
+# Οι υπόλοιπες (Jinja2, openpyxl κ.λπ.) προστίθενται στο task που τις χρειάζεται.
 fastapi>=0.115,<1
 uvicorn>=0.30
 pydantic-settings>=2.4   # ρυθμίσεις (YamlConfigSettingsSource)
 PyYAML>=6                # ανάγνωση config.yaml (απαιτείται από το YamlConfigSettingsSource)
+sqlalchemy>=2.0.30,<3   # ORM (ADR-0002)
+alembic>=1.13           # migrations (ADR-0002, FR-SYS-03)

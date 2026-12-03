@@ -1,0 +1,278 @@
+"""SQLAlchemy models πυρήνα (docs/03 §3). Μετά το M1 αυτός ο κώδικας είναι η αυθεντική πηγή.
+
+Αναβάλλονται μαζί με τους πίνακές τους: `asset.seat_id` (M5), `asset.receipt_id` (M7),
+`location.plan_attachment_id` (M5).
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Any
+
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    Date,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import Base, UTCDateTime, check_in, utcnow
+from app.domain.enums import (
+    KT_CODE_GLOB,
+    LOCAL_CODE_GLOB,
+    AssetStatus,
+    ComponentKind,
+    ComponentOrigin,
+    EventOrigin,
+    EventType,
+    SnapshotSource,
+    SnapshotState,
+)
+
+
+class Setting(Base):
+    """Ρυθμίσεις εφαρμογής που αλλάζουν από το UI (κεφαλίδα εντύπων, κανόνες κ.λπ.)."""
+
+    __tablename__ = "setting"
+
+    key: Mapped[str] = mapped_column(String(100), primary_key=True)
+    value_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+
+
+class Location(Base):
+    """Χώρος· `official_name` όπως στο Κτηματολόγιο."""
+
+    __tablename__ = "location"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    official_name: Mapped[str] = mapped_column(String(200), unique=True)
+    display_name: Mapped[str | None] = mapped_column(String(200))
+    building: Mapped[str | None] = mapped_column(String(100))
+    floor: Mapped[str | None] = mapped_column(String(50))
+    responsible: Mapped[str | None] = mapped_column(String(200))
+    notes: Mapped[str | None] = mapped_column(Text)
+    sort: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    active: Mapped[bool] = mapped_column(default=True, server_default="1")
+
+    assets: Mapped[list[Asset]] = relationship(back_populates="location")
+
+
+class Category(Base):
+    __tablename__ = "category"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True)
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("category.id", ondelete="SET NULL"))
+    sort: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+    rules: Mapped[list[CategoryRule]] = relationship(
+        back_populates="category", cascade="all, delete-orphan", order_by="CategoryRule.priority"
+    )
+
+
+class CategoryRule(Base):
+    """Κανόνας αυτόματης κατηγοριοποίησης: regex στην περιγραφή, μικρότερο priority πρώτα."""
+
+    __tablename__ = "category_rule"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    category_id: Mapped[int] = mapped_column(
+        ForeignKey("category.id", ondelete="CASCADE"), index=True
+    )
+    pattern: Mapped[str] = mapped_column(String(500))
+    priority: Mapped[int] = mapped_column(Integer, default=100, server_default="100")
+
+    category: Mapped[Category] = relationship(back_populates="rules")
+
+
+class Asset(Base):
+    """Είδος του τρέχοντος μητρώου (ADR-0004: ΚΤ και/ή τοπικός κωδικός)."""
+
+    __tablename__ = "asset"
+    __table_args__ = (
+        CheckConstraint("kt_code IS NOT NULL OR local_code IS NOT NULL", name="has_code"),
+        CheckConstraint(f"kt_code IS NULL OR kt_code GLOB '{KT_CODE_GLOB}'", name="kt_code_format"),
+        CheckConstraint(
+            f"local_code IS NULL OR local_code GLOB '{LOCAL_CODE_GLOB}'", name="local_code_format"
+        ),
+        CheckConstraint("quantity >= 1", name="quantity_positive"),
+        CheckConstraint("parent_asset_id IS NULL OR parent_asset_id <> id", name="not_own_parent"),
+        check_in("status", AssetStatus.values(), name="status"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kt_code: Mapped[str | None] = mapped_column(String(20), unique=True)
+    local_code: Mapped[str | None] = mapped_column(String(20), unique=True)
+    description: Mapped[str] = mapped_column(String(500))
+    model_key: Mapped[str | None] = mapped_column(String(300), index=True)
+    category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("category.id", ondelete="SET NULL"), index=True
+    )
+    location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("location.id", ondelete="SET NULL"), index=True
+    )
+    parent_asset_id: Mapped[int | None] = mapped_column(
+        ForeignKey("asset.id", ondelete="SET NULL"), index=True
+    )
+    quantity: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    status: Mapped[str] = mapped_column(
+        String(20), default=AssetStatus.UNKNOWN.value, server_default=AssetStatus.UNKNOWN.value
+    )
+    serial: Mapped[str | None] = mapped_column(String(100))
+    hostname: Mapped[str | None] = mapped_column(String(100))
+    mac: Mapped[str | None] = mapped_column(String(17))
+    ip: Mapped[str | None] = mapped_column(String(45))
+    switch_port: Mapped[str | None] = mapped_column(String(50))
+    acquired_year: Mapped[int | None] = mapped_column(Integer)
+    funding: Mapped[str | None] = mapped_column(String(200))
+    warranty_until: Mapped[date | None] = mapped_column(Date)
+    tags: Mapped[str | None] = mapped_column(String(500))
+    notes: Mapped[str | None] = mapped_column(Text)
+    custom_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+    plan_x: Mapped[float | None] = mapped_column(Float)
+    plan_y: Mapped[float | None] = mapped_column(Float)
+    first_snapshot_id: Mapped[int | None] = mapped_column(
+        ForeignKey("snapshot.id", ondelete="SET NULL")
+    )
+    last_seen_snapshot_id: Mapped[int | None] = mapped_column(
+        ForeignKey("snapshot.id", ondelete="SET NULL")
+    )
+    retired_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+    location: Mapped[Location | None] = relationship(back_populates="assets")
+    category: Mapped[Category | None] = relationship()
+    parent: Mapped[Asset | None] = relationship(
+        remote_side=[id], back_populates="subitems", foreign_keys=[parent_asset_id]
+    )
+    subitems: Mapped[list[Asset]] = relationship(
+        back_populates="parent", foreign_keys=[parent_asset_id]
+    )
+    components: Mapped[list[Component]] = relationship(
+        back_populates="asset", cascade="all, delete-orphan", order_by="Component.ord"
+    )
+    events: Mapped[list[Event]] = relationship(back_populates="asset", order_by="Event.ts")
+
+    @property
+    def code(self) -> str:
+        """Κωδικός εμφάνισης: ΚΤ αν υπάρχει, αλλιώς τοπικός."""
+        return self.kt_code or self.local_code or ""
+
+
+class Component(Base):
+    """Συστατικό χωρίς ΚΤ (γραμμές «- …» της απογραφής)."""
+
+    __tablename__ = "component"
+    __table_args__ = (
+        check_in("kind", ComponentKind.values(), name="kind"),
+        check_in("origin", ComponentOrigin.values(), name="origin"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    asset_id: Mapped[int] = mapped_column(ForeignKey("asset.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10), default=ComponentKind.OTHER.value)
+    text: Mapped[str] = mapped_column(String(500))
+    parsed_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+    origin: Mapped[str] = mapped_column(String(10), default=ComponentOrigin.OFFICIAL.value)
+    ord: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+    asset: Mapped[Asset] = relationship(back_populates="components")
+
+
+class Snapshot(Base):
+    """Απογραφή· με `state=final` είναι αμετάβλητη (triggers στη migration 0001)."""
+
+    __tablename__ = "snapshot"
+    __table_args__ = (
+        check_in("state", SnapshotState.values(), name="state"),
+        check_in("source_type", SnapshotSource.values(), name="source_type"),
+        CheckConstraint(
+            "(state = 'final') = (finalized_at IS NOT NULL)", name="finalized_iff_final"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    inventory_no: Mapped[str] = mapped_column(String(50), index=True)
+    inventory_date: Mapped[date] = mapped_column(Date)
+    state: Mapped[str] = mapped_column(String(10), default=SnapshotState.PREVIEW.value)
+    source_type: Mapped[str] = mapped_column(String(10))
+    source_filename: Mapped[str | None] = mapped_column(String(300))
+    source_sha256: Mapped[str | None] = mapped_column(String(64))
+    school_name: Mapped[str | None] = mapped_column(String(300))
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    finalized_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    items: Mapped[list[SnapshotItem]] = relationship(
+        back_populates="snapshot", order_by="SnapshotItem.id", passive_deletes=True
+    )
+
+
+class SnapshotItem(Base):
+    """Γραμμή απογραφής όπως εισήχθη (ακατέργαστα κείμενα + JSON συστατικών/υποστοιχείων)."""
+
+    __tablename__ = "snapshot_item"
+    __table_args__ = (
+        UniqueConstraint("snapshot_id", "kt_code"),
+        CheckConstraint("quantity >= 1", name="quantity_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    snapshot_id: Mapped[int] = mapped_column(ForeignKey("snapshot.id", ondelete="CASCADE"))
+    kt_code: Mapped[str] = mapped_column(String(20), index=True)
+    description: Mapped[str] = mapped_column(String(500))
+    location_name: Mapped[str | None] = mapped_column(String(200))
+    quantity: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    status_text: Mapped[str | None] = mapped_column(String(100))
+    comment_text: Mapped[str | None] = mapped_column(Text)
+    components_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+    subitems_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+    parent_kt_code: Mapped[str | None] = mapped_column(String(20))
+    serial_candidate: Mapped[str | None] = mapped_column(String(100))
+    row_hash: Mapped[str | None] = mapped_column(String(40))
+
+    snapshot: Mapped[Snapshot] = relationship(back_populates="items")
+
+
+class Event(Base):
+    """Επιχειρησιακό ιστορικό είδους (FR-AST: ιστορικό)."""
+
+    __tablename__ = "event"
+    __table_args__ = (
+        check_in("type", EventType.values(), name="type"),
+        check_in("origin", EventOrigin.values(), name="origin"),
+        Index(None, "asset_id", "ts"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Χωρίς CASCADE: τα είδη αποσύρονται, δεν διαγράφονται — το ιστορικό μένει.
+    asset_id: Mapped[int] = mapped_column(ForeignKey("asset.id"))
+    ts: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    type: Mapped[str] = mapped_column(String(20))
+    data_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+    origin: Mapped[str] = mapped_column(String(10), default=EventOrigin.UI.value)
+
+    asset: Mapped[Asset] = relationship(back_populates="events")
+
+
+class AuditLog(Base):
+    """Τεχνικό ίχνος κάθε αλλαγής (FR-SYS-05): πότε, τι, παλιά → νέα τιμή."""
+
+    __tablename__ = "audit_log"
+    __table_args__ = (Index(None, "entity", "entity_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ts: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    entity: Mapped[str] = mapped_column(String(50))
+    entity_id: Mapped[str] = mapped_column(String(50))
+    action: Mapped[str] = mapped_column(String(20))
+    before_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+    after_json: Mapped[Any] = mapped_column(JSON, nullable=True)

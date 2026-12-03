@@ -1,34 +1,30 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-03 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T02 (config.py, logging, config.dev.yaml) ☑
+**Ημ/νία:** 2026-12-03 · **Έκδοση:** 0.1.0.dev0 · **Task:** M1-T03 (models πυρήνα + Alembic αρχική migration) ☑
 
 ## Έγινε
-- `app/config.py`: `Settings` (pydantic-settings) με ενότητες `app`, `admin`, `paths`, `school`, `backup`, `uploads`, `logging`· όλες με `extra="forbid"` (τυπογραφικό λάθος σε κλειδί = σφάλμα).
-  - Εύρεση αρχείου: όρισμα → `MITROO_CONFIG` → `./config.yaml` → `/etc/mitroo-tpe/config.yaml`.
-  - Προτεραιότητα: ορίσματα > μεταβλητές `MITROO_<ΕΝΟΤΗΤΑ>__<ΚΛΕΙΔΙ>` > YAML.
-  - Σχετικές διαδρομές στο `paths:` → απόλυτες ως προς τον φάκελο του αρχείου.
-  - `app.env: prod` (προεπιλογή) απαιτεί `secret_key` ≥ 32 χαρακτήρες και όχι `CHANGE-ME`. `app.timezone` ελέγχεται με zoneinfo.
-  - `secret_key`, `password_hash` ως `SecretStr` (δεν εμφανίζονται σε repr/logs).
-  - `ConfigError` με ελληνικά μηνύματα και θέση του λάθους (π.χ. `app.sesion_minutes`).
-  - `get_settings()` με cache για τη διεργασία· `load_settings(path, **overrides)` για τεστ/εργαλεία.
-- `app/log.py`: `setup_logging()` — logger `app` σε stderr (→ journald) και προαιρετικά σε αρχείο με εναλλαγή. Τα logs του uvicorn δεν αγγίζονται.
-- `app/main.py`: `create_app(settings=None)` — κρατά τις ρυθμίσεις στο `app.state.settings`. **Αφαιρέθηκε το module-level `app`**· εκκίνηση με `uvicorn --factory app.main:create_app`.
-- `config.dev.yaml` (στο git, χωρίς πραγματικά στοιχεία, `env: dev`, διαδρομές στο ignored `var/`). `config.example.yaml`: + `app.env`, `app.timezone`, ενότητα `logging`.
-- Τεστ: `tests/conftest.py` (απομόνωση: καθαρά `MITROO_*`, cwd σε tmp, ρυθμίσεις από αντίγραφο του config.dev.yaml), `tests/test_config.py` (12), `tests/test_logging.py` (3)· σύνολο 20 τεστ.
-- Docs: 02 §5 (φόρτωση ρυθμίσεων), README, CONTEXT, CHANGELOG, Roadmap ☑.
-- Επαλήθευση: `tools/check.sh` πράσινο σε 3.13· pytest πράσινο σε 3.11· smoke test με uvicorn (`/health` 200, log στο αρχείο).
+- `app/domain/enums.py`: `AssetStatus`, `ComponentKind`, `ComponentOrigin`, `SnapshotState`, `SnapshotSource`, `EventType`, `EventOrigin` (StrEnum, `.label` ελληνικά, `.values()`), μοτίβα `KT_CODE_GLOB` / `LOCAL_CODE_GLOB`.
+- `app/db/base.py`: `Base` με naming convention (σταθερά ονόματα constraints → batch migrations), `UTCDateTime` (UTC στη βάση, aware UTC στην ανάγνωση, naive → σφάλμα), `utcnow()`, `check_in()`.
+- `app/db/models.py`: 10 πίνακες πυρήνα όπως στο 03, με σχέσεις (`Asset.parent/subitems/components/events`, `Snapshot.items`, `Category.rules`) και `Asset.code`.
+  - CHECK: `has_code`, `kt_code_format`, `local_code_format`, `quantity_positive`, `not_own_parent`, τιμές status/kind/origin/state/source/type, `finalized_iff_final`.
+  - FK: `location`/`category`/`parent`/snapshot refs → `SET NULL`· `component`, `category_rule`, `snapshot_item` → `CASCADE`· `event.asset_id` **χωρίς** cascade (είδος με ιστορικό δεν διαγράφεται — αποσύρεται).
+- `app/db/session.py`: `make_engine(path)` (PRAGMA WAL, foreign_keys, busy_timeout 5000, synchronous NORMAL), `engine_from_settings`, `make_session_factory`.
+- Alembic: `alembic.ini`, `migrations/env.py` (βάση από `sqlalchemy.url` → `-x db=…` → `paths.db` των ρυθμίσεων· `render_as_batch=True`), `migrations/script.py.mako`, `migrations/versions/0001_initial_core_schema.py` (+ 5 triggers αμεταβλητότητας).
+- ADR-0009 (μορφή κωδικών, triggers, UTC). 03: σημείωση υλοποίησης. README: `alembic upgrade head`.
+- Τεστ: `tests/test_db_schema.py` (6), `tests/test_db_constraints.py` (39)· fixtures `db_path`/`engine`/`session` στο `conftest.py` (κάθε τεστ σε νέα migrated βάση). Σύνολο 65, πράσινα σε 3.13 και 3.11. Το ruff ελέγχει πλέον και το `migrations/`.
 
 ## Εξαρτήσεις (αιτιολόγηση)
-- `pydantic-settings` — ήδη στη στοίβα του CLAUDE.md.
-- `PyYAML` — απαιτείται από το `YamlConfigSettingsSource` του pydantic-settings για ανάγνωση του `config.yaml`.
+- `sqlalchemy>=2.0.30,<3`, `alembic>=1.13` — στοίβα του CLAUDE.md / ADR-0002.
 
 ## Σημειώσεις για επόμενα tasks
-- **M1-T10 (deploy):** το systemd unit πρέπει να καλεί `uvicorn --factory app.main:create_app` με `Environment=MITROO_CONFIG=/etc/mitroo-tpe/config.yaml` (ή να βασιστεί στην προεπιλογή). Το install πρέπει να παράγει `secret_key` (`secrets.token_urlsafe(48)`), αλλιώς η εφαρμογή δεν ξεκινά σε prod. Αν οριστεί `logging.file`, να είναι μέσα σε `ReadWritePaths` (π.χ. `/var/lib/mitroo-tpe/log/`).
-- **M1-T03 (DB):** η διαδρομή της βάσης από `settings.paths.db`· ο φάκελος δεν δημιουργείται ακόμη αυτόματα.
-- **M1-T06 (auth):** `admin.password_hash` κενό στο dev· `session_minutes` ήδη διαθέσιμο.
-- Τα τεστ που χρειάζονται εφαρμογή παίρνουν το fixture `settings` και καλούν `create_app(settings)`.
-- Παραμένει η `DeprecationWarning` της Starlette για `httpx` → `httpx2` (δεν σπάει τίποτα).
-- Το ruff εξακολουθεί να ελέγχει μόνο `app/` και `tests/` (τα `tools/*.py` όταν τα αγγίξει κάποιο task).
+- **Batch migrations σε `snapshot`/`snapshot_item` χάνουν τα triggers** (το SQLite ξαναφτιάχνει τον πίνακα): η migration πρέπει να τα ξαναδημιουργεί. Το `test_immutability_triggers_exist_at_head` θα αποτύχει αν ξεχαστεί.
+- Τα CHECK/UNIQUE/FK σηκώνουν `IntegrityError` ήδη στο flush/execute· το trigger δίνει μήνυμα «Η απογραφή είναι οριστική και δεν αλλάζει». Ο service (M4) πρέπει να ελέγχει πρώτα και να δίνει φιλικό μήνυμα.
+- Οριστικοποίηση απογραφής: εισαγωγή ως `preview` + items, μετά `state='final'` **και** `finalized_at` στο ίδιο UPDATE (M1-T05 seed).
+- Οι κωδικοί πρέπει να κανονικοποιούνται πριν φτάσουν στη βάση (λατινικά KT → ελληνικά ΚΤ): **M1-T04** `domain`.
+- Αναβληθείσες στήλες: `asset.seat_id` (M5), `asset.receipt_id` (M7), `location.plan_attachment_id` (M5).
+- Η εφαρμογή ακόμη δεν ανοίγει βάση στο startup· το `alembic upgrade head` θα το τρέχει το deploy (M1-T10, FR-SYS-03).
+- Το mypy τρέχει μόνο στο `app/domain` (όπως ορίζει το 08)· τα `app/db` και `app/config.py` περνούν και με `mypy --strict` αν θελήσουμε να τα προσθέσουμε.
+- Παραμένει η `DeprecationWarning` της Starlette για `httpx` → `httpx2`.
 
 ## Επόμενο task
-**M1-T03** DB: models πυρήνα (location, category, category_rule, asset, component, snapshot, snapshot_item, event, audit_log, setting) + Alembic αρχική migration· τεστ `alembic upgrade head` σε κενή βάση και περιορισμών (UQ kt_code, CHECK κωδικού).
+**M1-T04** `domain/`: κανονικοποίηση (κωδικοί ΚΤ, κείμενα, `sort_key`), `model_key`, κατηγοριοποίηση, parsing συστατικών (RAM/CPU/δίσκος/ΛΣ)· unit tests με γραμμές του δείγματος.
