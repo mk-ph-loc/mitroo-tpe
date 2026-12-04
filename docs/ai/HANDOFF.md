@@ -1,6 +1,11 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T08 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0 (release· ανάπτυξη 0.5.0.dev0) · **Task:** release v0.4.0 ☑ (M4 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## Release v0.4.0
+- `__version__ = "0.4.0"`, CHANGELOG `## [0.4.0] – 2026-12-04` (σχήμα `0002 → 0004`). Πακέτο `mitroo-tpe-v0.4.0.zip` (154 αρχεία, 343 KB) με smoke ✔.
+- Δοκιμή σε container: install v0.3.0 (seed) → update v0.4.0 (backup `pre-v0.4.0`, migrate 0002→0004), σύνδεση, `/`, απογραφές, εκκρεμότητες, χρονολόγιο, καμπάνιες, R05/R12, XLSX ✔ (15–180 ms)· ανέβασμα του fixture PDF (force), προεπισκόπηση, οριστικοποίηση ✔· νέα καμπάνια + λίστα χώρου ✔.
+- Tag `v0.4.0` από τον χρήστη. Επόμενη ανάπτυξη: `0.5.0.dev0` (M5 — χώροι & σχεδιαγράμματα).
 
 ## M4-T08 — χρονολόγιο απογραφών (FR-INV-10)
 - `inventory_reports.timeline(session)` → `Timeline(points, locations, categories)` (`TimelinePoint`: snapshot, items = κύρια, lines, quantity, by_location, by_category με `db_categorizer`, campaigns που συνδέθηκαν)· `delta(n)`, `series(attr, key)`· `export_timeline` (φύλλα «Χρονολόγιο», «Ανά χώρο», «Ανά κατηγορία»).
