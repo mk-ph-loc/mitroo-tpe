@@ -28,6 +28,7 @@ from app.domain.enums import (
     KT_CODE_GLOB,
     LOCAL_CODE_GLOB,
     AssetStatus,
+    AttachmentKind,
     ComponentKind,
     ComponentOrigin,
     EventOrigin,
@@ -160,6 +161,9 @@ class Asset(Base):
         back_populates="asset", cascade="all, delete-orphan", order_by="Component.ord"
     )
     events: Mapped[list[Event]] = relationship(back_populates="asset", order_by="Event.ts")
+    attachments: Mapped[list[Attachment]] = relationship(
+        back_populates="asset", order_by="Attachment.created_at"
+    )
 
     @property
     def code(self) -> str:
@@ -276,3 +280,31 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(20))
     before_json: Mapped[Any] = mapped_column(JSON, nullable=True)
     after_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+
+
+class Attachment(Base):
+    """Φωτογραφία ή έγγραφο είδους (FR-AST-10, M2-T05).
+
+    Το αρχείο ζει στο `paths.files/attachments/<2 πρώτα>/<stored_name>` (όνομα τυχαίο UUID +
+    επέκταση από τον πραγματικό τύπο)· το αρχικό όνομα κρατιέται μόνο για εμφάνιση.
+    """
+
+    __tablename__ = "attachment"
+    __table_args__ = (
+        check_in("kind", AttachmentKind.values(), name="kind"),
+        CheckConstraint("size_bytes > 0", name="size_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Χωρίς CASCADE: τα είδη δεν διαγράφονται (αποσύρονται)· η διαγραφή συνημμένου είναι ρητή.
+    asset_id: Mapped[int] = mapped_column(ForeignKey("asset.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))
+    original_name: Mapped[str] = mapped_column(String(200))
+    stored_name: Mapped[str] = mapped_column(String(80), unique=True)
+    content_type: Mapped[str] = mapped_column(String(50))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(String(64))
+    caption: Mapped[str | None] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    asset: Mapped[Asset] = relationship(back_populates="attachments")

@@ -233,5 +233,48 @@
   {% endif %}
 </section>
 
-<section id="synimmena" class="card"><h2>Συνημμένα</h2>{{ coming("v0.2") }}</section>
+<section id="synimmena" class="card">
+  <h2>Συνημμένα</h2>
+  {% set photos = a.attachments|selectattr("kind", "equalto", "photo")|list %}
+  {% set docs = a.attachments|rejectattr("kind", "equalto", "photo")|list %}
+  {% if photos %}
+  <ul class="gallery">
+    {% for f in photos %}
+    <li>
+      <a href="/attachments/{{ f.id }}"><img src="/attachments/{{ f.id }}" alt="{{ f.caption or f.original_name }}" loading="lazy"></a>
+      <span class="caption">{{ f.caption or f.original_name }}</span>
+      <form method="post" action="{{ asset_url(a.code) }}/attachments/{{ f.id }}/delete" class="inline no-print">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="linklike">Διαγραφή</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if docs %}
+  <ul class="documents">
+    {% for f in docs %}
+    <li>
+      <a href="/attachments/{{ f.id }}">{{ f.original_name }}</a>
+      <small class="muted">{{ (f.size_bytes / 1024)|round(0)|int }} KB · {{ f.created_at|date }}{% if f.caption %} · {{ f.caption }}{% endif %}</small>
+      · <a href="/attachments/{{ f.id }}?download=1">λήψη</a>
+      <form method="post" action="{{ asset_url(a.code) }}/attachments/{{ f.id }}/delete" class="inline no-print">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        · <button type="submit" class="linklike">Διαγραφή</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if not a.attachments %}<p class="muted">Χωρίς συνημμένα.</p>{% endif %}
+  <form method="post" action="{{ asset_url(a.code) }}/attachments" enctype="multipart/form-data" class="inline-form no-print upload">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Φωτογραφίες ή PDF (έως {{ max_upload_mb }} MB το καθένα)
+      <input type="file" name="files" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple required>
+    </label>
+    <label>Λεζάντα <input name="caption" maxlength="300" placeholder="π.χ. ετικέτα πίσω όψης"></label>
+    <button type="submit" class="secondary">Ανέβασμα</button>
+  </form>
+  <p class="muted no-print">Από τις φωτογραφίες αφαιρούνται αυτόματα τα μεταδεδομένα (π.χ. τοποθεσία GPS).</p>
+</section>
 {% endblock %}

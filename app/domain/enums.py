@@ -75,6 +75,11 @@ class EventType(_Labeled):
     NOTE = "note"
 
 
+class AttachmentKind(_Labeled):
+    PHOTO = "photo"
+    DOCUMENT = "document"
+
+
 class EventOrigin(_Labeled):
     UI = "ui"
     CAMPAIGN = "campaign"
@@ -119,6 +124,8 @@ _LABELS: dict[StrEnum, str] = {
     EventType.LOAN: "Δανεισμός",
     EventType.DISPOSED: "Απόσυρση",
     EventType.NOTE: "Σημείωση",
+    AttachmentKind.PHOTO: "Φωτογραφία",
+    AttachmentKind.DOCUMENT: "Έγγραφο",
     EventOrigin.UI: "Χρήστης",
     EventOrigin.CAMPAIGN: "Καμπάνια",
     EventOrigin.IMPORT: "Εισαγωγή",

@@ -23,10 +23,21 @@ from app.services.backup import (
     select_to_keep,
     verify_backup,
 )
-from app.services.schema import upgrade_schema
+from app.services.schema import alembic_config, upgrade_schema
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 T0 = datetime(2026, 12, 4, 2, 30, tzinfo=UTC)
+
+
+def _head() -> str:
+    from alembic.script import ScriptDirectory
+
+    head = ScriptDirectory.from_config(alembic_config(Path("x.db"))).get_current_head()
+    assert head
+    return head
+
+
+HEAD = _head()
 
 
 def _load(name: str) -> ModuleType:
@@ -61,7 +72,7 @@ def test_create_backup(live: Settings) -> None:
     info = create_backup(live, now=T0)
     assert info.path.name == "2026-12-04_023000" and info.label is None
     manifest = json.loads((info.path / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["schema_revision"] == schema_revision(live.paths.db) == "0001"
+    assert manifest["schema_revision"] == schema_revision(live.paths.db) == HEAD
     assert manifest["files"]["file"] == "files.tar.gz"
     assert _marker(info.path / "mitroo.db") == '"πρώτο"'
     assert verify_backup(info.path)["app_version"]
@@ -186,7 +197,7 @@ def test_cli_migrate(settings: Settings, capsys: pytest.CaptureFixture[str]) -> 
     cli = _load("migrate")
     cfg = str(settings.config_file)
     assert cli.main(["--config", cfg]) == 0
-    assert "(κενή) → 0001" in capsys.readouterr().out
+    assert f"(κενή) → {HEAD}" in capsys.readouterr().out
     assert cli.main(["--config", cfg]) == 0
-    assert "0001 → 0001" in capsys.readouterr().out
-    assert schema_revision(settings.paths.db) == "0001"
+    assert f"{HEAD} → {HEAD}" in capsys.readouterr().out
+    assert schema_revision(settings.paths.db) == HEAD

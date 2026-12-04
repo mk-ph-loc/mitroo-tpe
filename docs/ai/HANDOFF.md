@@ -1,6 +1,13 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T04 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T05 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M2-T05 — συνημμένα & φωτογραφίες (FR-AST-10, ADR-0013)
+- **Migration `0002`** (πίνακας `attachment`) — η πρώτη μετά την 0.1.0: το deploy την εφαρμόζει αυτόματα (`tools/migrate.py`, με backup πριν). Τεστ αναβάθμισης από 0001 με δεδομένα. Τα τεστ backup διαβάζουν πλέον την head δυναμικά (`HEAD`).
+- `app/domain/uploads.py`: `sniff` (JPEG/PNG/PDF από magic bytes), `strip_jpeg_metadata` (κρατά μόνο Orientation σε ελάχιστο EXIF little-endian), `strip_png_metadata`, `clean_file`, `display_name`, `UploadError`. Χωρίς Pillow.
+- `app/services/attachments.py`: `save_attachment` (όριο `uploads.max_mb`, λεζάντα ≤300, διπλότυπο sha256 ανά είδος, `uuid4().hex + ext`, `os.open(…, 0o640)` + `.part` → rename, event `edited` `{"attachment": {action, name, kind, size}}` + audit `attachment`), `delete_attachment` (επιστρέφει διαδρομή για `discard_file` **μετά** το commit), `file_path`, `max_bytes`.
+- `app/web/attachments.py` (νέος router στο `main.py`): `POST /assets/{code}/attachments` (multipart `files` ×≤10, `caption`· έλεγχος Content-Length· αποτυχίες ανά αρχείο σε flash), `GET /attachments/{id}` (inline ή `?download=1`, `filename*` UTF-8, `Cache-Control: private`), `POST /assets/{code}/attachments/{id}/delete`. Καρτέλα: γκαλερί (`object-fit: cover`), λίστα εγγράφων, φόρμα upload.
+- Τεστ: `tests/test_attachments.py` (20, με συνθετικά JPEG/PNG που έχουν «GPS»). Σύνολο **468**.
 
 ## M2-T04 — συστατικά (origin=local)
 - `app/services/components.py`: `add_component` (τοπικό, στο τέλος `ord`), `update_component` (μόνο τοπικά· χωρίς αλλαγή → τίποτα), `remove_component` (και επίσημα — η επίσημη εικόνα μένει στο `snapshot_item.components_json`), `get_component` (ελέγχει ότι ανήκει στο είδος), `ComponentError`. Event `edited` με `{"component": {action add|update|remove, kind, text, origin, before?}}`· `audit_log` entity `component` (create/update/delete).

@@ -342,6 +342,7 @@ def asset_detail(code: str, request: Request, db: Db) -> Response:
             "locations": location_options(db),
             "statuses": status_options(),
             "component_kinds": [(k.value, k.label) for k in ComponentKind],
+            "max_upload_mb": request.app.state.settings.uploads.max_mb,
         },
     )
 

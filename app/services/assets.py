@@ -491,6 +491,11 @@ def describe_event(session: Session, event: Event) -> str:
         old_label = labels.get(old or "", old or "—")
         new_label = labels.get(new or "", new or "—")
         return f"Κατάσταση: {old_label} → {new_label}{note}"
+    if event.type == "edited" and isinstance(data.get("attachment"), dict):
+        att = data["attachment"]
+        verb = "Προσθήκη" if att.get("action") == "add" else "Διαγραφή"
+        what = "φωτογραφίας" if att.get("kind") == "photo" else "εγγράφου"
+        return f"{verb} {what}: {att.get('name', '')}"
     if event.type == "edited" and isinstance(data.get("component"), dict):
         comp = data["component"]
         kind = (
@@ -538,6 +543,7 @@ def get_asset_detail(session: Session, raw_code: str) -> AssetDetail | None:
             selectinload(Asset.components),
             selectinload(Asset.subitems),
             selectinload(Asset.events),
+            selectinload(Asset.attachments),
         )
     ).first()
     if asset is None:
