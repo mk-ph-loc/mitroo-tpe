@@ -9,10 +9,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Asset, AuditLog, Event, Location, Seat
+from app.config import Settings
+from app.db.models import Asset, AuditLog, Event, FloorPlan, Location, Seat
 from app.domain.plans import aspect_changed, format_coord, parse_coord
 from app.services import locations as ls
 from app.services import plan_positions as pp
+from app.services import plans
 from tests.test_plans import SVG
 from tests.web_helpers import LAB, csrf, location_id
 
@@ -202,3 +204,71 @@ def test_asset_history_shows_plan_change(web: TestClient, web_db: Session) -> No
         follow_redirects=False,
     )
     assert "Θέση στο σχέδιο" in web.get(f"/assets/{asset.code}").text
+
+
+def test_floor_map_service(session: Session, seeded: object, settings: Settings) -> None:
+    """FR-LOC-05: σημάδια σε μονάδες σχεδίου, κωδικοί ανά θέση (έως 3 + «+n»), πίνακας."""
+    lab = _lab(session)
+    empty = pp.floor_map(session, lab)
+    assert empty.plan is None and empty.pins == [] and empty.seats == []
+    plans.save_plan(session, settings, lab, "κάτοψη.svg", SVG)  # 1000 × 830
+    seats = ls.add_seats(session, lab, "Θ1-Θ2")
+    assets = ls.location_assets(session, lab)
+    for a in assets[:5]:
+        ls.assign_seat(session, a, seats[0])
+    pp.save_positions(
+        session, lab, {f"x_seat-{seats[0].id}": "0.5", f"y_seat-{seats[0].id}": "0.25"}
+    )
+    session.commit()
+    fm = pp.floor_map(session, lab)
+    assert (fm.width, fm.height) == (1000, 830) and fm.radius == 16.0
+    assert len(fm.pins) == 1
+    pin = fm.pins[0]
+    assert (pin.cx, pin.cy) == (500.0, 207.5)
+    assert pin.codes == [a.code for a in assets[:3]] and pin.more == 2
+    assert [r.marker.label for r in fm.seats] == ["Θ1", "Θ2"]
+    assert len(fm.seats[0].assets) == 5 and fm.seats[1].assets == []
+    assert len(fm.unseated) == len(assets) - 5 and fm.unplaced == 1 + len(fm.unseated)
+
+
+def test_web_floor_map(web: TestClient, web_db: Session) -> None:
+    """FR-LOC-05: εκτυπώσιμη κάτοψη με αριθμούς θέσεων και κωδικούς ΚΤ, χωρίς inline style."""
+    lab = location_id(web_db, LAB)
+    url = f"/locations/{lab}"
+    assert f'href="{url}/map"' in web.get(url).text
+    page = web.get(url + "/map").text
+    assert "Χάρτης θέσεων" in page and "δεν έχει σχεδιάγραμμα" in page
+    token = csrf(web, url)
+    web.post(
+        url + "/plan",
+        data={"csrf_token": token},
+        files={"file": ("κάτοψη.svg", SVG, "image/svg+xml")},
+        follow_redirects=False,
+    )
+    web.post(url + "/seats", data={"csrf_token": token, "labels": "Θ1-Θ2"}, follow_redirects=False)
+    seat = web_db.scalar(select(Seat).where(Seat.location_id == lab, Seat.label == "Θ1"))
+    asset = web_db.scalar(
+        select(Asset).where(Asset.location_id == lab, Asset.parent_asset_id.is_(None))
+    )
+    assert seat is not None and asset is not None
+    web.post(
+        url + "/assign",
+        data={"csrf_token": token, f"seat_{asset.id}": str(seat.id)},
+        follow_redirects=False,
+    )
+    web.post(
+        url + "/positions",
+        data={"csrf_token": token, f"x_seat-{seat.id}": "0.2", f"y_seat-{seat.id}": "0.5"},
+        follow_redirects=False,
+    )
+    page = web.get(url + "/map").text
+    plan = web_db.scalar(select(FloorPlan))
+    assert plan is not None
+    assert f'<image href="/plans/{plan.id}?v=' in page and 'viewBox="0 0 1000.0 830.0"' in page
+    assert 'class="pin k-seat"' in page and ">Θ1</text>" in page
+    assert f">{asset.code}</text>" in page
+    assert re.search(r"\d+ σημάδια δεν έχουν τοποθετηθεί", page)
+    assert ' style="' not in page and "<script>" not in page
+    without = web.get(url + "/map?codes=0").text
+    assert f">{asset.code}</text>" not in without and f">{asset.code}</td>" in without
+    assert web.get("/locations/999999/map").status_code == 404

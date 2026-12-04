@@ -5,7 +5,8 @@
 <div class="page-head">
   <h1>{{ loc.display_name or loc.official_name }}</h1>
   <p class="toolbar"><a class="button secondary" href="/assets?location_id={{ loc.id }}">Είδη του χώρου ({{ assets|length }})</a>
-    <a class="button secondary" href="/reports/r12?loc={{ loc.id }}">Φύλλο ελέγχου</a></p>
+    <a class="button secondary" href="/reports/r12?loc={{ loc.id }}">Φύλλο ελέγχου</a>
+    <a class="button secondary" href="/locations/{{ loc.id }}/map">Χάρτης θέσεων</a></p>
 </div>
 {% if loc.display_name %}<p class="muted">Κτηματολόγιο: {{ loc.official_name }}</p>{% endif %}
 

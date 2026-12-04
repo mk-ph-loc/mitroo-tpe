@@ -285,6 +285,16 @@ form.add-component { margin-top: 0.8rem; }
 .plan-tray { margin: 0.4rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
 .plan-coords input.coord { width: 6rem; }
 .plan-canvas[hidden], .plan-tray[hidden] { display: none; }
+
+/* ── Χάρτης θέσεων (M5-T04) — το σχέδιο είναι <image> μέσα στο ίδιο SVG με τα σημάδια ── */
+.floor-map-sheet, .floor-map-table { max-width: 297mm; }
+.floor-map-table { margin-top: 6mm; }
+svg.floor-map { display: block; width: 100%; height: auto; max-height: 80vh; background: #fff; }
+.floor-map .pin-shape { fill: #1f5fa8; stroke: #fff; }
+.floor-map .k-asset .pin-shape { fill: #7a4b00; }
+.floor-map .pin-label { fill: #fff; font-weight: 700; font-family: inherit; }
+.floor-map .pin-code { fill: #000; font-family: ui-monospace, monospace; paint-order: stroke; stroke: #fff; stroke-linejoin: round; }
+.floor-map-table th.seat-cell { text-align: left; vertical-align: top; white-space: nowrap; }
 .gallery img { width: 100%; height: 8rem; object-fit: cover; border: 1px solid var(--border); border-radius: var(--radius); background: #eef1f5; }
 .documents { padding-left: 1.2rem; }
 form.upload { margin-top: 0.6rem; }

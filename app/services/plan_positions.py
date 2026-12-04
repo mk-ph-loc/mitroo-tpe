@@ -15,10 +15,11 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from app.db.models import Asset, AuditLog, Event, Location, Seat
+from app.db.models import Asset, AuditLog, Event, FloorPlan, Location, Seat
 from app.domain.enums import EventOrigin, EventType
 from app.domain.plans import format_coord, parse_coord
 from app.services.locations import LocationError, location_assets
+from app.services.plans import get_plan
 
 SEAT = "seat"
 ASSET = "asset"
@@ -172,3 +173,86 @@ def clear_positions(session: Session, location: Location) -> int:
 
 def placed_count(session: Session, location: Location) -> int:
     return sum(m.placed for m in markers(session, location))
+
+
+# ── Χάρτης θέσεων για εκτύπωση (M5-T04, FR-LOC-05) ──
+
+MAX_PIN_CODES = 3
+
+
+@dataclass(frozen=True)
+class MapPin:
+    """Σημάδι σε απόλυτες μονάδες του σχεδίου (viewBox), με τους κωδικούς που γράφονται κάτω."""
+
+    marker: Marker
+    cx: float
+    cy: float
+    codes: list[str]
+    more: int
+
+
+@dataclass(frozen=True)
+class MapRow:
+    """Γραμμή του πίνακα θέσεων: θέση (ή είδος χωρίς θέση) → κύρια είδη."""
+
+    marker: Marker
+    assets: list[Asset]
+
+
+@dataclass(frozen=True)
+class FloorMap:
+    location: Location
+    plan: FloorPlan | None
+    width: float
+    height: float
+    pins: list[MapPin]
+    seats: list[MapRow]
+    unseated: list[MapRow]
+
+    @property
+    def radius(self) -> float:
+        """Ακτίνα σημαδιού ανάλογη του σχεδίου, ώστε να διαβάζεται σε κάθε κλίμακα."""
+        return round(max(self.width, self.height) * 0.016, 2)
+
+    @property
+    def font(self) -> float:
+        return round(self.radius * 0.95, 2)
+
+    @property
+    def code_font(self) -> float:
+        return round(self.radius * 0.62, 2)
+
+    @property
+    def unplaced(self) -> int:
+        return sum(not r.marker.placed for r in [*self.seats, *self.unseated])
+
+
+def floor_map(session: Session, location: Location) -> FloorMap:
+    """FR-LOC-05: σχέδιο με αριθμούς θέσεων και κωδικούς ΚΤ, και πίνακας θέσεων → ειδών."""
+    plan = get_plan(session, location)
+    width, height = (plan.width, plan.height) if plan is not None else (1.0, 1.0)
+    assets = location_assets(session, location)
+    per_seat: dict[int, list[Asset]] = {}
+    for a in assets:
+        if a.seat_id is not None:
+            per_seat.setdefault(a.seat_id, []).append(a)
+    seats: list[MapRow] = []
+    unseated: list[MapRow] = []
+    pins: list[MapPin] = []
+    by_id = {a.id: a for a in assets}
+    for m in markers(session, location):
+        items = per_seat.get(m.id, []) if m.kind == SEAT else [by_id[m.id]]
+        (seats if m.kind == SEAT else unseated).append(MapRow(m, items))
+        if m.placed and plan is not None:
+            assert m.x is not None and m.y is not None
+            codes = [a.code for a in items] if m.kind == SEAT else []
+            pins.append(
+                MapPin(
+                    m,
+                    round(m.x * width, 2),
+                    round(m.y * height, 2),
+                    codes[:MAX_PIN_CODES],
+                    max(0, len(codes) - MAX_PIN_CODES),
+                )
+            )
+    return FloorMap(location, plan, width, height, pins, seats, unseated)

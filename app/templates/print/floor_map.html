@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% set loc = map.location %}
+{% set name = loc.display_name or loc.official_name %}
+{% block title %}Χάρτης θέσεων · {{ name }} · Μητρώο ΤΠΕ{% endblock %}
+{% block main_class %}page sheet-page{% endblock %}
+{% block content %}
+<div class="no-print">
+  <p class="breadcrumb"><a href="/locations">Χώροι</a> › <a href="/locations/{{ loc.id }}">{{ loc.official_name }}</a> › Χάρτης θέσεων</p>
+  <p class="toolbar">
+    <button type="button" data-print>Εκτύπωση</button>
+    {% if show_codes %}<a class="button secondary" href="/locations/{{ loc.id }}/map?codes=0">Χωρίς κωδικούς στο σχέδιο</a>
+    {% else %}<a class="button secondary" href="/locations/{{ loc.id }}/map">Με κωδικούς στο σχέδιο</a>{% endif %}
+    <a class="button secondary" href="/locations/{{ loc.id }}#topothetisi">Τοποθέτηση στο σχέδιο</a>
+  </p>
+  {% if map.plan and map.unplaced %}<p class="muted">{{ map.unplaced }} σημάδια δεν έχουν τοποθετηθεί στο σχέδιο — εμφανίζονται μόνο στον πίνακα.</p>{% endif %}
+</div>
+
+<article class="sheet floor-map-sheet">
+  <header class="sheet-head">
+    <div class="school"><strong>{{ school.name or "………………………………………………" }}</strong></div>
+    <div class="doc-title">
+      <h2>Χάρτης θέσεων</h2>
+      <span>Χώρος: <strong>{{ name }}</strong>{% if loc.display_name %} ({{ loc.official_name }}){% endif %} · {{ map.seats|length }} θέσεις · {{ printed }}</span>
+    </div>
+  </header>
+  {% if map.plan %}
+  {% set r = map.radius %}
+  <svg class="floor-map" viewBox="0 0 {{ map.width }} {{ map.height }}" role="img"
+       aria-label="Σχεδιάγραμμα {{ name }} με {{ map.pins|length }} σημάδια">
+    <image href="/plans/{{ map.plan.id }}?v={{ map.plan.sha256[:12] }}" x="0" y="0" width="{{ map.width }}" height="{{ map.height }}"/>
+    {% for p in map.pins %}
+    {% set m = p.marker %}
+    <g class="pin k-{{ m.kind }}">
+      <title>{{ m.title }}</title>
+      {% if m.kind == 'seat' %}
+      {% set w = [2 * r, (m.label|length) * map.font * 0.62 + r * 0.7]|max %}
+      <rect x="{{ p.cx - w / 2 }}" y="{{ p.cy - r }}" width="{{ w }}" height="{{ 2 * r }}" rx="{{ r }}" stroke-width="{{ (r * 0.15)|round(2) }}" class="pin-shape"/>
+      <text x="{{ p.cx }}" y="{{ p.cy }}" font-size="{{ map.font }}" class="pin-label" text-anchor="middle" dominant-baseline="central">{{ m.label }}</text>
+      {% if show_codes %}
+      {% for c in p.codes %}<text x="{{ p.cx }}" y="{{ p.cy + r + map.code_font * (loop.index - 0.1) }}" font-size="{{ map.code_font }}" stroke-width="{{ (map.code_font * 0.3)|round(2) }}" class="pin-code" text-anchor="middle">{{ c }}</text>{% endfor %}
+      {% if p.more %}<text x="{{ p.cx }}" y="{{ p.cy + r + map.code_font * (p.codes|length + 0.9) }}" font-size="{{ map.code_font }}" stroke-width="{{ (map.code_font * 0.3)|round(2) }}" class="pin-code" text-anchor="middle">+{{ p.more }}</text>{% endif %}
+      {% endif %}
+      {% else %}
+      {% set s = r * 0.9 %}
+      <rect x="{{ p.cx - s / 2 }}" y="{{ p.cy - s / 2 }}" width="{{ s }}" height="{{ s }}" stroke-width="{{ (r * 0.15)|round(2) }}" class="pin-shape"/>
+      {% if show_codes %}<text x="{{ p.cx }}" y="{{ p.cy + s / 2 + map.code_font }}" font-size="{{ map.code_font }}" stroke-width="{{ (map.code_font * 0.3)|round(2) }}" class="pin-code" text-anchor="middle">{{ m.label }}</text>{% endif %}
+      {% endif %}
+    </g>
+    {% endfor %}
+  </svg>
+  {% else %}
+  <p class="muted">Ο χώρος δεν έχει σχεδιάγραμμα — <span class="no-print"><a href="/locations/{{ loc.id }}#sxediagramma">ανεβάστε ένα</a>·</span> παρακάτω ο πίνακας θέσεων.</p>
+  {% endif %}
+</article>
+
+<article class="sheet floor-map-table">
+  <h2>Θέσεις και είδη — {{ name }}</h2>
+  {% if map.seats %}
+  <table>
+    <thead><tr><th>Θέση</th><th>Κωδικός</th><th>Περιγραφή</th><th>Κατηγορία</th></tr></thead>
+    <tbody>
+      {% for row in map.seats %}
+      {% if row.assets %}
+      {% for a in row.assets %}
+      <tr>{% if loop.first %}<th scope="rowgroup" rowspan="{{ row.assets|length }}" class="seat-cell">{{ row.marker.label }}{% if not row.marker.placed and map.plan %} <span class="muted">*</span>{% endif %}</th>{% endif %}
+        <td class="mono nowrap">{{ a.code }}</td>
+        <td>{{ a.description }}{% if a.subitems %} <span class="muted">(+{{ a.subitems|length }} υποστοιχεία)</span>{% endif %}</td>
+        <td>{{ a.category.name if a.category else "" }}</td></tr>
+      {% endfor %}
+      {% else %}
+      <tr><th scope="row" class="seat-cell">{{ row.marker.label }}{% if not row.marker.placed and map.plan %} <span class="muted">*</span>{% endif %}</th><td colspan="3" class="muted">—</td></tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">Δεν έχουν οριστεί θέσεις.</p>{% endif %}
+  {% if map.unseated %}
+  <h2>Είδη χωρίς θέση ({{ map.unseated|length }})</h2>
+  <table>
+    <thead><tr><th>Κωδικός</th><th>Περιγραφή</th><th>Κατηγορία</th><th>Στο σχέδιο</th></tr></thead>
+    <tbody>
+      {% for row in map.unseated %}{% set a = row.assets[0] %}
+      <tr><td class="mono nowrap">{{ a.code }}</td><td>{{ a.description }}</td><td>{{ a.category.name if a.category else "" }}</td><td>{{ "✓" if row.marker.placed else "—" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if map.plan and map.unplaced %}<p class="muted">* Θέση που δεν έχει τοποθετηθεί στο σχέδιο.</p>{% endif %}
+</article>
+{% endblock %}

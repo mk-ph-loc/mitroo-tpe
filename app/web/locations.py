@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated, Any
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse, RedirectResponse, Response
@@ -361,3 +363,26 @@ async def plan_positions(location_id: int, request: Request, db: Db) -> Response
         db.rollback()
         flash(request, str(exc), "error")
     return _back(location_id, "topothetisi")
+
+
+# ── Χάρτης θέσεων για εκτύπωση (M5-T04, FR-LOC-05) ──
+
+
+@router.get("/locations/{location_id}/map")
+def floor_map(
+    location_id: int, request: Request, db: Db, settings: Cfg, codes: int = 1
+) -> Response:
+    """Σχέδιο με αριθμούς θέσεων (και κωδικούς ΚΤ, `codes=0` χωρίς) + πίνακας θέσεων → ειδών."""
+    location = ls.get_location(db, location_id)
+    if location is None:
+        return _not_found(request)
+    return render(
+        request,
+        "print/floor_map.html",
+        {
+            "map": pp.floor_map(db, location),
+            "show_codes": bool(codes),
+            "school": settings.school,
+            "printed": datetime.now(ZoneInfo(settings.app.timezone)).strftime("%d/%m/%Y"),
+        },
+    )

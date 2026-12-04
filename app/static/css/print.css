@@ -63,3 +63,9 @@ table.pivot th.vertical { height: 32mm; }
 .checksheet:last-of-type { break-after: auto; page-break-after: auto; }
 .check-table thead { display: table-header-group; }
 .check-table tr { break-inside: avoid; page-break-inside: avoid; }
+
+/* Χάρτης θέσεων (M5-T04): το σχέδιο σε A4 οριζόντιο, ο πίνακας σε κατακόρυφο. */
+@page floormap { size: A4 landscape; margin: 10mm; }
+.floor-map-sheet { page: floormap; break-after: page; page-break-after: always; }
+svg.floor-map { max-height: 170mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.floor-map-table { margin-top: 0; }

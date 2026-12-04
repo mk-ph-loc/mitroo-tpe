@@ -1,6 +1,17 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.5.0.dev0 (τελευταία release 0.4.0) · **Task:** M5-T03 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.5.0.dev0 (τελευταία release 0.4.0) · **Task:** M5-T04 ☑ (M5 πλήρες — επόμενο: release v0.5.0) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M5-T04 — χάρτης θέσεων + εκτύπωση (FR-LOC-05)
+- `plan_positions.floor_map(session, location)` → `FloorMap(location, plan, width, height, pins, seats, unseated)` (+ `radius` = 1,6% της μεγαλύτερης πλευράς, `font`, `code_font`, `unplaced`). `MapPin(marker, cx, cy, codes, more)` σε **απόλυτες μονάδες του σχεδίου** (viewBox)· κωδικοί μόνο για θέσεις, έως `MAX_PIN_CODES`=3 + «+n». `MapRow(marker, assets)`. Το σχέδιο διαβάζεται με `plans.get_plan` (όχι `location.plan` — μένει παλιό στην ίδια συνεδρία μετά από `save_plan`).
+- Web: `GET /locations/{id}/map` (`?codes=0` χωρίς κωδικούς στο σχέδιο) → `print/floor_map.html`· κουμπί «Χάρτης θέσεων» στη σελίδα του χώρου. Χωρίς σχέδιο: μόνο ο πίνακας.
+- Λύση χωρίς JS/inline style: **ένα inline `<svg viewBox="0 0 W H">`** με το σχέδιο ως `<image href="/plans/…">` (CSP `img-src 'self'`) και τα σημάδια ως `<rect>`/`<text>` με χαρακτηριστικά (όχι `style`). Πάχη γραμμών ως χαρακτηριστικά ανάλογα της ακτίνας — όχι στο CSS, γιατί το CSS υπερισχύει των presentation attributes. Χωρίς `xmlns` στο inline SVG (το τεστ «κανένα εξωτερικό URL» το πιάνει).
+- Εκτύπωση: `@page floormap { size: A4 landscape }` + `.floor-map-sheet { page: floormap }` (named pages, ίδιοι browsers με τις ετικέτες), ο πίνακας στην κανονική A4 κατακόρυφη σελίδα. Δοκιμή σε headless Chrome (PDF): σελίδα 1 οριζόντια με 9 θέσεις + είδος, σελίδες 2–3 ο πίνακας, χωρίς σφάλματα.
+- Τεστ: +2 στο `tests/test_plan_positions.py`. Σύνολο **709**. Καμία νέα εξάρτηση.
+
+## Επόμενο
+- **Release v0.5.0** (M5 — χώροι & σχεδιαγράμματα): `__version__ = "0.5.0"`, CHANGELOG `## [0.5.0]` (σχήμα `0004 → 0006`), `tools/make_release.py --smoke`, δοκιμή update 0.4.0 → 0.5.0 σε container, tag από τον χρήστη. Μετά `0.6.0.dev0` (M6 — τεχνική διαχείριση).
+- Στο πραγματικό CT: ανέβασμα της κάτοψης εργαστηρίου (`katopsi-ergastiriou.svg` από το Project), θέσεις Θ1–Θ9, τοποθέτηση, δοκιμαστική εκτύπωση χάρτη.
 
 ## M5-T03 — τοποθέτηση στο σχεδιάγραμμα (FR-LOC-03)
 - **Χωρίς migration** — χρησιμοποιούνται τα υπάρχοντα `seat.plan_x/plan_y` (0005) και `asset.plan_x/plan_y` (0001).
@@ -12,9 +23,6 @@
 - CSS: `.plan-canvas`, `.plan-marker` (θέσεις μπλε στρογγυλά, είδη καφέ), `.marker-chip`, `.plan-tray`· `[hidden]` ρητά για canvas/tray (το `display` τους υπερισχύει του UA).
 - Δοκιμή σε headless Chrome (Playwright, εκτός repo): σύρσιμο από «Εκτός σχεδίου» → (0.25, 0.5) ακριβώς, κλικ, Shift+↓, αποθήκευση, επαναφόρτωση στην ίδια θέση, κανένα σφάλμα console.
 - Τεστ: `tests/test_plan_positions.py` (5)· `test_ui_base` σερβίρει το νέο JS. Σύνολο **705**. Καμία νέα εξάρτηση.
-
-## Επόμενο: M5-T04
-- Χάρτης θέσεων εργαστηρίου + εκτύπωση (FR-LOC-05): σχέδιο με τα σημάδια (αριθμοί θέσεων, κωδικοί ΚΤ ανά θέση) σε A4 οριζόντιο, πίνακας θέσεων → είδη δίπλα/κάτω. Ιδέα: `print/floor_map.html`, σημάδια ως απόλυτα τοποθετημένα στοιχεία — εδώ **δεν υπάρχει JS** για τη θέση, άρα χρειάζεται άλλος τρόπος χωρίς inline style (π.χ. inline `<svg>` overlay με `viewBox="0 0 1 1"`/ `preserveAspectRatio="none"` και `<text x y>`, ή SVG με το σχέδιο ως `<image>` — προσοχή στο CSP `img-src`).
 
 ## M5-T02 — σχεδιαγράμματα χώρων/κτιρίου (FR-LOC-02, ADR-0014)
 - **Migration `0006`**: πίνακας `floor_plan` (location_id UQ NULL — NULL = γενικό κτιρίου, original_name, stored_name UQ, content_type, size_bytes, sha256, width/height > 0, created_at). Το αρχικό σχέδιο `location.plan_attachment_id` **εγκαταλείφθηκε** (ο `attachment` έχει `asset_id NOT NULL`)· ενημερώθηκε το docs/03. `Location.plan` με `cascade="all, delete-orphan"` — χωρίς αυτό το ORM θα έκανε NULL το location_id στη διαγραφή χώρου (= θα «γινόταν» σχέδιο κτιρίου).
