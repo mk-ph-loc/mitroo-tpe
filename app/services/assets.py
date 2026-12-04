@@ -299,6 +299,19 @@ def all_rows(session: Session, query: AssetQuery) -> list[AssetRow]:
     return rows
 
 
+def location_options(session: Session) -> list[Option]:
+    """Χώροι για επιλογή (σειρά χώρων, ενεργοί)."""
+    locations = session.scalars(select(Location).where(Location.active.is_(True))).all()
+    return [
+        Option(str(loc.id), loc.official_name)
+        for loc in sorted(locations, key=lambda x: (x.sort, sort_key(x.official_name)))
+    ]
+
+
+def status_options() -> list[Option]:
+    return [Option(s.value, s.label) for s in AssetStatus]
+
+
 def filter_options(session: Session) -> FilterOptions:
     """Επιλογές των φίλτρων, με πλήθος κύριων ειδών όπου έχει νόημα."""
     rows = _load_rows(session, AssetQuery())
@@ -460,6 +473,17 @@ def describe_event(session: Session, event: Event) -> str:
     data = event.data_json or {}
     if event.type == "imported" and data.get("inventory_no"):
         return f"Απογραφή {data['inventory_no']}"
+    note = f" ({data['note']})" if data.get("note") else ""
+    if event.type == "moved" and isinstance(data.get("to"), dict):
+        before = (data.get("from") or {}).get("location") or "—"
+        return f"Χώρος: {before} → {data['to'].get('location') or '—'}{note}"
+    if event.type == "status" and isinstance(data.get("to"), dict):
+        old = (data.get("from") or {}).get("status")
+        new = data["to"].get("status")
+        labels = {s.value: s.label for s in AssetStatus}
+        old_label = labels.get(old or "", old or "—")
+        new_label = labels.get(new or "", new or "—")
+        return f"Κατάσταση: {old_label} → {new_label}{note}"
     if event.type == "edited" and isinstance(data.get("fields"), dict):
         parts = []
         for name, (before, after) in data["fields"].items():

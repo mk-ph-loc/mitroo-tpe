@@ -22,7 +22,36 @@
     {% if not a.kt_code %}<span class="badge warn">Τοπικό — χωρίς κωδικό ΚΤ</span>{% endif %}
     {% if a.kt_code and a.local_code %}<span class="badge">{{ a.local_code }}</span>{% endif %}
   </p>
-  <p class="toolbar no-print"><a class="button" href="{{ asset_url(a.code) }}/edit">Επεξεργασία</a></p>
+  <div class="toolbar no-print">
+    <a class="button" href="{{ asset_url(a.code) }}/edit">Επεξεργασία</a>
+    <details class="actions">
+      <summary class="button secondary">Μετακίνηση / κατάσταση</summary>
+      <div class="card actions-body">
+        <form method="post" action="{{ asset_url(a.code) }}/move" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>Νέος χώρος
+            <select name="location_id" required>
+              {% for o in locations %}<option value="{{ o.value }}"{% if o.value == a.location_id|string %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Σημείωση <input name="note" maxlength="300"></label>
+          <button type="submit">Μετακίνηση</button>
+        </form>
+        {% if a.subitems %}<p class="muted">Τα υποστοιχεία ({{ a.subitems|length }}) μετακινούνται μαζί.</p>{% endif %}
+        <form method="post" action="{{ asset_url(a.code) }}/status" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>Κατάσταση
+            <select name="status">
+              {% for o in statuses %}<option value="{{ o.value }}"{% if o.value == a.status %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Σημείωση <input name="note" maxlength="300"></label>
+          <button type="submit">Αλλαγή κατάστασης</button>
+        </form>
+        <p class="muted">Οι αλλαγές χώρου/κατάστασης εμφανίζονται αργότερα ως εκκρεμότητες για το Κτηματολόγιο.</p>
+      </div>
+    </details>
+  </div>
 </header>
 
 <nav class="tabs no-print" aria-label="Ενότητες καρτέλας">

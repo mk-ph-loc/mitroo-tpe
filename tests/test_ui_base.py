@@ -117,6 +117,7 @@ def test_static_assets_are_served_publicly(client: TestClient) -> None:
         ("/static/css/app.css", "text/css"),
         ("/static/css/print.css", "text/css"),
         ("/static/js/htmx.min.js", "javascript"),
+        ("/static/js/app.js", "javascript"),
         ("/static/img/favicon.svg", "image/svg+xml"),
         ("/favicon.ico", "image/svg+xml"),
     ]:
@@ -163,7 +164,7 @@ def test_base_loads_local_css_js_and_print(user: TestClient) -> None:
     assert links["/static/css/app.css"]["rel"] == "stylesheet"
     assert links["/static/css/print.css"]["media"] == "print"
     scripts = [a["src"] for t, a in page.tags if t == "script"]
-    assert scripts == ["/static/js/htmx.min.js"]
+    assert scripts == ["/static/js/htmx.min.js", "/static/js/app.js"]
     meta = next(a for t, a in page.tags if t == "meta" and a.get("name") == "htmx-config")
     assert '"includeIndicatorStyles": false' in meta["content"]
     assert '"selfRequestsOnly": true' in meta["content"]

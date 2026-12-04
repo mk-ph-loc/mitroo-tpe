@@ -242,3 +242,20 @@ fieldset.card legend { font-weight: 600; padding: 0 0.3rem; }
 .form-field textarea { max-width: none; }
 .form-field.has-error input, .form-field.has-error select, .form-field.has-error textarea { border-color: var(--danger); }
 .field-error { margin: 0; color: var(--danger); font-size: 0.88em; }
+
+/* ── Ενέργειες (M2-T02) ── */
+.flash { margin-top: 0; }
+th.select, td.select { width: 2rem; text-align: center; }
+details.bulk { margin-bottom: 0.6rem; }
+details.bulk > summary { cursor: pointer; font-weight: 600; padding: 0.3rem 0; }
+.bulk-body { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
+.bulk-body fieldset.scope { border: 0; padding: 0; margin: 0 0 0.5rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; }
+.bulk-body fieldset.scope legend { font-weight: 600; padding: 0; margin-bottom: 0.2rem; }
+.bulk-actions, .inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.8rem; }
+.bulk-actions label, .inline-form label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9em; }
+.bulk-actions select, .inline-form select, .inline-form input { width: auto; min-width: 12rem; }
+.bulk-actions .wide { flex-basis: 100%; }
+details.actions { display: inline-block; }
+details.actions > summary { list-style: none; }
+details.actions > summary::-webkit-details-marker { display: none; }
+.actions-body { margin-top: 0.5rem; display: grid; gap: 0.6rem; }

@@ -88,6 +88,14 @@ def get_db(request: Request) -> Iterator[Session]:
         yield session
 
 
+FLASH_KEY = "flash"
+
+
+def flash(request: Request, message: str, kind: str = "status") -> None:
+    """Μήνυμα που εμφανίζεται μία φορά στην επόμενη σελίδα (μετά από redirect)."""
+    request.session[FLASH_KEY] = {"message": message, "kind": kind}
+
+
 def render(
     request: Request, template: str, context: dict[str, Any] | None = None, status_code: int = 200
 ) -> HTMLResponse:
@@ -99,6 +107,7 @@ def render(
         "logged_in": is_authenticated(request),
         "active_section": active_key(request.url.path),
         "search_q": request.query_params.get("q", ""),
+        "flash": request.session.pop(FLASH_KEY, None) if "session" in request.scope else None,
         **(context or {}),
     }
     return templates.TemplateResponse(request, template, ctx, status_code=status_code)

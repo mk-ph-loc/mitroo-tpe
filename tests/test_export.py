@@ -60,7 +60,8 @@ class _Headers(HTMLParser):
 def screen_headers(html: str) -> list[str]:
     parser = _Headers()
     parser.feed(html)
-    return [re.sub(r"[▲▼]", "", h).strip() for h in parser.headers]
+    # η στήλη επιλογής (checkbox, χωρίς κείμενο) δεν είναι δεδομένο και δεν εξάγεται
+    return [h for h in (re.sub(r"[▲▼]", "", h).strip() for h in parser.headers) if h]
 
 
 SIMPLE = Export(

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/static/css/app.css">
   <link rel="stylesheet" href="/static/css/print.css" media="print">
   <script src="/static/js/htmx.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body{% if logged_in %} hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'{% endif %}>
@@ -48,6 +49,7 @@
     {% endif %}
   </header>
   <main id="main" class="{% block main_class %}page{% endblock %}">
+    {% if flash %}<p role="{{ 'alert' if flash.kind == 'error' else 'status' }}" class="flash">{{ flash.message }}</p>{% endif %}
     {% block content %}{% endblock %}
   </main>
   <footer class="footer"><small>mitroo-tpe {{ app_version }}</small></footer>

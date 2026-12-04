@@ -1,6 +1,14 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M2-T02 — μετακίνηση / κατάσταση, μεμονωμένα και μαζικά (FR-AST-06/07/09)
+- `app/services/asset_actions.py`: `load_assets` (έως `MAX_BULK`=1000, όλα υπαρκτά), `move_assets` (υποστοιχεία μαζί — δικό τους event, `with_subitems`), `change_status` (`disposed` → `retired_at`, αλλιώς καθαρίζεται), `parse_note` (≤300), `summary_message`. Ανά είδος: event `moved` `{"from":{location_id,location},"to":{…},"note"}` / `status` `{"from":{status},"to":{status},"note"}` και `audit_log` action `move`/`status`. **Δεν** αποθηκεύονται εκκρεμότητες (θα υπολογίζονται στο M4 από τη διαφορά με την οριστική απογραφή).
+- Web: `POST /assets/{code}/move`, `POST /assets/{code}/status` (→ 303 `#istoriko`), `POST /assets/bulk` (`scope=selected` με `ids` ή `scope=all` με `list_query` = τα φίλτρα της λίστας, `action=move|status`, `return_to` μόνο `/assets…`). Μηνύματα με `deps.flash(request, msg, kind)` → εμφανίζονται μία φορά από το `base.html` (`role=status|alert`).
+- UI: καρτέλα — `<details>` «Μετακίνηση / κατάσταση»· λίστα — στήλη επιλογής, `<details>` «Μαζικές ενέργειες» μέσα σε `<form data-bulk>` γύρω από τον πίνακα (άρα και στο HTMX fragment). `static/js/app.js`: επιλογή όλων, μετρητής, `confirm()` για `scope=all` — όλα προαιρετικά.
+- `services/assets.py`: `location_options()`, `status_options()`, `describe_event` για `moved`/`status`.
+- Τεστ: `tests/test_asset_actions.py` (12)· ενημερώθηκαν `test_ui_base` (app.js) και `test_export` (η στήλη επιλογής δεν είναι δεδομένο). Σύνολο **421**.
+- Σημ. τεστ: τα POST με flash να γίνονται με `follow_redirects=False`, αλλιώς το ακολουθούμενο GET «καταναλώνει» το μήνυμα· για πολλαπλές τιμές στο httpx `data={"ids": [..]}` (όχι λίστα από tuples).
 
 ## M2-T01 — επεξεργασία τοπικών πεδίων (FR-AST-05, FR-SYS-05)
 - `app/domain/fields.py`: `FieldError` και κανονικοποίηση — `normalize_serial` (κεφαλαία), `normalize_mac` (`AA:BB:CC:DD:EE:FF` από `-`, `.`, χωρίς διαχωριστικό), `normalize_ip` (IPv4/6), `normalize_hostname` (RFC 1123, πεζά), `parse_year` (1980…τρέχον+1), `parse_date` (ηη/μμ/εεεε, `.`/`-`, ISO), `normalize_tags` (κόμμα/`;`, χωρίς διπλές ανεξάρτητα από πεζά/**τόνους**), `optional_text`, `multiline_text`, `split_tags`.

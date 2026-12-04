@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Annotated, Literal
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qsl, quote, urlencode
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Request
@@ -15,6 +15,14 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.exporters.csv_export import to_csv
 from app.exporters.xlsx import to_xlsx
+from app.services.asset_actions import (
+    ActionError,
+    change_status,
+    load_assets,
+    move_assets,
+    parse_note,
+    summary_message,
+)
 from app.services.asset_edit import (
     FIELDS,
     ConcurrentEditError,
@@ -29,14 +37,18 @@ from app.services.assets import (
     PER_PAGE_CHOICES,
     SORTS,
     AssetQuery,
+    all_rows,
     describe_event,
     export_assets,
     filter_options,
     get_asset_detail,
     list_assets,
+    location_options,
     normalize_code,
+    status_options,
 )
-from app.web.deps import get_db, get_settings_dep, render
+from app.web.deps import flash, get_db, get_settings_dep, render
+from app.web.security import safe_next
 
 router = APIRouter()
 Db = Annotated[Session, Depends(get_db)]
@@ -180,6 +192,10 @@ def asset_list(request: Request, db: Db) -> Response:
         "sorts": SORTS,
         "per_page_choices": PER_PAGE_CHOICES,
         "active_filters": any(params.get(k) for k in (*FILTER_PARAMS, "q")),
+        "bulk_locations": location_options(db),
+        "bulk_statuses": status_options(),
+        "list_query": urlencode(list(params.items())),
+        "return_to": list_url(params, page=params.get("page")),
     }
     if _is_results_request(request):
         response = render(request, "partials/asset_results.html", context)
@@ -236,6 +252,8 @@ def asset_detail(code: str, request: Request, db: Db) -> Response:
             "asset_url": asset_url,
             "notice": notice,
             "describe_event": lambda e: describe_event(db, e),
+            "locations": location_options(db),
+            "statuses": status_options(),
         },
     )
 
@@ -316,3 +334,78 @@ async def asset_edit_submit(code: str, request: Request, db: Db) -> Response:
         asset_url(asset.code) + ("?saved=1" if changes else "?saved=0") + "#stoixeia",
         status_code=303,
     )
+
+
+# ── Ενέργειες: μετακίνηση / κατάσταση (FR-AST-06/07/09) ──
+
+
+async def _form(request: Request) -> dict[str, str]:
+    return {k: v for k, v in (await request.form()).items() if isinstance(v, str)}
+
+
+def _apply(db: Session, action: str, ids: list[int], form: dict[str, str]) -> str:
+    """Εκτελεί την ενέργεια και επιστρέφει το μήνυμα για τον χρήστη (σηκώνει ActionError)."""
+    note = parse_note(form.get("note"))
+    assets = load_assets(db, ids)
+    if action == "move":
+        target = form.get("location_id", "")
+        if not target.isdigit():
+            raise ActionError("Επιλέξτε χώρο.")
+        result = move_assets(db, assets, int(target), note)
+        return summary_message(result, "Μετακινήθηκαν" if result.count != 1 else "Μετακινήθηκε")
+    if action == "status":
+        result = change_status(db, assets, form.get("status", ""), note)
+        return summary_message(result, "Άλλαξε η κατάσταση σε")
+    raise ActionError("Άγνωστη ενέργεια.")
+
+
+@router.post("/assets/{code}/move")
+async def asset_move(code: str, request: Request, db: Db) -> Response:
+    """FR-AST-06: μετακίνηση ενός είδους (και των υποστοιχείων του)."""
+    return await _single(code, request, db, "move")
+
+
+@router.post("/assets/{code}/status")
+async def asset_status(code: str, request: Request, db: Db) -> Response:
+    """FR-AST-07: αλλαγή κατάστασης ενός είδους."""
+    return await _single(code, request, db, "status")
+
+
+async def _single(code: str, request: Request, db: Session, action: str) -> Response:
+    detail = get_asset_detail(db, code)
+    if detail is None:
+        return render(request, "assets/not_found.html", {"code": code}, status_code=404)
+    form = await _form(request)
+    try:
+        message = _apply(db, action, [detail.asset.id], form)
+    except ActionError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+    else:
+        db.commit()
+        flash(request, message)
+    return RedirectResponse(asset_url(detail.asset.code) + "#istoriko", status_code=303)
+
+
+@router.post("/assets/bulk")
+async def asset_bulk(request: Request, db: Db) -> Response:
+    """FR-AST-09: μαζική μετακίνηση/κατάσταση στα επιλεγμένα ή σε όλα τα είδη του φίλτρου."""
+    raw = await request.form()
+    form = {k: v for k, v in raw.items() if isinstance(v, str)}
+    back = safe_next(form.get("return_to"))
+    if not back.startswith("/assets"):
+        back = "/assets"
+    try:
+        if form.get("scope") == "all":
+            query = parse_query(dict(parse_qsl(form.get("list_query", ""))))
+            ids = [r.id for r in all_rows(db, query)]
+        else:
+            ids = [int(v) for v in raw.getlist("ids") if isinstance(v, str) and v.isdigit()]
+        message = _apply(db, form.get("action", ""), ids, form)
+    except ActionError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+    else:
+        db.commit()
+        flash(request, message)
+    return RedirectResponse(back, status_code=303)

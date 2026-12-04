@@ -38,10 +38,43 @@
 {% endif %}
 
 {% if page.rows %}
+<form method="post" action="/assets/bulk" data-bulk data-total="{{ page.total }}" class="bulk-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<input type="hidden" name="list_query" value="{{ list_query }}">
+<input type="hidden" name="return_to" value="{{ return_to }}">
+<details class="bulk no-print">
+  <summary>Μαζικές ενέργειες (<span data-selected-count>0</span> επιλεγμένα)</summary>
+  <div class="bulk-body">
+    <fieldset class="scope">
+      <legend>Σε ποια είδη</legend>
+      <label class="check"><input type="radio" name="scope" value="selected" checked> Τα επιλεγμένα της σελίδας</label>
+      <label class="check"><input type="radio" name="scope" value="all"> Όλα τα αποτελέσματα του φίλτρου ({{ page.total }})</label>
+    </fieldset>
+    <div class="bulk-actions">
+      <label>Χώρος
+        <select name="location_id">
+          <option value="">—</option>
+          {% for o in bulk_locations %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <button type="submit" name="action" value="move">Μετακίνηση</button>
+      <label>Κατάσταση
+        <select name="status">
+          {% for o in bulk_statuses %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <button type="submit" name="action" value="status">Αλλαγή κατάστασης</button>
+      <label class="wide">Σημείωση (προαιρετική)
+        <input name="note" maxlength="300" placeholder="π.χ. μεταφορά για το νέο εργαστήριο">
+      </label>
+    </div>
+  </div>
+</details>
 <div class="table-wrap">
   <table class="assets">
     <thead>
       <tr>
+        <th scope="col" class="select no-print"><input type="checkbox" data-select-all aria-label="Επιλογή όλων της σελίδας"></th>
         {% for key, label in [("code", "Κωδικός"), ("description", "Περιγραφή"), ("category", "Κατηγορία"),
                               ("location", "Χώρος"), ("status", "Κατάσταση")] %}
         <th scope="col"{% if query.sort == key %} aria-sort="{{ 'descending' if query.desc else 'ascending' }}"{% endif %}>
@@ -55,6 +88,7 @@
     <tbody>
       {% for r in page.rows %}
       <tr>
+        <td class="select no-print"><input type="checkbox" name="ids" value="{{ r.id }}" aria-label="Επιλογή {{ r.code }}"></td>
         <td class="nowrap"><a href="{{ asset_url(r.code) }}">{{ r.code }}</a>{% if r.is_local %} <span class="badge">τοπικό</span>{% endif %}</td>
         <td>{{ r.description }}{% if r.parent_code %}<br><small class="muted">υποστοιχείο του {{ r.parent_code }}</small>{% endif %}</td>
         <td>{{ r.category }}</td>
@@ -67,6 +101,7 @@
     </tbody>
   </table>
 </div>
+</form>
 {% endif %}
 
 {% if page.pages > 1 %}
