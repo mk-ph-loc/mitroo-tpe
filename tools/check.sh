@@ -12,10 +12,10 @@ step "Ευαίσθητα στοιχεία (check_sensitive)"
 "$PY" tools/check_sensitive.py
 
 step "ruff check"
-"$PY" -m ruff check app tests migrations tools/seed_db.py tools/reset_password.py tools/backup.py tools/migrate.py tools/make_release.py
+"$PY" -m ruff check app tests migrations tools/seed_db.py tools/reset_password.py tools/backup.py tools/migrate.py tools/make_release.py tools/parse_inventory.py
 
 step "ruff format --check"
-"$PY" -m ruff format --check app tests migrations tools/seed_db.py tools/reset_password.py tools/backup.py tools/migrate.py tools/make_release.py
+"$PY" -m ruff format --check app tests migrations tools/seed_db.py tools/reset_password.py tools/backup.py tools/migrate.py tools/make_release.py tools/parse_inventory.py
 
 step "mypy (domain, services, exporters)"
 "$PY" -m mypy

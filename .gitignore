@@ -11,6 +11,8 @@ config.local.yaml
 # Πραγματικές εκτυπώσεις απογραφής και έγγραφα με στοιχεία μονάδας
 *.pdf
 !docs/**/*.pdf
+# ανωνυμοποιημένα δείγματα για τεστ (ΚΤ-9nnnnn)
+!tests/fixtures/*.pdf
 /uploads/
 /var/
 # ── Βάσεις / backups ──

@@ -17,12 +17,15 @@ jobs:
             echo "::error::Λείπει το secret SENSITIVE_TERMS (Settings › Secrets and variables › Actions)"; exit 1
           fi
           python3 tools/check_sensitive.py
-      - name: Κανένα αρχείο από private/
-        run: test -z "$(git ls-files private/ '*.pdf' '*config.yaml' '*.db')"
-      - name: Parser σε ανωνυμοποιημένο δείγμα (233 είδη)
+      - name: Κανένα αρχείο από private/ (PDF μόνο τα ανωνυμοποιημένα fixtures)
+        run: |
+          test -z "$(git ls-files private/ '*config.yaml' '*.db')"
+          test -z "$(git ls-files '*.pdf' | grep -v '^tests/fixtures/')"
+      - name: Parser σε ανωνυμοποιημένο δείγμα (233 είδη, 237 κωδικοί)
         run: |
           python3 tools/parse_inventory.py tests/fixtures/inventory_sample_layout.txt /tmp/s > /tmp/out.txt
-          head -1 /tmp/out.txt | grep -q "} 233$"
+          cat /tmp/out.txt
+          head -1 /tmp/out.txt | grep -q "233 είδη, 237 κωδικοί"
   tests:
     runs-on: ubuntu-latest
     strategy:
@@ -36,8 +39,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements*.txt
-      - name: Εγκατάσταση εξαρτήσεων
-        run: python -m pip install -r requirements-dev.txt
+      - name: Εγκατάσταση εξαρτήσεων (και poppler-utils για τα τεστ PDF)
+        run: |
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          python -m pip install -r requirements-dev.txt
       - name: tools/check.sh (ruff, mypy, pytest)
         env:
           SENSITIVE_TERMS: ${{ secrets.SENSITIVE_TERMS }}

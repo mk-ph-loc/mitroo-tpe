@@ -1,6 +1,13 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M4-T02 — importer PDF Κτηματολογίου (FR-INV-02)
+- `app/importers/pdf_ktimatologio.py`: `parse_layout(text)` → `ParsedInventory` (inventory_no, inventory_date, school = πρώτη γραμμή «… στις …» πριν από χώρο/είδη, items: `ParsedItem` code/description/quantity/location/**status_text/comment_text** (στήλες μετά την ποσότητα, χωρισμένες με ≥2 κενά)/components/subitems (`#ΚΤ-…,`)/extra, `serial_candidate`, `description_full`· `quality`: codes_in_text (μοναδικοί `ΚΤ-\d{6}`), codes_parsed, unparsed_lines, per_location, without_location, `complete`, `lines()`), `to_seed()` (δομή του seed + status_text/comment_text), `pdf_to_layout(bytes)` (pdftotext σε προσωρινό φάκελο, timeout 60 s), `parse_pdf`, `ParseError`.
+- `tools/parse_inventory.py`: CLI (PDF ή layout.txt → `<prefix>.json/.csv`, κατηγορία με τους προεπιλεγμένους κανόνες· exit 0/1/3).
+- Fixture `tests/fixtures/inventory_sample_small.pdf` (21 κωδικοί από το ανωνυμοποιημένο δείγμα + γραμμή με κατάσταση, φτιαγμένο με LibreOffice). `.gitignore`: `!tests/fixtures/*.pdf`. CI: poppler-utils, ο έλεγχος «κανένα PDF» εξαιρεί τα fixtures, ο έλεγχος parser διαβάζει «233 είδη, 237 κωδικοί».
+- **Δεν δοκιμάστηκε** σε πραγματικό PDF του inventory.sch.gr μετά τη μεταφορά (μόνο στο layout του δείγματος και σε PDF από LibreOffice). Με το πραγματικό 847: `python3 tools/parse_inventory.py <pdf> /tmp/x` → πρέπει «237 = 237 ✔».
+- Τεστ: `tests/test_importer_pdf.py` (10). Σύνολο **560**.
 
 ## M4-T01 — μηχανή σύγκρισης (`app/domain/diff.py`)
 - `Row(code, description, location, quantity, status, components, parent)` + `normalized()`· `normalize_status` (κείμενο Κτηματολογίου → τιμή μητρώου μέσω `_KT_STATUS`· κενό ≡ unknown· άγνωστο → `search_key`)· `ChangeKind` (added, removed, moved, status, described, quantity, reparented + `label`), `KIND_ORDER`· `Change` (kinds, before/after κανονικοποιημένα, `location` = νέος ή παλιός, `components_added/removed`)· `DiffResult` (`of_kind`, `counts`, `by_location`, `unchanged`, `total_a/b`)· `diff(a, b, compare_status=True)` — διπλός κωδικός → `ValueError`.
