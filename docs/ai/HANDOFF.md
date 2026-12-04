@@ -1,6 +1,11 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0 (release) · **Task:** release v0.3.0 ☑ (M3 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M4-T01 — μηχανή σύγκρισης (`app/domain/diff.py`)
+- `Row(code, description, location, quantity, status, components, parent)` + `normalized()`· `normalize_status` (κείμενο Κτηματολογίου → τιμή μητρώου μέσω `_KT_STATUS`· κενό ≡ unknown· άγνωστο → `search_key`)· `ChangeKind` (added, removed, moved, status, described, quantity, reparented + `label`), `KIND_ORDER`· `Change` (kinds, before/after κανονικοποιημένα, `location` = νέος ή παλιός, `components_added/removed`)· `DiffResult` (`of_kind`, `counts`, `by_location`, `unchanged`, `total_a/b`)· `diff(a, b, compare_status=True)` — διπλός κωδικός → `ValueError`.
+- Τα **τοπικά** (χωρίς ΚΤ) δεν μπαίνουν στη σύγκριση — ο καλών τα δείχνει χωριστά («Υποψήφια για καταχώριση», docs/03 §4).
+- Τεστ: `tests/test_domain_diff.py` (10). Σύνολο **550**.
 
 ## Release v0.3.0
 - `__version__ = "0.3.0"`, CHANGELOG `## [0.3.0] – 2026-12-04` (χωρίς αλλαγή σχήματος — `0002`). Πακέτο `mitroo-tpe-v0.3.0.zip` με smoke ✔.
