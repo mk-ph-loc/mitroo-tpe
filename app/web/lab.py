@@ -1,4 +1,5 @@
-"""Εργαστήριο — μενού «Εργαστήριο»: λογισμικό, εικόνες ΛΣ, R10 (M6-T04, FR-TEC-04).
+"""Εργαστήριο — μενού «Εργαστήριο»: λογισμικό, εικόνες ΛΣ, R10 (M6-T04, FR-TEC-04)· δίκτυο,
+σαρώσεις LAN, R11 (M6-T05, FR-TEC-05).
 
 Περιέχει και τις ενέργειες της ενότητας «Λογισμικό» της καρτέλας είδους
 (`/assets/{code}/software`, `/assets/{code}/images…`).
@@ -13,6 +14,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy.orm import Session
+from starlette.datastructures import UploadFile
 
 from app.config import Settings
 from app.db.models import OsImage, Software
@@ -20,6 +22,8 @@ from app.domain.enums import ImageKind, Platform, SoftwareLicense
 from app.domain.software import platform_labels, split_platforms
 from app.exporters.csv_export import to_csv
 from app.exporters.xlsx import to_xlsx
+from app.importers.lan_scan import SOURCE_LABELS, ScanParseError, parse_scan
+from app.services import network as nw
 from app.services import software as sv
 from app.services.asset_edit import category_options
 from app.services.assets import get_asset_detail, location_options
@@ -487,3 +491,164 @@ def r10_xlsx(request: Request, db: Db, settings: Cfg) -> Response:
 @router.get("/lab/r10.csv")
 def r10_csv(request: Request, db: Db, settings: Cfg) -> Response:
     return _r10_export(request, db, settings, "csv")
+
+
+# ── Δίκτυο, σαρώσεις LAN, R11 (M6-T05, FR-TEC-05) ──
+
+
+def _export_response(
+    export: Any, topic: str, fmt: Literal["xlsx", "csv"], now: datetime
+) -> Response:
+    content = to_xlsx(export) if fmt == "xlsx" else to_csv(export)
+    media = (
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        if fmt == "xlsx"
+        else "text/csv; charset=utf-8"
+    )
+    filename = f"mitroo-tpe_{topic}_{now:%Y-%m-%d_%H%M}.{fmt}"
+    return Response(
+        content,
+        media_type=media,
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+def _network_page(
+    request: Request,
+    db: Session,
+    settings: Settings,
+    error: str | None = None,
+    values: dict[str, str] | None = None,
+    status: int = 200,
+) -> Response:
+    raw = request.query_params.get("loc", "")
+    report = nw.build_r11(db, int(raw) if raw.isdigit() else None)
+    now = datetime.now(ZoneInfo(settings.app.timezone))
+    return render(
+        request,
+        "lab/network.html",
+        {
+            "r": report,
+            "scans": nw.list_scans(db),
+            "loc": raw,
+            "upload_error": error,
+            "values": values or {"scanned_on": now.date().isoformat()},
+            "school": settings.school,
+            "printed": now.strftime("%d/%m/%Y %H:%M"),
+            "source_labels": SOURCE_LABELS,
+            "is_random_mac": nw.is_random_mac,
+            "max_mb": settings.uploads.max_mb,
+            **_choices(db),
+        },
+        status,
+    )
+
+
+@router.get("/lab/network")
+def network_page(request: Request, db: Db, settings: Cfg) -> Response:
+    return _network_page(request, db, settings)
+
+
+@router.get("/lab/network.xlsx")
+def network_xlsx(request: Request, db: Db, settings: Cfg) -> Response:
+    return _network_export(request, db, settings, "xlsx")
+
+
+@router.get("/lab/network.csv")
+def network_csv(request: Request, db: Db, settings: Cfg) -> Response:
+    return _network_export(request, db, settings, "csv")
+
+
+def _network_export(
+    request: Request, db: Session, settings: Settings, fmt: Literal["xlsx", "csv"]
+) -> Response:
+    raw = request.query_params.get("loc", "")
+    now = datetime.now(ZoneInfo(settings.app.timezone))
+    report = nw.build_r11(db, int(raw) if raw.isdigit() else None)
+    return _export_response(
+        nw.export_r11(report, now.strftime("%d/%m/%Y %H:%M")), "diktyo", fmt, now
+    )
+
+
+@router.post("/lab/network/upload")
+async def network_upload(request: Request, db: Db, settings: Cfg) -> Response:
+    """FR-TEC-05: αρχείο σάρωσης → προεπισκόπηση αντιστοίχισης."""
+    limit = settings.uploads.max_mb * 1024 * 1024
+    length = request.headers.get("content-length", "")
+    too_big = f"Πολύ μεγάλο αρχείο (έως {settings.uploads.max_mb} MB)."
+    if length.isdigit() and int(length) > limit + 1024 * 1024:
+        return _network_page(request, db, settings, too_big, status=413)
+    form = await request.form(max_files=2)
+    values = {k: str(form.get(k) or "") for k in ("location", "scanned_on", "note")}
+    upload = form.get("file")
+    if not isinstance(upload, UploadFile) or not upload.filename:
+        return _network_page(request, db, settings, "Επιλέξτε αρχείο σάρωσης.", values, 422)
+    data = await upload.read(limit + 1)
+    if len(data) > limit:
+        return _network_page(request, db, settings, too_big, values, 413)
+    try:
+        parsed = parse_scan(data)
+        scan = nw.create_scan(db, parsed, upload.filename.rsplit("/", 1)[-1], values)
+        db.commit()
+    except (ScanParseError, nw.NetworkError) as exc:
+        db.rollback()
+        return _network_page(request, db, settings, f"Η σάρωση δεν διαβάστηκε: {exc}", values, 422)
+    skipped = f" Αγνοήθηκαν {len(parsed.skipped)} γραμμές." if parsed.skipped else ""
+    flash(request, f"{parsed.label}: {len(parsed.rows)} συσκευές.{skipped}")
+    return RedirectResponse(f"/lab/scans/{scan.id}", status_code=303)
+
+
+@router.get("/lab/scans/{scan_id}")
+def scan_detail(scan_id: int, request: Request, db: Db) -> Response:
+    scan = nw.get_scan(db, scan_id)
+    if scan is None:
+        return _not_found(request, "scan")
+    props = nw.proposals(db, scan)
+    return render(
+        request,
+        "lab/scan.html",
+        {
+            "scan": scan,
+            "props": props,
+            "summary": nw.summarize(props),
+            "match_labels": nw.MATCH_LABELS,
+            "source_labels": SOURCE_LABELS,
+            "is_random_mac": nw.is_random_mac,
+            **_choices(db),
+        },
+    )
+
+
+@router.post("/lab/scans/{scan_id}/apply")
+async def scan_apply(scan_id: int, request: Request, db: Db) -> Response:
+    scan = nw.get_scan(db, scan_id)
+    if scan is None:
+        return _not_found(request, "scan")
+    form = await request.form()
+    report = nw.apply_scan(db, scan, [str(v) for v in form.getlist("change")], _form(form))
+    db.commit()
+    message = (
+        f"Ενημερώθηκαν {report.assets} είδη ({report.changes} αλλαγές"
+        + (f", {report.linked} χειροκίνητες συνδέσεις" if report.linked else "")
+        + ")."
+    )
+    if report.errors:
+        more = f" (+{len(report.errors) - 5})" if len(report.errors) > 5 else ""
+        flash(request, message + " Παραλείφθηκαν: " + " ".join(report.errors[:5]) + more, "error")
+    else:
+        flash(request, message)
+    return RedirectResponse(f"/lab/scans/{scan_id}", status_code=303)
+
+
+@router.post("/lab/scans/{scan_id}/delete")
+def scan_delete(scan_id: int, request: Request, db: Db) -> Response:
+    scan = nw.get_scan(db, scan_id)
+    if scan is None:
+        return _not_found(request, "scan")
+    nw.delete_scan(db, scan)
+    db.commit()
+    flash(request, "Η σάρωση διαγράφηκε (οι αλλαγές που εφαρμόστηκαν στα είδη μένουν).")
+    return RedirectResponse("/lab/network", status_code=303)

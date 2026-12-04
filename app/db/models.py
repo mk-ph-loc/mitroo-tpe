@@ -680,3 +680,58 @@ class SoftwareInstall(Base):
     software: Mapped[Software] = relationship(back_populates="installs")
     asset: Mapped[Asset | None] = relationship()
     os_image: Mapped[OsImage | None] = relationship(back_populates="installs")
+
+
+class LanScan(Base):
+    """Εισαγωγή σάρωσης δικτύου (FR-TEC-05, M6-T05, migration `0010`).
+
+    `state`: `preview` (μόλις ανέβηκε) → `applied` (εφαρμόστηκαν επιλεγμένες αλλαγές· μένει ως
+    καταγραφή «ποιες συσκευές φάνηκαν»).
+    """
+
+    __tablename__ = "lan_scan"
+    __table_args__ = (CheckConstraint("state IN ('preview', 'applied')", name="state"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    filename: Mapped[str] = mapped_column(String(200))
+    source: Mapped[str] = mapped_column(String(20))
+    location_id: Mapped[int | None] = mapped_column(ForeignKey("location.id", ondelete="SET NULL"))
+    scanned_on: Mapped[date | None] = mapped_column(Date)
+    note: Mapped[str | None] = mapped_column(String(300))
+    state: Mapped[str] = mapped_column(String(10), default="preview")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    applied_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    location: Mapped[Location | None] = relationship()
+    rows: Mapped[list[LanScanRow]] = relationship(
+        back_populates="scan", cascade="all, delete-orphan", order_by="LanScanRow.id"
+    )
+
+
+class LanScanRow(Base):
+    """Συσκευή μιας σάρωσης· `matched_asset_id` = αντιστοίχιση (`match`: mac | hostname | ip |
+    manual) που βρέθηκε στην προεπισκόπηση ή ορίστηκε στην εφαρμογή."""
+
+    __tablename__ = "lan_scan_row"
+    __table_args__ = (
+        CheckConstraint(
+            "match IS NULL OR match IN ('mac', 'hostname', 'ip', 'manual')", name="match"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    scan_id: Mapped[int] = mapped_column(ForeignKey("lan_scan.id", ondelete="CASCADE"), index=True)
+    ip: Mapped[str | None] = mapped_column(String(45))
+    mac: Mapped[str | None] = mapped_column(String(17), index=True)
+    hostname: Mapped[str | None] = mapped_column(String(100))
+    vendor: Mapped[str | None] = mapped_column(String(200))
+    alive: Mapped[bool | None] = mapped_column()
+    comment: Mapped[str | None] = mapped_column(String(300))
+    matched_asset_id: Mapped[int | None] = mapped_column(
+        ForeignKey("asset.id", ondelete="SET NULL"), index=True
+    )
+    match: Mapped[str | None] = mapped_column(String(10))
+    applied: Mapped[bool] = mapped_column(default=False, server_default="0")
+
+    scan: Mapped[LanScan] = relationship(back_populates="rows")
+    asset: Mapped[Asset | None] = relationship()

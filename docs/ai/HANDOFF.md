@@ -1,6 +1,6 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T04 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T05 ☑ (M6 πλήρες) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
 
 ## M6-T01 — βλάβες/αιτήματα (FR-TEC-01)
 - **Migration `0007`**: `ticket` (asset_id/seat_id/location_id όλα NULL + SET NULL, title ≤200, description, status, priority, handler — CHECK από τα enums, external_ref ≤100, opened_at, resolved_at, **cost_cents** ≥0, resolution, updated_at· index status+opened_at) και `ticket_note` (ticket_id CASCADE, ts, text, status_from/status_to). docs/03 ενημερώθηκε (`cost` → `cost_cents`).
@@ -48,10 +48,19 @@
 - Οπτικός έλεγχος σε headless Chrome (κατάλογος, εικόνα, καρτέλα, R10 με 6 σταθμούς), κανένα σφάλμα console.
 - Τεστ: `tests/test_software.py` (7). Σύνολο **798**. Καμία νέα εξάρτηση.
 
-## Επόμενο: M6-T05
-- Δίκτυο + εισαγωγή σάρωσης LAN με αντιστοίχιση MAC (FR-TEC-05, R11): hostname/MAC/IP/θύρα switch υπάρχουν ήδη στο είδος (M2-T01)· εισαγωγή CSV από nmap/arp-scan/NetAlertX/Advanced IP Scanner (βλ. και το skill lessonforge-lan-scan για τις μορφές), προεπισκόπηση αντιστοίχισης μέσω MAC, ενημέρωση IP/hostname με event/audit· αναφορά R11 (HTML, XLSX, CSV LessonForge `entity: computers` — FR-TEC-08).
-- Μετά το M6-T05: release **v0.6.0**.
-- Π05 «Αίτημα τεχνικής υποστήριξης» (ticket + asset) έρχεται με τη μηχανή DOCX (M7-T04).
+## M6-T05 — δίκτυο, σαρώσεις LAN, R11 (FR-TEC-05)
+- **Migration `0010`**: `lan_scan` (filename, source, location_id SET NULL, scanned_on Date, note ≤300, state CHECK preview|applied, created_at, applied_at) και `lan_scan_row` (scan_id CASCADE, ip, mac + index, hostname, vendor, alive NULL=άγνωστο, comment, matched_asset_id SET NULL + index, match CHECK mac|hostname|ip|manual, applied). docs/03 ενημερώθηκε.
+- `app/importers/lan_scan.py` (mypy strict): `parse_scan(bytes)` → `ParsedScan(source, rows, skipped)` + `label`· αναγνώριση από το **περιεχόμενο**: nmap XML (απορρίπτει `<!ENTITY`), arp-scan (IP ⇥ MAC ⇥ vendor), dnsmasq leases (λήξη MAC IP hostname), αλλιώς CSV με συνώνυμα κεφαλίδων `COLUMNS` (ip/mac/hostname/vendor/status/comment — ελληνικά/αγγλικά, `search_key`, **τελικό ς → σ**). Διαχωριστικό CSV = το συχνότερο από `; , \t` στη γραμμή κεφαλίδων (ο `csv.Sniffer` αποτυγχάνει με κενά πεδία). UTF-8/BOM, UTF-16, cp1253. Κανόνες skill lessonforge-lan-scan: `.0/.255` απορρίπτονται (→ `skipped`), `html.unescape`, όνομα = IP → χωρίς hostname, hostname κατά RFC 1123 (πεζά), «Dead/Down/Offline» → `alive=False`, συγχώνευση διπλών (κλειδί MAC → IP), ταξινόμηση κατά IP, ≤ `MAX_ROWS`=4096.
+- `app/services/network.py`: `NetworkError`, `_Index` (είδη μη αποσυρμένα με mac/hostname/ip) και `match` με προτεραιότητα **MAC → hostname → IP**, `create_scan(parsed, filename, form)` (`location`, `scanned_on`, `note`· audit `lan_scan/create`), `get_scan`, `list_scans`, `delete_scan` (οι αλλαγές στα είδη μένουν). Προτάσεις: `field_changes(row, asset)` → `FieldChange(field, old, new, conflict)` για ip/hostname/mac (σύγκρουση μοναδικότητας MAC/hostname με άλλο είδος → `conflict`, δεν προτείνεται), `proposals`, `summarize` → `ScanSummary`, `is_random_mac` (2ο ψηφίο 2/6/A/E). `apply_scan(scan, selected, form)`: `selected` = «<row id>:<πεδίο>», `code_<row id>` = χειροκίνητη σύνδεση άγνωστης συσκευής (όλα τα πεδία, `match=manual`)· γράφει μέσω **`asset_edit.apply_edit(..., None)`** (ίδιο event `edited` `fields` + audit `asset/update`), σφάλματα σε `ApplyReport.errors`, scan → applied, audit `lan_scan/apply`. R11: `build_r11(location_id)` → `NetworkReport(location, rows, latest_scan, unknown)` — είδη με hostname/IP/MAC/θύρα ή που φάνηκαν σε σάρωση, σειρά χώρος → θέση → κωδικός, `NetRow.last_seen` (νεότερη σάρωση όπου ήταν ενεργό) και `last_ip` (αν διαφέρει), `duplicate_ips`, άγνωστες = χωρίς αντιστοίχιση της νεότερης σάρωσης (όταν ο χώρος της ταιριάζει ή δεν έχει χώρο)· `export_r11` (φύλλα «Δίκτυο», «Άγνωστες συσκευές», κριτήρια).
+- Web (router `lab`): `/lab/network` (R11 + φόρμα σάρωσης + ιστορικό σαρώσεων, `?loc=`), `.xlsx/.csv`, `POST /lab/network/upload` (multipart `file`, όριο `uploads.max_mb`· 413/422), `/lab/scans/{id}` (προεπισκόπηση: αντιστοιχισμένες με checkbox ανά αλλαγή — προεπιλεγμένες εκτός από αντιστοίχιση μόνο με IP — και άγνωστες με πεδίο κωδικού), `POST …/apply`, `POST …/delete`. Templates `lab/network.html`, `lab/scan.html`· καρτέλα «Δίκτυο (R11)» στο `lab/_nav.html`· R11 → `/lab/network` στον κατάλογο αναφορών (δεν υπάρχει πια «v0.6» στον κατάλογο — το `test_reports` ελέγχει «v0.7»).
+- `flash` κρατά **ένα** μήνυμα — τα σφάλματα εφαρμογής ενώνονται σε ένα μήνυμα `error`.
+- Ο έλεγχος ευαίσθητων πιάνει ιδιωτικές IP και σε κείμενα βοήθειας: παραδείγματα ως `<δίκτυο>/24`· στα τεστ μόνο 192.0.2.0/24 (RFC 5737).
+- Η εξαγωγή CSV για το Μητρώο του LessonForge (`entity: computers`, FR-TEC-08) μένει για το **M8-T03** — η R11 έχει ήδη τα πεδία (hostname, IP, MAC, θέση, χώρος).
+- Οπτικός έλεγχος σε headless Chrome (ανέβασμα CSV μορφής Advanced IP Scanner, προεπισκόπηση, εφαρμογή, R11), κανένα σφάλμα console.
+- Τεστ: `tests/test_network.py` (5). Σύνολο **807**. Καμία νέα εξάρτηση (μόνο stdlib: `xml.etree`, `csv`, `ipaddress`, `html`).
+
+## Επόμενο: Release v0.6.0
+- M6 ολοκληρώθηκε (T01–T05). `__version__ = "0.6.0"`, CHANGELOG `## [0.6.0] – …` (σχήμα `0006 → 0010`), `python3 tools/make_release.py --smoke`, δοκιμή αναβάθμισης σε container από v0.5.0 (πακέτο από το commit `chore(release): v0.5.0`), tag από τον χρήστη. Μετά `0.7.0.dev0` (M7 — διοικητικά & έντυπα: παραλαβές, δανεισμοί, αποσύρσεις, μηχανή DOCX με Π05/Π07/Π08/Π09).
 
 ## Release v0.5.0
 - `__version__ = "0.5.0"`, CHANGELOG `## [0.5.0] – 2026-12-04` (σχήμα `0004 → 0006`). Πακέτο `mitroo-tpe-v0.5.0.zip` (168 αρχεία, 382 KB) με smoke ✔ (commit `chore(release): v0.5.0`).

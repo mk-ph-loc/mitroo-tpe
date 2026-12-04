@@ -435,3 +435,9 @@ table.r10-matrix td.mark.on { background: var(--ok-soft); color: var(--ok); font
 table.r10-matrix tbody th { text-align: left; font-weight: 400; }
 .sheet .small { font-size: 9pt; }
 .image-line { margin: 0 0 0.8rem; }
+
+/* ── Δίκτυο / σαρώσεις LAN (M6-T05, R11) ── */
+.net-table td.warn-cell { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.scan-table tr.dead td { color: var(--muted, #6b7280); }
+.scan-table input.code-input { width: 9rem; }
+.scan-table td div + div { margin-top: 0.2rem; }

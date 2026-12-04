@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}R11 Δίκτυο · Εργαστήριο · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<div class="no-print">
+  <div class="page-head">
+    <h1>Δίκτυο</h1>
+    {% if r.rows %}<p class="toolbar">
+      <a class="button secondary" href="/lab/network.xlsx{% if loc %}?loc={{ loc }}{% endif %}">XLSX</a>
+      <a class="button secondary" href="/lab/network.csv{% if loc %}?loc={{ loc }}{% endif %}">CSV</a>
+      <button type="button" class="secondary" data-print>Εκτύπωση</button></p>{% endif %}
+  </div>
+  {% set lab_tab = 'network' %}{% include "lab/_nav.html" %}
+</div>
+
+<section class="card no-print" id="sarosi">
+  <details{% if upload_error or not scans %} open{% endif %}>
+    <summary><strong>Εισαγωγή σάρωσης δικτύου</strong></summary>
+    {% if upload_error %}<p class="field-error" role="alert">{{ upload_error }}</p>{% endif %}
+    <form method="post" action="/lab/network/upload" enctype="multipart/form-data" class="edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-grid">
+        <div class="form-field wide">
+          <label for="n-file">Αρχείο σάρωσης (έως {{ max_mb }} MB)</label>
+          <input id="n-file" type="file" name="file" required accept=".csv,.txt,.xml,.leases,text/csv,text/plain,text/xml,application/xml">
+          <p class="muted">CSV από Advanced IP Scanner / Angry IP Scanner / NetAlertX / DHCP router, XML από <code>nmap -sn &lt;δίκτυο&gt;/24 -oX scan.xml</code>, κείμενο από <code>sudo arp-scan -l</code> ή αρχείο dnsmasq leases.</p>
+        </div>
+        <div class="form-field">
+          <label for="n-loc">Χώρος σάρωσης (προαιρετικά)</label>
+          <select id="n-loc" name="location"><option value="">—</option>
+            {% for o in locations %}<option value="{{ o.value }}"{% if o.value == values.location %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="n-date">Ημερομηνία σάρωσης</label>
+          <input id="n-date" type="date" name="scanned_on" value="{{ values.scanned_on or '' }}">
+        </div>
+        <div class="form-field wide">
+          <label for="n-note">Σημείωση</label>
+          <input id="n-note" name="note" value="{{ values.note or '' }}" maxlength="300">
+        </div>
+      </div>
+      <p><button type="submit">Ανέβασμα και προεπισκόπηση</button></p>
+    </form>
+  </details>
+</section>
+
+<form method="get" action="/lab/network" class="card filters no-print">
+  <div class="filter-grid">
+    <label>Χώρος
+      <select name="loc"><option value="">Όλοι</option>
+        {% for o in locations %}<option value="{{ o.value }}"{% if o.value == loc %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select></label>
+  </div>
+  <p class="toolbar"><button type="submit">Προβολή</button></p>
+</form>
+
+<header class="print-only log-head">
+  <div class="school"><strong>{{ school.name or "………………………………………………" }}</strong></div>
+  <h1>Δίκτυο — hostname / IP / MAC / θύρα switch</h1>
+  <p>Χώρος: <strong>{{ r.location.official_name if r.location else 'όλοι' }}</strong> · {{ r.rows|length }} είδη{% if r.latest_scan %} · τελευταία σάρωση {{ (r.latest_scan.scanned_on or r.latest_scan.created_at)|date }}{% endif %} · Εκτύπωση {{ printed }}</p>
+</header>
+
+<section class="card">
+  <h2>Είδη με στοιχεία δικτύου ({{ r.rows|length }})</h2>
+  {% set dups = r.duplicate_ips %}
+  {% if r.rows %}
+  {% if dups %}<p class="field-error">Ίδια IP σε περισσότερα είδη: {{ dups|sort|join(', ') }}.</p>{% endif %}
+  <div class="table-wrap">
+    <table class="net-table">
+      <thead><tr><th>Θέση</th><th>Κωδικός</th><th>Περιγραφή</th>{% if not r.location %}<th>Χώρος</th>{% endif %}<th>Hostname</th><th>IP</th><th>MAC</th><th>Θύρα</th><th>Τελευταία εμφάνιση</th></tr></thead>
+      <tbody>
+        {% for row in r.rows %}{% set a = row.asset %}<tr>
+          <td>{{ row.seat }}</td>
+          <td class="mono nowrap"><a href="{{ asset_url(a.code) }}">{{ a.code }}</a></td>
+          <td>{{ a.description }}</td>
+          {% if not r.location %}<td>{{ a.location.official_name if a.location else '' }}</td>{% endif %}
+          <td class="mono">{{ a.hostname or '' }}</td>
+          <td class="mono nowrap{% if a.ip in dups %} warn-cell{% endif %}">{{ a.ip or '' }}</td>
+          <td class="mono nowrap">{{ a.mac or '' }}</td>
+          <td>{{ a.switch_port or '' }}</td>
+          <td class="nowrap">{% if row.last_seen %}{{ row.last_seen|date }}{% if row.last_ip %} <span class="muted">({{ row.last_ip }})</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">Κανένα είδος με hostname/IP/MAC{% if r.location %} σε αυτόν τον χώρο{% endif %}. Εισάγετε μια σάρωση ή συμπληρώστε τα στοιχεία από την επεξεργασία του είδους.</p>{% endif %}
+</section>
+
+{% if r.unknown %}
+<section class="card">
+  <h2>Άγνωστες συσκευές της τελευταίας σάρωσης ({{ r.unknown|length }})</h2>
+  <p class="muted">Συσκευές που φάνηκαν στο δίκτυο αλλά δεν αντιστοιχούν σε είδος του μητρώου. <a class="no-print" href="/lab/scans/{{ r.latest_scan.id }}">Σύνδεση με είδη →</a></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>IP</th><th>MAC</th><th>Hostname</th><th>Κατασκευαστής</th><th>Σημείωση</th></tr></thead>
+      <tbody>
+        {% for u in r.unknown %}<tr>
+          <td class="mono nowrap">{{ u.ip or '' }}</td>
+          <td class="mono nowrap">{{ u.mac or '' }}</td>
+          <td class="mono">{{ u.hostname or '' }}</td>
+          <td>{{ u.vendor or '' }}</td>
+          <td>{% if u.alive is false %}εκτός σύνδεσης{% endif %}{% if is_random_mac(u.mac) %} τυχαία/εικονική MAC{% endif %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="card no-print">
+  <h2>Σαρώσεις ({{ scans|length }})</h2>
+  {% if scans %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Ημερομηνία</th><th>Αρχείο</th><th>Μορφή</th><th>Χώρος</th><th class="num">Συσκευές</th><th class="num">Αντιστοιχίστηκαν</th><th>Κατάσταση</th></tr></thead>
+      <tbody>
+        {% for s in scans %}<tr>
+          <td class="nowrap"><a href="/lab/scans/{{ s.id }}">{{ (s.scanned_on or s.created_at)|date }}</a></td>
+          <td>{{ s.filename }}</td>
+          <td>{{ source_labels.get(s.source, s.source) }}</td>
+          <td>{{ s.location.official_name if s.location else '' }}</td>
+          <td class="num">{{ s.rows|length }}</td>
+          <td class="num">{{ s.rows|selectattr('matched_asset_id')|list|length }}</td>
+          <td>{% if s.state == 'applied' %}Εφαρμόστηκε {{ s.applied_at|date }}{% else %}<span class="badge warn">Προεπισκόπηση</span>{% endif %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">Καμία σάρωση ακόμη.</p>{% endif %}
+</section>
+{% endblock %}

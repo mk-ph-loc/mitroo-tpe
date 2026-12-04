@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Σάρωση {{ scan.filename }} · Δίκτυο · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/lab/network">Δίκτυο</a> › Σάρωση</p>
+<div class="page-head">
+  <h1>Σάρωση «{{ scan.filename }}»</h1>
+  <p class="toolbar">{% if scan.state == 'applied' %}<span class="badge ok">Εφαρμόστηκε {{ scan.applied_at|date }}</span>{% else %}<span class="badge warn">Προεπισκόπηση</span>{% endif %}</p>
+</div>
+<p class="muted">{{ source_labels.get(scan.source, scan.source) }} · {{ (scan.scanned_on or scan.created_at)|date }}{% if scan.location %} · {{ scan.location.official_name }}{% endif %}{% if scan.note %} · {{ scan.note }}{% endif %}</p>
+<p><strong>{{ summary.total }}</strong> συσκευές · αντιστοιχίστηκαν <strong>{{ summary.matched }}</strong>{% if summary.by_match %} ({% for k, n in summary.by_match.items() %}{{ match_labels[k] }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %} · με προτεινόμενες αλλαγές <strong>{{ summary.with_changes }}</strong> · άγνωστες <strong>{{ summary.unknown }}</strong>{% if summary.dead %} · εκτός σύνδεσης {{ summary.dead }}{% endif %}{% if summary.random_macs %} · τυχαίες/εικονικές MAC {{ summary.random_macs }}{% endif %}</p>
+
+<form method="post" action="/lab/scans/{{ scan.id }}/apply">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <section class="card">
+    <h2>Αντιστοιχισμένες συσκευές</h2>
+    <p class="muted">Επιλέξτε ποιες αλλαγές θα περαστούν στα είδη. Η αντιστοίχιση μόνο με IP είναι αδύναμη — ελέγξτε τη πριν την εφαρμόσετε.</p>
+    {% set matched = props|selectattr('asset')|list %}
+    {% if matched %}
+    <div class="table-wrap">
+      <table class="scan-table">
+        <thead><tr><th>IP</th><th>MAC</th><th>Hostname</th><th>Είδος</th><th>Αντιστοίχιση</th><th>Προτεινόμενες αλλαγές</th></tr></thead>
+        <tbody>
+          {% for p in matched %}{% set row = p.row %}
+          <tr{% if row.alive is false %} class="dead"{% endif %}>
+            <td class="mono nowrap">{{ row.ip or '' }}</td>
+            <td class="mono nowrap">{{ row.mac or '' }}</td>
+            <td class="mono nowrap">{{ row.hostname or "" }}</td>
+            <td><a class="mono" href="{{ asset_url(p.asset.code) }}">{{ p.asset.code }}</a> {{ p.asset.description }}{% if p.asset.location %} <span class="muted">· {{ p.asset.location.official_name }}</span>{% endif %}</td>
+            <td>{% if row.match == 'ip' %}<span class="badge warn">{{ match_labels[row.match] }}</span>{% else %}{{ match_labels[row.match] }}{% endif %}{% if row.applied %} ✔{% endif %}</td>
+            <td>{% if p.changes %}
+              {% for c in p.changes %}<div>{% if c.conflict %}<span class="muted">{{ c.label }}: {{ c.new }} — {{ c.conflict }}</span>
+                {% else %}<label class="check"><input type="checkbox" name="change" value="{{ row.id }}:{{ c.field }}"{% if row.match != 'ip' %} checked{% endif %}> {{ c.label }}: <span class="mono">{{ c.old or '—' }}</span> → <span class="mono">{{ c.new }}</span></label>{% endif %}</div>
+              {% endfor %}
+              {% else %}<span class="muted">ίδια στοιχεία</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="muted">Καμία συσκευή δεν αντιστοιχίστηκε αυτόματα.</p>{% endif %}
+  </section>
+
+  {% set unknown = props|rejectattr('asset')|list %}
+  {% if unknown %}
+  <section class="card">
+    <h2>Άγνωστες συσκευές ({{ unknown|length }})</h2>
+    <p class="muted">Για να συνδέσετε μια συσκευή με είδος του μητρώου, γράψτε τον κωδικό του (ΚΤ-… ή ΤΟΠ-…): θα περαστούν η MAC, η IP και το hostname της σάρωσης. Κινητά με τυχαία MAC συνήθως δεν καταχωρίζονται.</p>
+    <div class="table-wrap">
+      <table class="scan-table">
+        <thead><tr><th>IP</th><th>MAC</th><th>Hostname</th><th>Κατασκευαστής</th><th>Σημείωση</th><th>Σύνδεση με είδος</th></tr></thead>
+        <tbody>
+          {% for p in unknown %}{% set row = p.row %}
+          <tr{% if row.alive is false %} class="dead"{% endif %}>
+            <td class="mono nowrap">{{ row.ip or '' }}</td>
+            <td class="mono nowrap">{{ row.mac or '' }}</td>
+            <td class="mono nowrap">{{ row.hostname or "" }}</td>
+            <td>{{ row.vendor or '' }}</td>
+            <td>{% if row.alive is false %}εκτός σύνδεσης {% endif %}{% if is_random_mac(row.mac) %}τυχαία/εικονική MAC {% endif %}{{ row.comment or '' }}</td>
+            <td><label class="visually-hidden" for="code-{{ row.id }}">Κωδικός είδους για {{ row.ip or row.mac }}</label>
+              <input id="code-{{ row.id }}" name="code_{{ row.id }}" class="mono code-input" maxlength="20" placeholder="ΚΤ-…"></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+  <p class="toolbar"><button type="submit">Εφαρμογή επιλεγμένων</button> <a class="button secondary" href="/lab/network">Πίσω στο δίκτυο</a></p>
+</form>
+
+<form method="post" action="/lab/scans/{{ scan.id }}/delete" class="inline-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p><button type="submit" class="secondary">Διαγραφή σάρωσης</button> <span class="muted">(οι αλλαγές που εφαρμόστηκαν στα είδη μένουν)</span></p>
+</form>
+{% endblock %}
