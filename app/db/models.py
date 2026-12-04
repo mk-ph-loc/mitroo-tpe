@@ -33,6 +33,7 @@ from app.domain.enums import (
     ComponentOrigin,
     EventOrigin,
     EventType,
+    PendingKind,
     SnapshotSource,
     SnapshotState,
 )
@@ -308,3 +309,24 @@ class Attachment(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
     asset: Mapped[Asset] = relationship(back_populates="attachments")
+
+
+class PendingAck(Base):
+    """«Περάστηκε στο Κτηματολόγιο» (FR-INV-06, ADR-0003, M4-T05, migration `0003`).
+
+    Οι εκκρεμότητες **υπολογίζονται**· εδώ σημειώνεται μόνο ότι μια συγκεκριμένη αλλαγή
+    (κωδικός + είδος + νέα τιμή) καταχωρίστηκε. Αν αλλάξει ξανά η τιμή, ξαναεμφανίζεται.
+    """
+
+    __tablename__ = "pending_ack"
+    __table_args__ = (
+        check_in("kind", PendingKind.values(), name="kind"),
+        UniqueConstraint("kt_code", "kind", "to_value"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kt_code: Mapped[str] = mapped_column(String(20), index=True)  # ΚΤ ή τοπικός κωδικός
+    kind: Mapped[str] = mapped_column(String(10))
+    to_value: Mapped[str] = mapped_column(String(300), default="")
+    acked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    note: Mapped[str | None] = mapped_column(String(300))

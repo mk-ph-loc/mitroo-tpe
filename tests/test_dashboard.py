@@ -67,5 +67,5 @@ def test_about_page(web: TestClient) -> None:
     from app import __version__
 
     html = web.get("/about").text
-    assert __version__ in html and "Έκδοση σχήματος βάσης" in html and "0002" in html
+    assert __version__ in html and "Έκδοση σχήματος βάσης" in html and "0003" in html
     assert "Τελευταίο αντίγραφο" in html

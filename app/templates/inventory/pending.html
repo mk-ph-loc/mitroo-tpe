@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Εκκρεμότητες Κτηματολογίου · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/inventory">Απογραφές</a> › Εκκρεμότητες</p>
+<div class="page-head">
+  <h1>Εκκρεμότητες Κτηματολογίου</h1>
+  <p class="toolbar no-print">
+    <a class="button secondary" href="/inventory/pending.xlsx{{ query }}">XLSX</a>
+    <a class="button secondary" href="/inventory/pending.csv{{ query }}">CSV</a>
+    <button type="button" class="secondary" data-print>Εκτύπωση</button>
+  </p>
+</div>
+{% if not result.snapshot %}
+<p>Δεν υπάρχει οριστική απογραφή· οι εκκρεμότητες υπολογίζονται σε σχέση με την τελευταία οριστική. <a href="/inventory">Εισαγωγή απογραφής</a></p>
+{% else %}
+<p class="muted">Τι διαφέρει το τρέχον μητρώο από την απογραφή
+  <a href="/inventory/{{ result.snapshot.id }}">{{ result.snapshot.inventory_no }} · {{ result.snapshot.inventory_date|date }}</a>.
+  Σημειώστε «✔ Περάστηκε» ό,τι καταχωρίσατε στο inventory.sch.gr· με την επόμενη οριστική απογραφή οι εκκρεμότητες που περιέχει εξαφανίζονται μόνες τους.</p>
+<p><strong>{{ result.open_count }}</strong> ανοιχτές εκκρεμότητες.
+  {% if show_all %}<a class="no-print" href="/inventory/pending">Μόνο ανοιχτές</a>{% else %}<a class="no-print" href="/inventory/pending?all=1">Εμφάνιση και όσων περάστηκαν</a>{% endif %}</p>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Ομάδα</th><th>Ενέργεια στο Κτηματολόγιο</th><th class="num">Ανοιχτές</th><th class="num">Περάστηκαν</th></tr></thead>
+    <tbody>
+      {% for kind, action, items in groups %}{% set c = counts[kind] %}
+      <tr><td><a href="#g-{{ kind.value }}">{{ kind.label }}</a></td><td>{{ action }}</td><td class="num">{{ c[0] }}</td><td class="num">{{ c[1] }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% for kind, action, items in groups %}
+<section class="card" id="g-{{ kind.value }}">
+  <h2>{{ kind.label }} ({{ items|length }})</h2>
+  <p class="muted">{{ action }}</p>
+  {% if items %}
+  <form method="post" action="/inventory/pending/ack" data-bulk data-select-name="key">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if show_all %}<input type="hidden" name="all" value="1">{% endif %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th scope="col" class="select no-print"><input type="checkbox" data-select-all aria-label="Επιλογή όλων: {{ kind.label }}"></th>
+          <th>Κωδικός</th><th>Περιγραφή</th><th>Χώρος (τώρα)</th>
+          {% if kind.value in ('moved', 'status', 'disposed', 'missing') %}<th>Στην απογραφή</th>{% endif %}
+          {% if kind.value in ('moved', 'status') %}<th>Νέα τιμή</th>{% endif %}
+          <th>Περάστηκε</th>
+        </tr></thead>
+        <tbody>
+          {% for i in items %}{% set key = i.code ~ '|' ~ i.kind.value ~ '|' ~ i.to_value %}
+          <tr>
+            <td class="select no-print">{% if not i.ack %}<input type="checkbox" name="key" value="{{ key }}" aria-label="Επιλογή {{ i.code }}">{% endif %}</td>
+            <td class="mono nowrap"><a href="/assets/{{ i.code }}">{{ i.code }}</a></td>
+            <td>{{ i.description }}</td>
+            <td>{{ i.location }}</td>
+            {% if kind.value in ('moved', 'status', 'disposed', 'missing') %}<td>{{ i.from_value }}</td>{% endif %}
+            {% if kind.value in ('moved', 'status') %}<td><strong>{{ i.to_label }}</strong></td>{% endif %}
+            <td class="nowrap">{% if i.ack %}✔ {{ i.ack.acked_at|datetime }}{% if i.ack.note %} <span class="muted">· {{ i.ack.note }}</span>{% endif %}
+              <button type="submit" class="linklike no-print" formaction="/inventory/pending/unack" name="unkey" value="{{ key }}">Αναίρεση</button>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if items|selectattr('ack', 'none')|list %}
+    <p class="toolbar no-print">
+      <label for="n-{{ kind.value }}" class="visually-hidden">Σημείωση</label>
+      <input id="n-{{ kind.value }}" name="note" maxlength="300" placeholder="Σημείωση (προαιρετικό, π.χ. αρ. πρωτοκόλλου)">
+      <button type="submit">✔ Περάστηκε (<span data-selected-count>0</span>)</button>
+    </p>
+    {% endif %}
+  </form>
+  {% else %}
+  <p>Καμία{% if not show_all %} ανοιχτή{% endif %} εκκρεμότητα.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -14,7 +14,7 @@ class _Labeled(StrEnum):
 
     @property
     def label(self) -> str:
-        return _LABELS.get(self, self.value)
+        return _LABELS.get((type(self), self.value), self.value)
 
     @classmethod
     def values(cls) -> tuple[str, ...]:
@@ -87,50 +87,70 @@ class EventOrigin(_Labeled):
     SYSTEM = "system"
 
 
-_LABELS: dict[StrEnum, str] = {
-    AssetStatus.OPERATIONAL: "Λειτουργικό",
-    AssetStatus.FAULTY: "Με βλάβη",
-    AssetStatus.REPAIR: "Σε επισκευή",
-    AssetStatus.OUT_OF_SERVICE: "Εκτός λειτουργίας",
-    AssetStatus.TO_DISPOSE: "Προς απόσυρση",
-    AssetStatus.DISPOSED: "Αποσύρθηκε",
-    AssetStatus.MISSING: "Δεν βρέθηκε",
-    AssetStatus.UNKNOWN: "Άγνωστη",
-    ComponentKind.CPU: "Επεξεργαστής",
-    ComponentKind.RAM: "Μνήμη RAM",
-    ComponentKind.DISK: "Δίσκος",
-    ComponentKind.OS: "Λειτουργικό σύστημα",
-    ComponentKind.NIC: "Κάρτα δικτύου",
-    ComponentKind.GPU: "Κάρτα γραφικών",
-    ComponentKind.OTHER: "Άλλο",
-    ComponentOrigin.OFFICIAL: "Κτηματολόγιο",
-    ComponentOrigin.LOCAL: "Τοπικό",
-    SnapshotState.PREVIEW: "Προεπισκόπηση",
-    SnapshotState.FINAL: "Οριστική",
-    SnapshotSource.SEED: "Αρχική εισαγωγή",
-    SnapshotSource.PDF: "PDF",
-    SnapshotSource.CSV: "CSV",
-    SnapshotSource.XLSX: "XLSX",
-    SnapshotSource.CAMPAIGN: "Καμπάνια",
-    EventType.CREATED: "Δημιουργία",
-    EventType.IMPORTED: "Εισαγωγή",
-    EventType.MOVED: "Μετακίνηση",
-    EventType.STATUS: "Αλλαγή κατάστασης",
-    EventType.EDITED: "Επεξεργασία",
-    EventType.KT_LINKED: "Σύνδεση με ΚΤ",
-    EventType.FOUND: "Βρέθηκε",
-    EventType.MISSING: "Δεν βρέθηκε",
-    EventType.TICKET: "Βλάβη",
-    EventType.LOAN: "Δανεισμός",
-    EventType.DISPOSED: "Απόσυρση",
-    EventType.NOTE: "Σημείωση",
-    AttachmentKind.PHOTO: "Φωτογραφία",
-    AttachmentKind.DOCUMENT: "Έγγραφο",
-    EventOrigin.UI: "Χρήστης",
-    EventOrigin.CAMPAIGN: "Καμπάνια",
-    EventOrigin.IMPORT: "Εισαγωγή",
-    EventOrigin.SYSTEM: "Σύστημα",
-}
+class PendingKind(_Labeled):
+    """Ομάδες εκκρεμοτήτων Κτηματολογίου (docs/04 Ροή Γ) — η σειρά είναι η σειρά εμφάνισης."""
+
+    MOVED = "moved"
+    STATUS = "status"
+    NEW_KT = "new_kt"
+    LOCAL = "local"
+    DISPOSED = "disposed"
+    MISSING = "missing"
+
+
+# Ζεύγη (μέλος, ετικέτα). Όχι dict με κλειδί το μέλος: τα StrEnum με ίδια τιμή σε διαφορετικές
+# κλάσεις (π.χ. EventType.STATUS και PendingKind.STATUS) θα συγκρούονταν.
+_LABEL_PAIRS: tuple[tuple[StrEnum, str], ...] = (
+    (AssetStatus.OPERATIONAL, "Λειτουργικό"),
+    (AssetStatus.FAULTY, "Με βλάβη"),
+    (AssetStatus.REPAIR, "Σε επισκευή"),
+    (AssetStatus.OUT_OF_SERVICE, "Εκτός λειτουργίας"),
+    (AssetStatus.TO_DISPOSE, "Προς απόσυρση"),
+    (AssetStatus.DISPOSED, "Αποσύρθηκε"),
+    (AssetStatus.MISSING, "Δεν βρέθηκε"),
+    (AssetStatus.UNKNOWN, "Άγνωστη"),
+    (ComponentKind.CPU, "Επεξεργαστής"),
+    (ComponentKind.RAM, "Μνήμη RAM"),
+    (ComponentKind.DISK, "Δίσκος"),
+    (ComponentKind.OS, "Λειτουργικό σύστημα"),
+    (ComponentKind.NIC, "Κάρτα δικτύου"),
+    (ComponentKind.GPU, "Κάρτα γραφικών"),
+    (ComponentKind.OTHER, "Άλλο"),
+    (ComponentOrigin.OFFICIAL, "Κτηματολόγιο"),
+    (ComponentOrigin.LOCAL, "Τοπικό"),
+    (SnapshotState.PREVIEW, "Προεπισκόπηση"),
+    (SnapshotState.FINAL, "Οριστική"),
+    (SnapshotSource.SEED, "Αρχική εισαγωγή"),
+    (SnapshotSource.PDF, "PDF"),
+    (SnapshotSource.CSV, "CSV"),
+    (SnapshotSource.XLSX, "XLSX"),
+    (SnapshotSource.CAMPAIGN, "Καμπάνια"),
+    (EventType.CREATED, "Δημιουργία"),
+    (EventType.IMPORTED, "Εισαγωγή"),
+    (EventType.MOVED, "Μετακίνηση"),
+    (EventType.STATUS, "Αλλαγή κατάστασης"),
+    (EventType.EDITED, "Επεξεργασία"),
+    (EventType.KT_LINKED, "Σύνδεση με ΚΤ"),
+    (EventType.FOUND, "Βρέθηκε"),
+    (EventType.MISSING, "Δεν βρέθηκε"),
+    (EventType.TICKET, "Βλάβη"),
+    (EventType.LOAN, "Δανεισμός"),
+    (EventType.DISPOSED, "Απόσυρση"),
+    (EventType.NOTE, "Σημείωση"),
+    (AttachmentKind.PHOTO, "Φωτογραφία"),
+    (AttachmentKind.DOCUMENT, "Έγγραφο"),
+    (EventOrigin.UI, "Χρήστης"),
+    (EventOrigin.CAMPAIGN, "Καμπάνια"),
+    (EventOrigin.IMPORT, "Εισαγωγή"),
+    (EventOrigin.SYSTEM, "Σύστημα"),
+    (PendingKind.MOVED, "Μετακινήσεις"),
+    (PendingKind.STATUS, "Καταστάσεις"),
+    (PendingKind.NEW_KT, "Νέα είδη με ΚΤ"),
+    (PendingKind.LOCAL, "Τοπικά είδη"),
+    (PendingKind.DISPOSED, "Αποσυρμένα"),
+    (PendingKind.MISSING, "Δεν βρέθηκαν"),
+)
+_LABELS: dict[tuple[type, str], str] = {(type(k), k.value): v for k, v in _LABEL_PAIRS}
 
 # Κανονική μορφή κωδικών (ADR-0004, ADR-0009). Ελληνικά γράμματα Κ, Τ, Ο, Π.
 KT_CODE_GLOB = "ΚΤ-[0-9][0-9][0-9][0-9][0-9][0-9]"

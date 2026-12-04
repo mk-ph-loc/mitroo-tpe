@@ -298,7 +298,7 @@ def test_upgrade_seeded_db_from_0001(tmp_path: Path) -> None:
         )
     engine.dispose()
     upgrade_schema(db)
-    assert schema_revision(db) == "0002"
+    assert schema_revision(db) >= "0002"
     engine = make_engine(db)
     with make_session_factory(engine)() as s:
         assert s.scalar(select(func.count()).select_from(Asset)) == 1

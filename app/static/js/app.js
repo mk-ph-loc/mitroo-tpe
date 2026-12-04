@@ -4,10 +4,13 @@
 
   function bulkForm(el) { return el.closest("form[data-bulk]"); }
 
+  // Όνομα των checkbox επιλογής: `data-select-name` της φόρμας (προεπιλογή «ids»).
+  function boxName(form) { return form.getAttribute("data-select-name") || "ids"; }
+
   function updateCount(form) {
     if (!form) return;
-    var boxes = form.querySelectorAll("input[name=ids]");
-    var checked = form.querySelectorAll("input[name=ids]:checked").length;
+    var boxes = form.querySelectorAll("input[type=checkbox][name='" + boxName(form) + "']");
+    var checked = form.querySelectorAll("input[type=checkbox][name='" + boxName(form) + "']:checked").length;
     var out = form.querySelector("[data-selected-count]");
     if (out) out.textContent = String(checked);
     var all = form.querySelector("[data-select-all]");
@@ -23,7 +26,9 @@
     var form = bulkForm(t);
     if (!form) return;
     if (t.hasAttribute("data-select-all")) {
-      form.querySelectorAll("input[name=ids]").forEach(function (b) { b.checked = t.checked; });
+      form.querySelectorAll("input[type=checkbox][name='" + boxName(form) + "']").forEach(function (b) {
+        b.checked = t.checked;
+      });
     }
     updateCount(form);
   });

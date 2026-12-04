@@ -15,6 +15,7 @@ from app.db.models import Event, Snapshot
 from app.domain.enums import AssetStatus
 from app.services.assets import AssetQuery, all_rows
 from app.services.backup import BackupInfo, list_backups, schema_revision
+from app.services.pending import compute_pending
 from app.services.reports import ReportParams, report_obsolete
 
 BACKUP_WARN_AFTER = timedelta(hours=36)  # ημερήσιο cron + περιθώριο
@@ -59,6 +60,7 @@ class Dashboard:
     backup: BackupStatus
     to_replace: int
     to_upgrade: int
+    pending_open: int = 0
 
 
 def backup_status(settings: Settings, now: datetime | None = None) -> BackupStatus:
@@ -118,6 +120,7 @@ def build_dashboard(session: Session, settings: Settings, current_year: int) -> 
         backup=backup_status(settings),
         to_replace=counts.get("Προς αντικατάσταση", 0),
         to_upgrade=counts.get("Προς αναβάθμιση", 0),
+        pending_open=compute_pending(session).open_count,
     )
 
 
