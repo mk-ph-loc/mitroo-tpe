@@ -1,6 +1,20 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.5.0.dev0 (τελευταία release 0.4.0) · **Task:** M5-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.5.0.dev0 (τελευταία release 0.4.0) · **Task:** M5-T03 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M5-T03 — τοποθέτηση στο σχεδιάγραμμα (FR-LOC-03)
+- **Χωρίς migration** — χρησιμοποιούνται τα υπάρχοντα `seat.plan_x/plan_y` (0005) και `asset.plan_x/plan_y` (0001).
+- `app/domain/plans.py`: `parse_coord` (0–1, κόμμα ή τελεία, κενό → None, στρογγυλοποίηση `COORD_DECIMALS`=4, απορρίπτει nan/inf), `format_coord`, `aspect_changed(old, new, ASPECT_TOLERANCE=0.02)`.
+- `app/services/plan_positions.py`: `Marker(key, kind, id, label, detail, x, y)` (+ `title`, `placed`, `x_text/y_text`)· `markers(session, location)` = θέσεις (σειρά τους) + **κύρια είδη χωρίς θέση** (τα είδη μιας θέσης ακολουθούν τη θέση)· `save_positions(session, location, form)` — πεδία `x_<key>`/`y_<key>`, `key` = `seat-<id>` | `asset-<id>`· άγνωστα κλειδιά αγνοούνται, σημάδι που λείπει από τη φόρμα μένει ως έχει, κενά = εκτός σχεδίου, μισό ζεύγος → `LocationError`· **πρώτα επικύρωση όλων, μετά αλλαγές**. Είδος: event `edited` `{"fields": {"plan": ["x, y"|None, …]}}` + audit `asset/update`· θέση: audit `seat/update` `{"label", "plan": [x, y]}`. `clear_positions`, `placed_count`. `FIELD_LABELS["plan"]` = «Θέση στο σχέδιο».
+- Web: `POST /locations/{id}/positions` (`action=save|clear`) → 303 `#topothetisi`. Στο ανέβασμα σχεδίου χώρου: αν άλλαξε η αναλογία πλευρών **και** υπάρχουν τοποθετημένα σημάδια → flash `error` με προειδοποίηση (δεν αποθηκεύεται κάπου — μόνο τη στιγμή της αντικατάστασης).
+- Template: ενότητα `#topothetisi` (μόνο με σχέδιο και σημάδια): φόρμα με πίνακα συντεταγμένων (`<details data-plan-coords open>` — λειτουργεί χωρίς JS), κρυφά `data-plan-canvas`/`data-plan-tray`/`data-plan-help` που εμφανίζει το JS. `{% block scripts %}` φορτώνει το `static/js/plan-editor.js` μόνο σε αυτή τη σελίδα.
+- `plan-editor.js`: δημιουργεί κουμπιά-σημάδια από τις γραμμές `tr[data-marker]`, θέση με CSSOM (`el.style.left/top` σε %, επιτρέπεται από το CSP), σύρσιμο με pointer events (**τα move/up στο document** — όταν το σημάδι περνά από τα «Εκτός σχεδίου» στο σχέδιο αλλάζει γονέα και χάνεται το pointer capture), επιλογή + κλικ στην εικόνα, βέλη (0,005 / Shift 0,05), Delete = εκτός σχεδίου, Esc, ένδειξη μη αποθηκευμένων + `beforeunload`. Η αποθήκευση είναι η κανονική υποβολή της φόρμας.
+- CSS: `.plan-canvas`, `.plan-marker` (θέσεις μπλε στρογγυλά, είδη καφέ), `.marker-chip`, `.plan-tray`· `[hidden]` ρητά για canvas/tray (το `display` τους υπερισχύει του UA).
+- Δοκιμή σε headless Chrome (Playwright, εκτός repo): σύρσιμο από «Εκτός σχεδίου» → (0.25, 0.5) ακριβώς, κλικ, Shift+↓, αποθήκευση, επαναφόρτωση στην ίδια θέση, κανένα σφάλμα console.
+- Τεστ: `tests/test_plan_positions.py` (5)· `test_ui_base` σερβίρει το νέο JS. Σύνολο **705**. Καμία νέα εξάρτηση.
+
+## Επόμενο: M5-T04
+- Χάρτης θέσεων εργαστηρίου + εκτύπωση (FR-LOC-05): σχέδιο με τα σημάδια (αριθμοί θέσεων, κωδικοί ΚΤ ανά θέση) σε A4 οριζόντιο, πίνακας θέσεων → είδη δίπλα/κάτω. Ιδέα: `print/floor_map.html`, σημάδια ως απόλυτα τοποθετημένα στοιχεία — εδώ **δεν υπάρχει JS** για τη θέση, άρα χρειάζεται άλλος τρόπος χωρίς inline style (π.χ. inline `<svg>` overlay με `viewBox="0 0 1 1"`/ `preserveAspectRatio="none"` και `<text x y>`, ή SVG με το σχέδιο ως `<image>` — προσοχή στο CSP `img-src`).
 
 ## M5-T02 — σχεδιαγράμματα χώρων/κτιρίου (FR-LOC-02, ADR-0014)
 - **Migration `0006`**: πίνακας `floor_plan` (location_id UQ NULL — NULL = γενικό κτιρίου, original_name, stored_name UQ, content_type, size_bytes, sha256, width/height > 0, created_at). Το αρχικό σχέδιο `location.plan_attachment_id` **εγκαταλείφθηκε** (ο `attachment` έχει `asset_id NOT NULL`)· ενημερώθηκε το docs/03. `Location.plan` με `cascade="all, delete-orphan"` — χωρίς αυτό το ORM θα έκανε NULL το location_id στη διαγραφή χώρου (= θα «γινόταν» σχέδιο κτιρίου).
@@ -10,9 +24,6 @@
 - Τεστ: `tests/test_plans.py` (16· καθαρισμός με κακόβουλο SVG, XXE/billion laughs, CSS, τύποι, service, migration, web/CSP/login/CSRF). Σύνολο **700**.
 - Η κάτοψη του εργαστηρίου (SVG, Θ1–Θ9, Θ1 = LTSP server) **δεν μπαίνει στο git** — βρίσκεται στα έγγραφα του Claude Project (`katopsi-ergastiriou.svg`) και ανεβαίνει από το UI. Δοκιμάστηκε: ο καθαρισμός την αφήνει οπτικά ίδια (0 διαφορετικά pixel).
 - Καμία νέα εξάρτηση.
-
-## Επόμενο: M5-T03
-- `static/js/plan-editor.js` (χωρίς inline JS — ADR-0011): σύρσιμο θέσεων (και ειδών χωρίς θέση) πάνω στο `<img>` του σχεδίου, αποθήκευση `seat.plan_x/plan_y` (και `asset.plan_x/plan_y`) σε σχετικές συντεταγμένες 0–1· χωρίς JS: φόρμα με αριθμούς. Προειδοποίηση όταν άλλαξε η αναλογία πλευρών μετά από αντικατάσταση σχεδίου.
 
 ## M5-T01 — CRUD χώρων και θέσεων εργαστηρίου (FR-LOC-01/04)
 - **Migration `0005`**: πίνακας `seat` (location_id CASCADE, label ≤20, sort, plan_x/plan_y για το M5-T03, notes· UQ location+label) και `asset.seat_id` (SET NULL)· το `asset` ξαναχτίζεται σε batch mode (τεστ ότι κρατά δεδομένα και το CHECK κωδικού). `location.plan_attachment_id` μένει για το M5-T02.

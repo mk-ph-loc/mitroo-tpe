@@ -338,3 +338,38 @@ def prepare_plan(data: bytes) -> PreparedPlan:
         svg, svg_w, svg_h = sanitize_svg(data)
         return PreparedPlan(svg, SVG_CONTENT_TYPE, ".svg", svg_w, svg_h)
     raise UploadError(f"Επιτρέπονται μόνο σχεδιαγράμματα {ALLOWED_DESCRIPTION}.")
+
+
+# ── Θέσεις πάνω στο σχεδιάγραμμα (M5-T03, FR-LOC-03) ──
+
+ASPECT_TOLERANCE = 0.02
+COORD_DECIMALS = 4
+
+
+def parse_coord(text: str | None) -> float | None:
+    """Σχετική συντεταγμένη 0–1 (δέχεται και κόμμα ως υποδιαστολή)· κενό → None."""
+    value = (text or "").strip().replace(",", ".")
+    if not value:
+        return None
+    try:
+        number = float(value)
+    except ValueError:
+        raise ValueError("Η συντεταγμένη πρέπει να είναι αριθμός από 0 έως 1.") from None
+    if not 0.0 <= number <= 1.0:  # απορρίπτει και nan/inf
+        raise ValueError("Η συντεταγμένη πρέπει να είναι από 0 έως 1.")
+    return round(number, COORD_DECIMALS)
+
+
+def format_coord(value: float | None) -> str:
+    return "" if value is None else f"{value:.{COORD_DECIMALS}f}".rstrip("0").rstrip(".")
+
+
+def aspect_changed(
+    old: tuple[float, float], new: tuple[float, float], tolerance: float = ASPECT_TOLERANCE
+) -> bool:
+    """Άλλαξε η αναλογία πλευρών (> `tolerance` σχετικά); Τότε οι θέσεις 0–1 «μετακινούνται»."""
+    (ow, oh), (nw, nh) = old, new
+    if min(ow, oh, nw, nh) <= 0:
+        return False
+    a, b = ow / oh, nw / nh
+    return abs(a - b) / a > tolerance

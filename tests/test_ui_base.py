@@ -118,6 +118,7 @@ def test_static_assets_are_served_publicly(client: TestClient) -> None:
         ("/static/css/print.css", "text/css"),
         ("/static/js/htmx.min.js", "javascript"),
         ("/static/js/app.js", "javascript"),
+        ("/static/js/plan-editor.js", "javascript"),
         ("/static/img/favicon.svg", "image/svg+xml"),
         ("/favicon.ico", "image/svg+xml"),
     ]:

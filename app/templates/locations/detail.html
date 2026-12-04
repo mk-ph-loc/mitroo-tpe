@@ -48,6 +48,43 @@
   <p class="muted">Το SVG καθαρίζεται (χωρίς scripts, συνδέσμους, εξωτερικούς πόρους) και οι φωτογραφίες χωρίς μεταδεδομένα.</p>
 </section>
 
+{% if plan and markers %}
+<section class="card" id="topothetisi">
+  <h2>Τοποθέτηση στο σχέδιο</h2>
+  <p class="muted">Θέσεις και είδη χωρίς θέση, με σχετικές συντεταγμένες από 0 έως 1 (0, 0 = πάνω αριστερά).</p>
+  <form method="post" action="/locations/{{ loc.id }}/positions" class="plan-editor" data-plan-editor>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p class="muted" data-plan-help hidden>Σύρετε τα σημάδια πάνω στο σχέδιο, ή επιλέξτε ένα από τα «Εκτός σχεδίου» και κάντε κλικ στο σημείο του. Με το πληκτρολόγιο: τα βέλη μετακινούν το επιλεγμένο σημάδι (Shift = μεγαλύτερο βήμα), το Delete το βγάζει από το σχέδιο. Οι αλλαγές κρατιούνται μόνο με «Αποθήκευση».</p>
+    <div class="plan-canvas" data-plan-canvas hidden>
+      <img src="/plans/{{ plan.id }}?v={{ plan.sha256[:12] }}" alt="Σχεδιάγραμμα για τοποθέτηση" draggable="false" data-plan-image>
+    </div>
+    <div class="plan-tray" data-plan-tray hidden><strong>Εκτός σχεδίου:</strong> <span data-plan-tray-items></span></div>
+    <details class="plan-coords" open data-plan-coords>
+      <summary>Συντεταγμένες</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Σημάδι</th><th>X (0–1)</th><th>Y (0–1)</th></tr></thead>
+          <tbody>
+            {% for m in markers %}
+            <tr data-marker="{{ m.key }}" data-kind="{{ m.kind }}" data-label="{{ m.label }}" data-title="{{ m.title }}">
+              <td><span class="marker-chip k-{{ m.kind }}">{{ m.label }}</span> <span class="muted">{{ m.detail or '—' }}</span></td>
+              <td><label class="visually-hidden" for="px-{{ m.key }}">X για {{ m.label }}</label>
+                <input id="px-{{ m.key }}" class="coord" name="x_{{ m.key }}" value="{{ m.x_text }}" inputmode="decimal" maxlength="8" pattern="[0-9.,]*"></td>
+              <td><label class="visually-hidden" for="py-{{ m.key }}">Y για {{ m.label }}</label>
+                <input id="py-{{ m.key }}" class="coord" name="y_{{ m.key }}" value="{{ m.y_text }}" inputmode="decimal" maxlength="8" pattern="[0-9.,]*"></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="toolbar"><button type="submit" name="action" value="save">Αποθήκευση τοποθέτησης</button>
+      <button type="submit" name="action" value="clear" class="secondary">Αφαίρεση όλων από το σχέδιο</button>
+      <span class="muted" data-plan-dirty hidden>Υπάρχουν μη αποθηκευμένες αλλαγές.</span></p>
+  </form>
+</section>
+{% endif %}
+
 <section class="card" id="theseis">
   <h2>Θέσεις ({{ loc.seats|length }})</h2>
   {% if loc.seats %}
@@ -116,3 +153,4 @@
 </section>
 {% endif %}
 {% endblock %}
+{% block scripts %}{% if plan and markers %}<script src="/static/js/plan-editor.js" defer></script>{% endif %}{% endblock %}
