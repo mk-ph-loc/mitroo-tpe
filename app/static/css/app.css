@@ -311,3 +311,12 @@ table.grid th, table.grid td { border: 0.5pt solid #777; padding: 0.8mm 1.5mm; }
 .label-loc, .label-school { color: #333; font-size: 6pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .l-4x10 .label-school, .l-4x10 .label-loc { display: none; }
 .l-4x10 .label-desc { -webkit-line-clamp: 2; }
+
+/* ── Αναφορές (M3) ── */
+.params-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.6rem 1rem; }
+.params-grid details { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.3rem 0.6rem; background: var(--surface); }
+.params-grid summary { cursor: pointer; font-weight: 600; }
+.params-grid label.check { display: flex; margin: 0.15rem 0; }
+.criteria { font-size: 0.92em; }
+.report-section h2 small { font-weight: 400; }
+tfoot th { background: #eef1f5; }

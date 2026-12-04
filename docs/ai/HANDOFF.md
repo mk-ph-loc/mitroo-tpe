@@ -1,6 +1,11 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0 (release) · **Task:** release v0.2.0 ☑ (M2 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M3-T01 — αναφορές R01/R02 (FR-REP-01/03)
+- `app/services/reports.py`: `ReportParams.build(locations, categories, statuses, with_subitems)` (πολλαπλές τιμές, άκυρες αγνοούνται), `Section` (rows, count, quantity, by_status), `ReportColumn` (header, width, value(row), kind), `GroupedReport`, `report_by_location` (R01 — σειρά χώρων· επιλεγμένοι κενοί χώροι εμφανίζονται με 0· μέσα: κατηγορία, κωδικός), `report_by_category` (R02 — ελληνική σειρά· μέσα: χώρος, κωδικός), `export_grouped` (στήλη ομάδας + στήλες αναφοράς, «Σύνοψη» με σύνολο, «Κριτήρια»). Πάνω στο `all_rows` της λίστας.
+- `app/web/reports.py` (νέος router, μενού «Αναφορές» ενεργό): `/reports` (κατάλογος `CATALOG` R01–R14), `/reports/{code}.xlsx|.csv` (**δηλωμένα πριν** από το `/reports/{code}`), `/reports/{code}` (`BUILDERS` = r01, r02). Παράμετροι URL: `loc`, `cat`, `status` (πολλαπλές), `sub=1`. Template `reports/grouped.html` κοινό για αναφορές με ομάδες — νέα αναφορά = builder + γραμμή στο `BUILDERS`/`CATALOG`.
+- Τεστ: `tests/test_reports.py` (7). Σύνολο **494**.
 
 ## Release v0.2.0
 - `__version__ = "0.2.0"`, CHANGELOG `## [0.2.0] – 2026-12-04` (Migrations: `0002`). Πακέτο `mitroo-tpe-v0.2.0.zip` (116 αρχεία, 245 KB), smoke ✔.

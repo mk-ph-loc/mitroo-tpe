@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ report.code }} {{ report.title }} · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/reports">Αναφορές</a> › {{ report.code }}</p>
+<div class="page-head">
+  <h1>{{ report.code }} · {{ report.title }}</h1>
+  <div class="toolbar no-print">
+    <button type="button" data-print>Εκτύπωση</button>
+    <a class="button secondary" href="{{ export_xlsx }}" download>XLSX</a>
+    <a class="button secondary" href="{{ export_csv }}" download>CSV</a>
+  </div>
+</div>
+
+<form method="get" action="/reports/{{ code }}" class="card no-print report-params">
+  <div class="params-grid">
+    <details{% if params.location_ids %} open{% endif %}>
+      <summary>Χώροι{% if params.location_ids %} ({{ params.location_ids|length }}){% endif %}</summary>
+      {% for o in locations %}
+      <label class="check"><input type="checkbox" name="loc" value="{{ o.value }}"{% if o.value|int in params.location_ids %} checked{% endif %}> {{ o.label }}</label>
+      {% endfor %}
+    </details>
+    <details{% if params.category_ids %} open{% endif %}>
+      <summary>Κατηγορίες{% if params.category_ids %} ({{ params.category_ids|length }}){% endif %}</summary>
+      {% for value, label in categories %}
+      <label class="check"><input type="checkbox" name="cat" value="{{ value }}"{% if value|int in params.category_ids %} checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </details>
+    <details{% if params.statuses %} open{% endif %}>
+      <summary>Καταστάσεις{% if params.statuses %} ({{ params.statuses|length }}){% endif %}</summary>
+      {% for o in statuses %}
+      <label class="check"><input type="checkbox" name="status" value="{{ o.value }}"{% if o.value in params.statuses %} checked{% endif %}> {{ o.label }}</label>
+      {% endfor %}
+    </details>
+  </div>
+  <div class="toolbar">
+    <label class="check"><input type="checkbox" name="sub" value="1"{% if params.with_subitems %} checked{% endif %}> Με υποστοιχεία</label>
+    <span class="spacer"></span>
+    <button type="submit">Εφαρμογή</button>
+    <a class="button secondary" href="/reports/{{ code }}">Καθαρισμός</a>
+  </div>
+</form>
+
+{% if report.criteria %}
+<p class="criteria">{% for k, v in report.criteria %}<strong>{{ k }}:</strong> {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% endif %}
+
+<section class="card report-summary">
+  <h2>Σύνοψη — {{ report.total }} {{ "είδος" if report.total == 1 else "είδη" }}{% if report.quantity != report.total %} (ποσότητα {{ report.quantity }}){% endif %}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{{ report.group_label }}</th><th class="num">Είδη</th><th class="num">Ποσότητα</th><th>Καταστάσεις</th></tr></thead>
+      <tbody>
+        {% for s in report.sections %}
+        <tr>
+          <td><a href="#g-{{ loop.index }}">{{ s.title }}</a></td>
+          <td class="num">{{ s.count }}</td>
+          <td class="num">{{ s.quantity }}</td>
+          <td>{% for label, n in s.by_status %}{{ label }} {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><th>Σύνολο</th><th class="num">{{ report.total }}</th><th class="num">{{ report.quantity }}</th><th></th></tr></tfoot>
+    </table>
+  </div>
+</section>
+
+{% for s in report.sections %}
+<section class="report-section" id="g-{{ loop.index }}">
+  <h2>{{ s.title }} <small class="muted">— {{ s.count }} {{ "είδος" if s.count == 1 else "είδη" }}</small></h2>
+  {% if s.rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr>{% for c in report.columns %}<th{% if c.kind == "int" %} class="num"{% endif %}>{{ c.header }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for r in s.rows %}
+        <tr>{% for c in report.columns %}
+          {% if loop.first %}<td class="nowrap"><a href="{{ asset_url(r.code) }}">{{ r.code }}</a></td>
+          {% else %}<td{% if c.kind == "int" %} class="num"{% endif %}>{{ c.value(r) }}</td>{% endif %}
+        {% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Κανένα είδος.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

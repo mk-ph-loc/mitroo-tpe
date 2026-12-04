@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Αναφορές · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<h1>Αναφορές</h1>
+{% if missing %}<p role="alert">Η αναφορά «{{ missing }}» δεν υπάρχει.</p>{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Κωδ.</th><th>Αναφορά</th><th>Διαθεσιμότητα</th></tr></thead>
+    <tbody>
+      {% for code, title, url, version in catalog %}
+      <tr>
+        <td class="mono">{{ code }}</td>
+        <td>{% if url %}<a href="{{ url }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</td>
+        <td>{% if url %}<span class="badge ok">διαθέσιμη</span>{% else %}<span class="muted">έρχεται στην {{ version }}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted">Κάθε αναφορά: προβολή, εκτύπωση (ή «Αποθήκευση ως PDF») και εξαγωγή XLSX/CSV. Για ad-hoc λίστες χρησιμοποιήστε τον <a href="/assets">Εξοπλισμό</a> με φίλτρα.</p>
+{% endblock %}

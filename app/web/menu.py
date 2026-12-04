@@ -31,7 +31,7 @@ MAIN_MENU: tuple[MenuItem, ...] = (
     MenuItem("inventory", "Απογραφές", "/inventory", milestone="v0.4"),
     MenuItem("tech", "Τεχνικά", "/tech", milestone="v0.6"),
     MenuItem("admin", "Διοικητικά", "/admin", milestone="v0.7"),
-    MenuItem("reports", "Αναφορές", "/reports", milestone="v0.3"),
+    MenuItem("reports", "Αναφορές", "/reports", ready=True),
     MenuItem("system", "Σύστημα", "/system", milestone="v1.0"),
 )
 

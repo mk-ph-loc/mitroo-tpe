@@ -53,3 +53,7 @@ dl.fields .field { border-bottom: 0.3pt solid #999; }
 .label-page { page: labels; margin: 0 !important; border: 0 !important; break-after: page; page-break-after: always; }
 .label-page:last-child { break-after: auto; page-break-after: auto; }
 .label { outline: none !important; }
+
+/* Αναφορές: κάθε ομάδα ξεκινά καθαρά· η κεφαλίδα του πίνακα επαναλαμβάνεται. */
+.report-section { break-inside: auto; }
+.report-section h2 { break-after: avoid; page-break-after: avoid; }
