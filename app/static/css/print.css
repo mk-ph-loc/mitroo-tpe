@@ -46,3 +46,10 @@ dl.fields .field { border-bottom: 0.3pt solid #999; }
 .sheet { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: none !important; }
 .sheet section, .sheet .sign { break-inside: avoid; page-break-inside: avoid; }
 .qr-box svg { width: 32mm; height: 32mm; }
+
+/* Ετικέτες: σελίδα χωρίς περιθώρια (named page), μία σελίδα ετικετών ανά φύλλο. */
+@page labels { size: A4; margin: 0; }
+.labels-screen { padding: 0 !important; }
+.label-page { page: labels; margin: 0 !important; border: 0 !important; break-after: page; page-break-after: always; }
+.label-page:last-child { break-after: auto; page-break-after: auto; }
+.label { outline: none !important; }

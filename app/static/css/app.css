@@ -294,3 +294,20 @@ table.grid th, table.grid td { border: 0.5pt solid #777; padding: 0.8mm 1.5mm; }
 .notes { white-space: pre-line; }
 .sign { display: flex; justify-content: space-between; gap: 4mm; margin-top: 8mm; font-size: 9.5pt; }
 .sheet .summary { margin: 0 0 1.5mm; }
+
+/* ── Ετικέτες QR A4 (M2-T07) — διαστάσεις σε mm ανά φύλλο (όχι inline στυλ, CSP) ── */
+.label-page { width: 210mm; height: 297mm; box-sizing: border-box; display: grid; background: #fff; color: #000;
+  margin: 0 auto 6mm; border: 1px solid var(--border); overflow: hidden; align-content: start; }
+.label-page.l-3x8 { grid-template-columns: repeat(3, 70mm); grid-auto-rows: 37mm; padding: 0.5mm 0; }
+.label-page.l-3x7 { grid-template-columns: repeat(3, 70mm); grid-auto-rows: 42.3mm; padding: 0.45mm 0; }
+.label-page.l-2x7 { grid-template-columns: repeat(2, 99.1mm); grid-auto-rows: 38.1mm; padding: 15.15mm 5.9mm; column-gap: 0; }
+.label-page.l-4x10 { grid-template-columns: repeat(4, 52.5mm); grid-auto-rows: 29.7mm; padding: 0; }
+.label { box-sizing: border-box; padding: 2mm; display: flex; gap: 2mm; align-items: center; overflow: hidden;
+  outline: 0.2mm dashed #ccc; outline-offset: -0.1mm; }
+.label svg.qr { flex: none; }
+.label-text { display: flex; flex-direction: column; gap: 0.6mm; min-width: 0; font-size: 7pt; line-height: 1.15; }
+.label-code { font-family: var(--mono); font-size: 9pt; }
+.label-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.label-loc, .label-school { color: #333; font-size: 6pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l-4x10 .label-school, .l-4x10 .label-loc { display: none; }
+.l-4x10 .label-desc { -webkit-line-clamp: 2; }

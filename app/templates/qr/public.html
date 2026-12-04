@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ info.code }} · Μητρώο ΤΠΕ{% endblock %}
+{% block main_class %}page narrow{% endblock %}
+{% block content %}
+<article class="card qr-public">
+  {% if school.name %}<p class="muted">{{ school.name }}</p>{% endif %}
+  <h1 class="mono">{{ info.code }}</h1>
+  <p class="lead">{{ info.description }}</p>
+  <dl class="fields">
+    <div class="field"><dt>Κατηγορία</dt><dd>{{ info.category or "—" }}</dd></div>
+    <div class="field"><dt>Χώρος</dt><dd>{{ info.location or "—" }}</dd></div>
+    <div class="field"><dt>Κατάσταση</dt><dd>{{ info.status }}</dd></div>
+  </dl>
+  <p class="muted">Εξοπλισμός ΤΠΕ της σχολικής μονάδας. Για βλάβη ή πρόβλημα ενημερώστε τον/την υπεύθυνο/η του εργαστηρίου.</p>
+  <p><a class="button" href="{{ login_url }}">Σύνδεση για την πλήρη καρτέλα</a></p>
+</article>
+{% endblock %}

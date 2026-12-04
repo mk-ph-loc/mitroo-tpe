@@ -80,16 +80,10 @@ def test_card_not_found_and_canonical(web: TestClient) -> None:
     assert resp.status_code == 301 and resp.headers["location"] == URL + "/card"
 
 
-def test_qr_route(web: TestClient, seeded_settings: Settings, clock: object) -> None:
-    """Το URL του QR οδηγεί στην καρτέλα· είναι δημόσιο όταν `public_qr` (η καρτέλα όχι)."""
+def test_qr_route_logged_in(web: TestClient) -> None:
+    """Με σύνδεση, το URL του QR οδηγεί στην καρτέλα (η δημόσια σελίδα: tests/test_labels.py)."""
     resp = web.get("/qr/" + quote(CODE), follow_redirects=False)
     assert resp.status_code == 303 and resp.headers["location"] == URL
-    from app.main import create_app
-
-    with TestClient(create_app(seeded_settings)) as anon:
-        first = anon.get("/qr/" + quote(CODE), follow_redirects=False)
-        assert first.status_code == 303 and first.headers["location"] == URL
-        assert anon.get(URL, follow_redirects=False).headers["location"].startswith("/login")
 
 
 def test_print_css_has_card_rules() -> None:

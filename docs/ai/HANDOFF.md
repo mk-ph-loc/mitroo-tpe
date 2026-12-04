@@ -1,6 +1,12 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T06 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T07 ☑ (M2 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M2-T07 — ετικέτες QR A4 και σελίδα προορισμού QR (FR-AST-11, FR-AUTH-04)
+- `app/services/labels.py`: `LAYOUTS` (3x8, 3x7, 2x7, 4x10 — label, cols, rows, `qr_mm`), `get_layout`, `build_sheet(settings, assets, layout, skip)` → `LabelSheet` (`pages`, `count`, κενές θέσεις `None`), `assets_by_ids` (κρατά τη σειρά, ≤ `MAX_BULK`), `public_info` (μόνο code/description/category/location/status).
+- Web: `GET /assets/labels` (`?ids=1,2,3` ή `?all=1&<φίλτρα λίστας>`, `layout`, `skip`· δηλωμένο πριν από το `/assets/{code}`)· `POST /assets/bulk` με `action=labels` → 303 στη σελίδα ετικετών (χωρίς αλλαγές στη βάση)· `GET /qr/{code}`: με σύνδεση → καρτέλα, αλλιώς `qr/public.html` (το middleware ζητά σύνδεση όταν `public_qr: false`), άγνωστος → `qr/not_found.html` 404.
+- CSS: `.label-page.l-<key>` με διαστάσεις σε mm (grid)· στην εκτύπωση `page: labels` + `@page labels { margin: 0 }` (named pages — Chrome/Edge ≥ 85, Firefox ≥ 110). **Να γίνει δοκιμαστική εκτύπωση σε απλό χαρτί και σύγκριση με το φύλλο ετικετών** πριν από χρήση αυτοκόλλητων.
+- Τεστ: `tests/test_labels.py` (11) + ενημέρωση `test_asset_card` (το `/qr/` χωρίς σύνδεση δίνει πλέον σελίδα, όχι redirect). Σύνολο **487**.
 
 ## M2-T06 — δελτίο μηχανήματος A4 (FR-REP-04)
 - `app/services/qr.py`: `qr_url(settings, code)` = `app.base_url` + `/qr/` + κωδικός (URL-encoded) — **σταθερό URL** που τυπώνεται στις ετικέτες, άρα να μην αλλάξει· `qr_svg(text, size_mm, label)` → `Markup` `<svg class="qr">` με `<rect>` ανά σειρά (EC M, border 2), χωρίς `style=`.

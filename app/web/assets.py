@@ -61,9 +61,16 @@ from app.services.components import (
     remove_component,
     update_component,
 )
+from app.services.labels import (
+    LAYOUTS,
+    assets_by_ids,
+    build_sheet,
+    get_layout,
+    public_info,
+)
 from app.services.qr import qr_svg, qr_url
 from app.web.deps import flash, get_db, get_settings_dep, render
-from app.web.security import safe_next
+from app.web.security import is_authenticated, safe_next
 
 router = APIRouter()
 Db = Annotated[Session, Depends(get_db)]
@@ -279,10 +286,55 @@ def asset_card(code: str, request: Request, db: Db, settings: Cfg) -> Response:
     )
 
 
-@router.get("/qr/{code}")
-def qr_landing(code: str) -> Response:
-    """Προορισμός του QR (σταθερό URL). Προσωρινά → καρτέλα· η σελίδα προορισμού στο M2-T07."""
-    return RedirectResponse(asset_url(code), status_code=303)
+@router.get("/qr/{code}", response_class=HTMLResponse)
+def qr_landing(code: str, request: Request, db: Db, settings: Cfg) -> Response:
+    """Προορισμός του QR (σταθερό URL τυπωμένο στις ετικέτες).
+
+    Με σύνδεση → καρτέλα. Χωρίς σύνδεση (μόνο αν `app.public_qr`, αλλιώς το middleware ζητά
+    σύνδεση) → δημόσια σελίδα με κωδικό/περιγραφή/χώρο/κατάσταση, χωρίς ευαίσθητα στοιχεία.
+    """
+    detail = get_asset_detail(db, code)
+    if detail is None:
+        return render(request, "qr/not_found.html", {"code": code}, status_code=404)
+    if is_authenticated(request):
+        return RedirectResponse(asset_url(detail.asset.code), status_code=303)
+    return render(
+        request,
+        "qr/public.html",
+        {
+            "info": public_info(detail.asset),
+            "school": settings.school,
+            "login_url": "/login?next=" + quote(asset_url(detail.asset.code), safe=""),
+        },
+    )
+
+
+# ── Ετικέτες QR (FR-AST-11) — πριν από το /assets/{code} ──
+
+
+@router.get("/assets/labels", response_class=HTMLResponse)
+def asset_labels(request: Request, db: Db, settings: Cfg) -> Response:
+    """Φύλλο ετικετών A4: `?ids=1,2,3` ή `?all=1&<φίλτρα λίστας>`· `layout`, `skip`."""
+    params = request.query_params
+    if params.get("all") == "1":
+        assets = assets_by_ids(db, [r.id for r in all_rows(db, parse_query(params))])
+    else:
+        raw = ",".join(params.getlist("ids"))
+        assets = assets_by_ids(db, [int(x) for x in raw.split(",") if x.strip().isdigit()])
+    layout = get_layout(params.get("layout"))
+    skip = _int(params.get("skip")) or 0
+    sheet = build_sheet(settings, assets, layout, skip)
+    keep = [(k, v) for k, v in params.multi_items() if k not in ("layout", "skip")]
+    return render(
+        request,
+        "print/labels.html",
+        {
+            "sheet": sheet,
+            "layouts": LAYOUTS.values(),
+            "keep": keep,
+            "school": settings.school,
+        },
+    )
 
 
 # ── Νέο είδος (FR-AST-08) — πριν από το /assets/{code} ──
@@ -522,6 +574,16 @@ async def asset_bulk(request: Request, db: Db) -> Response:
     back = safe_next(form.get("return_to"))
     if not back.startswith("/assets"):
         back = "/assets"
+    if form.get("action") == "labels":  # FR-AST-09: εκτύπωση ετικετών (μόνο ανάγνωση)
+        if form.get("scope") == "all":
+            return RedirectResponse(
+                "/assets/labels?all=1&" + form.get("list_query", ""), status_code=303
+            )
+        ids = [v for v in raw.getlist("ids") if isinstance(v, str) and v.isdigit()]
+        if not ids:
+            flash(request, "Δεν επιλέχθηκε κανένα είδος.", "error")
+            return RedirectResponse(back, status_code=303)
+        return RedirectResponse("/assets/labels?ids=" + ",".join(ids), status_code=303)
     try:
         if form.get("scope") == "all":
             query = parse_query(dict(parse_qsl(form.get("list_query", ""))))

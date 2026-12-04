@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Ετικέτες QR · Μητρώο ΤΠΕ{% endblock %}
+{% block main_class %}page labels-screen{% endblock %}
+{% block content %}
+<div class="no-print">
+  <p class="breadcrumb"><a href="/assets">Εξοπλισμός</a> › Ετικέτες QR</p>
+  <h1>Ετικέτες QR</h1>
+  <form method="get" action="/assets/labels" class="inline-form card">
+    {% for k, v in keep %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <label>Φύλλο ετικετών
+      <select name="layout">
+        {% for l in layouts %}<option value="{{ l.key }}"{% if l.key == sheet.layout.key %} selected{% endif %}>{{ l.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Παράλειψη θέσεων (μισοχρησιμοποιημένο φύλλο)
+      <input type="number" name="skip" min="0" max="{{ sheet.layout.per_page - 1 }}" value="{{ sheet.skip }}">
+    </label>
+    <button type="submit" class="secondary">Ενημέρωση</button>
+    <button type="button" data-print>Εκτύπωση</button>
+  </form>
+  <p class="muted">{{ sheet.count }} ετικέτες σε {{ sheet.pages|length }} σελίδ{{ "α" if sheet.pages|length == 1 else "ες" }}.
+    Εκτυπώστε σε κλίμακα 100% («Πραγματικό μέγεθος»), χωρίς κεφαλίδες/υποσέλιδα του browser.</p>
+  {% if not sheet.count %}<p role="alert">Δεν επιλέχθηκε κανένα είδος — επιλέξτε από τη λίστα «Μαζικές ενέργειες → Ετικέτες QR».</p>{% endif %}
+</div>
+{% for page in sheet.pages %}
+<div class="label-page l-{{ sheet.layout.key }}">
+  {% for label in page %}
+  {% if label %}
+  <div class="label">
+    {{ label.qr }}
+    <div class="label-text">
+      <strong class="label-code">{{ label.code }}</strong>
+      <span class="label-desc">{{ label.description }}</span>
+      {% if label.location %}<span class="label-loc">{{ label.location }}</span>{% endif %}
+      {% if school.name %}<span class="label-school">{{ school.name }}</span>{% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="label label-empty" aria-hidden="true"></div>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}
