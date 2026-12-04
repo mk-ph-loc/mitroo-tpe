@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}R13 Αναφορά καμπάνιας · {{ campaign.name }} · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/campaigns">Καμπάνιες</a> › <a href="/campaigns/{{ campaign.id }}">{{ campaign.name }}</a> › Αναφορά</p>
+<div class="page-head">
+  <h1>Αναφορά καμπάνιας: {{ campaign.name }}</h1>
+  <p class="toolbar no-print">
+    <a class="button secondary" href="/campaigns/{{ campaign.id }}/report.xlsx">XLSX</a>
+    <a class="button secondary" href="/campaigns/{{ campaign.id }}/report.csv">CSV</a>
+    <button type="button" class="secondary" data-print>Εκτύπωση</button>
+  </p>
+</div>
+<p>{{ campaign_state_label(campaign.state) }} · έναρξη {{ campaign.started_at|datetime }}{% if campaign.closed_at %} · κλείσιμο {{ campaign.closed_at|datetime }}{% endif %}
+  {% if campaign.linked_snapshot %} · απογραφή {{ campaign.linked_snapshot.inventory_no }}{% endif %}</p>
+<p>Είδη: <strong>{{ report.checks|length }}</strong> · βρέθηκαν {{ found_count }}{% for r, items in sections %} · {{ r.label|lower }} {{ items|length }}{% endfor %} · νέα κατά την καμπάνια {{ report.added|length }}</p>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Χώρος</th><th class="num">Είδη</th><th class="num">Ελέγχθηκαν</th><th class="num">%</th><th class="num">Βρέθηκαν</th><th class="num">Δεν βρέθηκαν</th><th class="num">Αλλού</th></tr></thead>
+    <tbody>
+      {% for name, total, checked, pct, c in report.progress_rows %}
+      <tr><td>{{ name }}</td><td class="num">{{ total }}</td><td class="num">{{ checked }}</td><td class="num">{{ pct }}</td><td class="num">{{ c.get('found', 0) }}</td><td class="num">{{ c.get('missing', 0) }}</td><td class="num">{{ c.get('elsewhere', 0) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% macro checks_table(items) -%}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Κωδικός</th><th>Περιγραφή</th><th>Αναμενόμενος χώρος</th><th>Βρέθηκε σε</th><th>Κατάσταση</th><th>Σχόλιο</th></tr></thead>
+    <tbody>
+      {% for c in items %}
+      <tr>
+        <td class="mono nowrap"><a href="/assets/{{ c.asset.code }}">{{ c.asset.code }}</a></td>
+        <td>{{ c.asset.description }}</td>
+        <td>{{ c.expected_location.official_name if c.expected_location else '—' }}</td>
+        <td>{{ c.found_location.official_name if c.found_location else '' }}</td>
+        <td>{{ status_label(c.observed_status) if c.observed_status else '' }}</td>
+        <td>{{ c.comment or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro %}
+
+{% for r, items in sections %}{% if items %}
+<section class="card"><h2>{{ r.label }} ({{ items|length }})</h2>{{ checks_table(items) }}</section>
+{% endif %}{% endfor %}
+{% if report.status_changes %}<section class="card"><h2>Παρατηρήσεις κατάστασης ({{ report.status_changes|length }})</h2>{{ checks_table(report.status_changes) }}</section>{% endif %}
+{% if report.added %}<section class="card"><h2>Νέα είδη κατά την καμπάνια ({{ report.added|length }})</h2>{{ checks_table(report.added) }}</section>{% endif %}
+{% endblock %}

@@ -99,7 +99,7 @@ def test_reports_menu_and_index(web: TestClient) -> None:
     assert next(m for m in MAIN_MENU if m.key == "reports").ready
     html = web.get("/reports").text
     assert 'href="/reports/r01"' in html and 'href="/reports/r02"' in html
-    assert "έρχεται στην v0.4" in html
+    assert "έρχεται στην v0.6" in html
     assert web.get("/reports/r99").status_code == 404
 
 

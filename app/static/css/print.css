@@ -59,3 +59,7 @@ dl.fields .field { border-bottom: 0.3pt solid #999; }
 .report-section h2 { break-after: avoid; page-break-after: avoid; }
 table.pivot { font-size: 8pt; }
 table.pivot th.vertical { height: 32mm; }
+.checksheet { break-after: page; page-break-after: always; }
+.checksheet:last-of-type { break-after: auto; page-break-after: auto; }
+.check-table thead { display: table-header-group; }
+.check-table tr { break-inside: avoid; page-break-inside: avoid; }

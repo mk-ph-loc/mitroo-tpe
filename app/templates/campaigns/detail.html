@@ -8,6 +8,8 @@
 </div>
 <p class="muted">Έναρξη {{ campaign.started_at|datetime }}{% if campaign.closed_at %} · κλείσιμο {{ campaign.closed_at|datetime }}{% endif %}{% if campaign.notes %} · {{ campaign.notes }}{% endif %}</p>
 
+<p class="toolbar"><a class="button secondary" href="/campaigns/{{ campaign.id }}/report">Αναφορά καμπάνιας (R13)</a>
+  <a class="button secondary" href="/reports/r12">Φύλλα ελέγχου για εκτύπωση (R12)</a></p>
 <p><strong>{{ progress.checked }} / {{ progress.total }}</strong> ελεγμένα ({{ progress.percent }}%)
   <meter min="0" max="100" value="{{ progress.percent }}">{{ progress.percent }}%</meter></p>
 {% set totals = progress.counts() %}

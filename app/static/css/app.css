@@ -356,3 +356,10 @@ ul.recent li { margin-bottom: 0.3rem; }
 .check-actions button { min-height: 2.6rem; min-width: 7rem; }
 .inline-fields { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .inline-fields input { flex: 1 1 12rem; min-height: 2.6rem; }
+
+/* R12 φύλλο ελέγχου απογραφής */
+.checksheet { margin-bottom: 8mm; }
+.check-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+.check-table th, .check-table td { border: 0.5pt solid #555; padding: 1mm 1.5mm; vertical-align: top; }
+.check-table td.box { text-align: center; width: 7mm; }
+.check-table tr.blank td { height: 7mm; }

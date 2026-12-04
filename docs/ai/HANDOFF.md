@@ -1,6 +1,11 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T06 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T07 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M4-T07 — αναφορές R05 / R12 / R13 (+ R06 στον κατάλογο)
+- `app/services/inventory_reports.py`: `compare_snapshots(a_id, b_id)` → `SnapshotComparison` (σύγκριση κατάστασης μόνο αν **και οι δύο** έχουν στήλη· `LookupError`), `export_comparison` (φύλλα «Διαφορές», «Σύνοψη» + κριτήρια)· `check_sheets(location_ids)` → `CheckSheet(location, assets)` (ενεργοί χώροι, μη αποσυρμένα, ταξινόμηση κατηγορία → γονέας → υποστοιχεία)· `campaign_report(campaign)` → `CampaignReport` (checks, progress_rows, added = είδη με created_at ≥ έναρξη, status_changes, `of_result`), `export_campaign` (φύλλα «Έλεγχοι», «Ανά χώρο»), `RESULT_ORDER`.
+- `app/web/inventory_reports.py` (**included πριν** από campaigns/reports): `/reports/r05` (`a`,`b`· προεπιλογή οι δύο τελευταίες οριστικές), `.xlsx/.csv`· `/reports/r12?loc=…` (`print/checksheet.html`, ένα φύλλο A4 ανά χώρο με ☐ ✔/✖, 5 κενές γραμμές, υπογραφή· `print.css` αλλαγή σελίδας ανά χώρο)· `/campaigns/{id}/report` + `.xlsx/.csv` (`campaigns/report.html`). Κατάλογος αναφορών: R05, R06 (→ `/inventory/pending`), R12, R13 (→ `/campaigns`) ενεργά.
+- Τεστ: `tests/test_inventory_reports.py` (8). Σύνολο **664**.
 
 ## M4-T06 — καμπάνια φυσικής απογραφής (FR-INV-07/08, docs/04 Ροή Β, NFR-05)
 - **Migration `0004`**: `campaign` (name, state open|closed, started_at, closed_at, linked_snapshot_id, notes), `campaign_check` (campaign_id CASCADE, asset_id, expected_location_id, result unchecked|found|missing|elsewhere, found_location_id, observed_status, comment, checked_at· UQ campaign+asset). Enums `CampaignState`, `CheckResult`. Το τεστ «Σχετικά» διαβάζει πλέον το HEAD δυναμικά.

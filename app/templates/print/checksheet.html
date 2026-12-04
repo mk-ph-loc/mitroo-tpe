@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}R12 Φύλλο ελέγχου απογραφής · Μητρώο ΤΠΕ{% endblock %}
+{% block main_class %}page sheet-page{% endblock %}
+{% block content %}
+<div class="no-print">
+  <p class="breadcrumb"><a href="/reports">Αναφορές</a> › R12</p>
+  <h1>Φύλλο ελέγχου απογραφής ανά χώρο</h1>
+  <form method="get" action="/reports/r12" class="card filters">
+    <fieldset>
+      <legend>Χώροι (ένα φύλλο ανά χώρο)</legend>
+      {% for o in locations %}<label class="check"><input type="checkbox" name="loc" value="{{ o.value }}"{% if o.value in selected %} checked{% endif %}> {{ o.label }}</label>
+      {% endfor %}
+    </fieldset>
+    <p class="toolbar"><button type="submit">Προβολή</button>{% if sheets %} <button type="button" class="secondary" data-print>Εκτύπωση</button>{% endif %}</p>
+  </form>
+</div>
+{% for sh in sheets %}
+<article class="sheet checksheet">
+  <header class="sheet-head">
+    <div class="school"><strong>{{ school.name or "………………………………………………" }}</strong></div>
+    <div class="doc-title">
+      <h2>Φύλλο ελέγχου απογραφής</h2>
+      <span>Χώρος: <strong>{{ sh.location.official_name }}</strong> · {{ sh.assets|length }} είδη · {{ printed }}</span>
+    </div>
+  </header>
+  <table class="check-table">
+    <thead><tr><th>#</th><th>Κωδικός</th><th>Περιγραφή</th><th>Κατηγορία</th><th>✔</th><th>✖</th><th>Άλλος χώρος / κατάσταση / σχόλιο</th></tr></thead>
+    <tbody>
+      {% for a in sh.assets %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td class="mono nowrap">{% if a.parent %}↳ {% endif %}{{ a.code }}</td>
+        <td>{{ a.description }}</td>
+        <td>{{ a.category.name if a.category else "" }}</td>
+        <td class="box">☐</td><td class="box">☐</td><td></td>
+      </tr>
+      {% endfor %}
+      {% for n in range(5) %}<tr class="blank"><td></td><td></td><td></td><td></td><td class="box">☐</td><td class="box">☐</td><td></td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <footer class="sign">Ελέγχθηκε από: ……………………………… · Ημερομηνία: ……/……/………… · Υπογραφή: ………………………</footer>
+</article>
+{% endfor %}
+{% endblock %}

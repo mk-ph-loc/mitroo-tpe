@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}R05 Σύγκριση απογραφών · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/reports">Αναφορές</a> › R05</p>
+<div class="page-head">
+  <h1>Σύγκριση απογραφών</h1>
+  {% if comparison %}
+  <p class="toolbar no-print">
+    <a class="button secondary" href="/reports/r05.xlsx{{ query }}">XLSX</a>
+    <a class="button secondary" href="/reports/r05.csv{{ query }}">CSV</a>
+    <button type="button" class="secondary" data-print>Εκτύπωση</button>
+  </p>
+  {% endif %}
+</div>
+{% if snapshots|length < 2 %}
+<p>Χρειάζονται τουλάχιστον δύο οριστικές απογραφές. <a href="/inventory">Εισαγωγή απογραφής</a></p>
+{% else %}
+<form method="get" action="/reports/r05" class="card filters no-print">
+  <label for="r-a">Α (παλαιότερη)</label>
+  <select id="r-a" name="a">{% for s in snapshots %}<option value="{{ s.id }}"{% if pair and pair[0] == s.id %} selected{% endif %}>{{ s.inventory_no }} · {{ s.inventory_date|date }}</option>{% endfor %}</select>
+  <label for="r-b">Β (νεότερη)</label>
+  <select id="r-b" name="b">{% for s in snapshots %}<option value="{{ s.id }}"{% if pair and pair[1] == s.id %} selected{% endif %}>{{ s.inventory_no }} · {{ s.inventory_date|date }}</option>{% endfor %}</select>
+  <button type="submit">Σύγκριση</button>
+</form>
+{% endif %}
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if comparison %}{% set r = comparison.result %}
+<p><strong>Α:</strong> {{ comparison.a.inventory_no }} · {{ comparison.a.inventory_date|date }} ({{ r.total_a }} γραμμές) →
+   <strong>Β:</strong> {{ comparison.b.inventory_no }} · {{ comparison.b.inventory_date|date }} ({{ r.total_b }} γραμμές) · αμετάβλητα {{ r.unchanged }}
+   {% if not comparison.compare_status %}<span class="muted">· χωρίς σύγκριση κατάστασης</span>{% endif %}</p>
+{% set groups = comparison.groups() %}
+{% if not groups %}<p>Καμία διαφορά.</p>{% endif %}
+{% for kind, items in groups %}
+<section class="card">
+  <h2>{{ kind.label }} ({{ items|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Κωδικός</th><th>Περιγραφή</th><th>Α</th><th>Β</th></tr></thead>
+      <tbody>
+        {% for c in items %}{% set b = c.before %}{% set a = c.after %}
+        <tr>
+          <td class="mono nowrap">{{ c.code }}</td>
+          <td>{{ (a or b).description }}</td>
+          <td>{% if b %}{{ b.location }}{% if b.quantity != 1 %} · ×{{ b.quantity }}{% endif %}{% if comparison.compare_status and b.status %} · {{ b.status }}{% endif %}{% if b.parent %} · υπό {{ b.parent }}{% endif %}{% else %}—{% endif %}</td>
+          <td>{% if a %}{{ a.location }}{% if a.quantity != 1 %} · ×{{ a.quantity }}{% endif %}{% if comparison.compare_status and a.status %} · {{ a.status }}{% endif %}{% if a.parent %} · υπό {{ a.parent }}{% endif %}{% else %}—{% endif %}
+            {% if c.components_added() %}<br><span class="muted">+ {{ c.components_added()|join(', ') }}</span>{% endif %}
+            {% if c.components_removed() %}<br><span class="muted">− {{ c.components_removed()|join(', ') }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}
