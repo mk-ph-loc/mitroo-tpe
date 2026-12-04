@@ -57,3 +57,5 @@ dl.fields .field { border-bottom: 0.3pt solid #999; }
 /* Αναφορές: κάθε ομάδα ξεκινά καθαρά· η κεφαλίδα του πίνακα επαναλαμβάνεται. */
 .report-section { break-inside: auto; }
 .report-section h2 { break-after: avoid; page-break-after: avoid; }
+table.pivot { font-size: 8pt; }
+table.pivot th.vertical { height: 32mm; }

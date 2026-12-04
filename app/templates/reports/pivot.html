@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ pivot.code }} {{ pivot.title }} · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/reports">Αναφορές</a> › {{ pivot.code }}</p>
+<div class="page-head">
+  <h1>{{ pivot.code }} · {{ pivot.title }}</h1>
+  <div class="toolbar no-print">
+    <button type="button" data-print>Εκτύπωση</button>
+    <a class="button secondary" href="{{ export_xlsx }}" download>XLSX</a>
+    <a class="button secondary" href="{{ export_csv }}" download>CSV</a>
+  </div>
+</div>
+
+<form method="get" action="/reports/r04" class="card no-print report-params">
+  <div class="params-grid">
+    <label>Πηγή
+      <select name="snap">
+        <option value="">Τρέχον μητρώο</option>
+        {% for value, label in snapshots %}<option value="{{ value }}"{% if value == snap %} selected{% endif %}>Απογραφή {{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <details{% if params.location_ids %} open{% endif %}>
+      <summary>Χώροι{% if params.location_ids %} ({{ params.location_ids|length }}){% endif %}</summary>
+      {% for o in locations %}<label class="check"><input type="checkbox" name="loc" value="{{ o.value }}"{% if o.value|int in params.location_ids %} checked{% endif %}> {{ o.label }}</label>{% endfor %}
+    </details>
+    <details{% if params.statuses %} open{% endif %}>
+      <summary>Καταστάσεις{% if params.statuses %} ({{ params.statuses|length }}){% endif %}</summary>
+      {% for o in statuses %}<label class="check"><input type="checkbox" name="status" value="{{ o.value }}"{% if o.value in params.statuses %} checked{% endif %}> {{ o.label }}</label>{% endfor %}
+    </details>
+  </div>
+  <div class="toolbar">
+    <label class="check"><input type="checkbox" name="sub" value="1"{% if params.with_subitems %} checked{% endif %}> Με υποστοιχεία</label>
+    <span class="spacer"></span>
+    <button type="submit">Εφαρμογή</button>
+    <a class="button secondary" href="/reports/r04">Καθαρισμός</a>
+  </div>
+  {% if snap %}<p class="muted">Από απογραφή: τα φίλτρα χώρου/κατάστασης δεν εφαρμόζονται· οι κατηγορίες βγαίνουν από τις περιγραφές.</p>{% endif %}
+</form>
+
+<p class="criteria"><strong>Πηγή:</strong> {{ pivot.source }}{% for k, v in pivot.criteria %} · <strong>{{ k }}:</strong> {{ v }}{% endfor %} · <strong>Σύνολο:</strong> {{ pivot.total }}</p>
+
+{% if pivot.rows %}
+<div class="table-wrap pivot-wrap">
+  <table class="pivot">
+    <thead>
+      <tr><th scope="col">Χώρος</th>{% for c in pivot.cols %}<th scope="col" class="num vertical"><span>{{ c }}</span></th>{% endfor %}<th scope="col" class="num">Σύνολο</th></tr>
+    </thead>
+    <tbody>
+      {% for r in pivot.rows %}
+      <tr>
+        <th scope="row">{{ r }}</th>
+        {% for c in pivot.cols %}{% set n = pivot.cell(r, c) %}<td class="num{% if not n %} zero{% endif %}">{{ n if n else "·" }}</td>{% endfor %}
+        <td class="num"><strong>{{ pivot.row_total(r) }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">Σύνολο</th>{% for c in pivot.cols %}<th class="num">{{ pivot.col_total(c) }}</th>{% endfor %}<th class="num">{{ pivot.total }}</th></tr>
+    </tfoot>
+  </table>
+</div>
+{% else %}
+<p class="muted">Κανένα είδος για τα κριτήρια.</p>
+{% endif %}
+{% endblock %}

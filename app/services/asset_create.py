@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -100,7 +101,13 @@ def _parent(session: Session, raw: str | None, child: Asset | None = None) -> As
     return parent
 
 
-def _audit(session: Session, asset: Asset, action: str, before: dict | None, after: dict) -> None:
+def _audit(
+    session: Session,
+    asset: Asset,
+    action: str,
+    before: dict[str, Any] | None,
+    after: dict[str, Any],
+) -> None:
     session.add(
         AuditLog(
             entity="asset",

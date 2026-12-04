@@ -135,3 +135,72 @@ def test_r02_page_and_exports(web: TestClient) -> None:
     csv = web.get("/reports/r01.csv")
     assert csv.content.startswith(b"\xef\xbb\xbf") and csv.content.count(b"\r\n") == 234
     assert web.get("/reports/r99.xlsx").status_code == 404
+
+
+# ── M3-T02: R03, R04 ──
+
+
+def test_r03_by_model(session: Session, seeded: SeedReport) -> None:
+    """R03: «22× LENOVO IDEAPAD…» πρώτο, σύνολο 233."""
+    from app.services.reports import report_by_model
+
+    report = report_by_model(session, ReportParams())
+    assert report.total == 233 and report.code == "R03"
+    first = report.sections[0]
+    assert first.count == 22 and first.title.startswith("22× LENOVO IDEAPAD S10E")
+    counts = [s.count for s in report.sections]
+    assert counts == sorted(counts, reverse=True)
+
+
+def test_r04_pivot_current(session: Session, seeded: SeedReport) -> None:
+    """R04: χώρος × κατηγορία — σύνολα γραμμών = μεγέθη χώρων, γενικό σύνολο 233."""
+    from app.services.reports import export_pivot, pivot_location_category
+
+    pivot = pivot_location_category(session, ReportParams())
+    assert pivot.total == 233 and pivot.source == "Τρέχον μητρώο"
+    assert {r: pivot.row_total(r) for r in pivot.rows} == EXPECTED_PER_LOCATION
+    assert sum(pivot.col_total(c) for c in pivot.cols) == 233
+    assert pivot.cols == sorted(pivot.cols, key=sort_key) and pivot.rows[0] == LAB
+    export = export_pivot(pivot, "x")
+    assert export.main.rows[-1][0] == "Σύνολο" and export.main.rows[-1][-1] == 233
+    assert export.main.columns[0].header == "Χώρος" and export.main.columns[-1].header == "Σύνολο"
+
+
+def test_r04_pivot_from_snapshot(session: Session, seeded: SeedReport) -> None:
+    """R04 από την οριστική απογραφή: ίδια σύνολα ανά χώρο (καμία αλλαγή ακόμη)."""
+    import pytest
+
+    from app.services.reports import pivot_location_category
+
+    pivot = pivot_location_category(session, ReportParams(), seeded.snapshot_id)
+    assert pivot.source.startswith("Απογραφή ") and pivot.total == 233
+    assert {r: pivot.row_total(r) for r in pivot.rows} == EXPECTED_PER_LOCATION
+    with_sub = pivot_location_category(
+        session, ReportParams(with_subitems=True), seeded.snapshot_id
+    )
+    assert with_sub.total == 237
+    with pytest.raises(LookupError):
+        pivot_location_category(session, ReportParams(), 9999)
+
+
+def test_r03_r04_pages(web: TestClient) -> None:
+    html = web.get("/reports/r03").text
+    assert "22× LENOVO IDEAPAD S10E" in html and "Σύνοψη — 233 είδη" in html
+    pivot = web.get("/reports/r04").text
+    assert (
+        'class="pivot"' in pivot
+        and "Τρέχον μητρώο" in pivot
+        and '<th class="num">233</th>' in pivot
+    )
+    _assert_local_urls(pivot, "/reports/r04")
+    snap = re.search(r'<option value="(\d+)">Απογραφή ', pivot)
+    assert snap
+    from_snap = web.get(f"/reports/r04?snap={snap.group(1)}").text
+    assert "<strong>Πηγή:</strong> Απογραφή " in from_snap
+    assert web.get("/reports/r04?snap=9999").status_code == 404
+    wb = load_workbook(io.BytesIO(web.get(f"/reports/r04.xlsx?snap={snap.group(1)}").content))
+    assert (
+        wb.sheetnames == ["R04", "Κριτήρια"]
+        and wb["R04"].cell(wb["R04"].max_row, 1).value == "Σύνολο"
+    )
+    assert web.get("/reports/r04.xlsx?snap=9999").status_code == 404

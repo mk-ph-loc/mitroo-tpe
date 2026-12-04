@@ -38,4 +38,9 @@ addopts = "-ra"
 [tool.mypy]
 python_version = "3.11"
 strict = true
-packages = ["app.domain"]
+packages = ["app.domain", "app.services", "app.exporters"]
+
+[[tool.mypy.overrides]]
+# Βιβλιοθήκες χωρίς τύπους (χωρίς πρόσθετα πακέτα stubs).
+module = ["openpyxl", "openpyxl.*", "qrcode", "qrcode.*"]
+ignore_missing_imports = true

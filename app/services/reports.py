@@ -200,3 +200,116 @@ def export_grouped(report: GroupedReport, generated_at: str) -> Export:
         *report.criteria,
     ]
     return Export(main=Sheet(report.code, columns, rows), extra=[summary], criteria=criteria)
+
+
+# ── R03: ανά μοντέλο ──
+
+NO_MODEL_TITLE = "(χωρίς μοντέλο)"
+
+
+def report_by_model(session: Session, params: ReportParams) -> GroupedReport:
+    """R03: ομάδες ανά μοντέλο (π.χ. «22× LENOVO IDEAPAD S10E»), οι μεγαλύτερες πρώτες."""
+    rows = _rows(session, params)
+    sections: dict[str, Section] = {}
+    for r in rows:
+        key = r.model_key or NO_MODEL_TITLE
+        sections.setdefault(key, Section(key, key)).rows.append(r)
+    ordered = sorted(sections.values(), key=lambda s: (-s.count, sort_key(s.title)))
+    for section in ordered:
+        section.title = f"{section.count}× {section.key}"
+        section.rows.sort(key=lambda r: (r.location_sort, sort_key(r.code)))
+    return GroupedReport(
+        "R03",
+        "Εξοπλισμός ανά μοντέλο",
+        "Μοντέλο",
+        [_CODE, _DESC, _LOC, _STATUS, _QTY],
+        ordered,
+        _criteria(session, params),
+    )
+
+
+# ── R04: πίνακας χώρος × κατηγορία ──
+
+
+@dataclass
+class Pivot:
+    code: str
+    title: str
+    source: str
+    rows: list[str]
+    cols: list[str]
+    cells: dict[tuple[str, str], int]
+    criteria: list[tuple[str, str]]
+
+    def cell(self, row: str, col: str) -> int:
+        return self.cells.get((row, col), 0)
+
+    def row_total(self, row: str) -> int:
+        return sum(self.cell(row, c) for c in self.cols)
+
+    def col_total(self, col: str) -> int:
+        return sum(self.cell(r, col) for r in self.rows)
+
+    @property
+    def total(self) -> int:
+        return sum(self.cells.values())
+
+
+def pivot_location_category(
+    session: Session, params: ReportParams, snapshot_id: int | None = None
+) -> Pivot:
+    """R04: πλήθος ειδών ανά χώρο (γραμμές) και κατηγορία (στήλες).
+
+    Πηγή: το τρέχον μητρώο (με τα φίλτρα) ή μια απογραφή — τότε οι κατηγορίες βγαίνουν
+    από τις περιγραφές με τους κανόνες της βάσης και τα φίλτρα χώρου/κατηγορίας/κατάστασης
+    δεν εφαρμόζονται (η απογραφή είναι ό,τι καταγράφηκε).
+    """
+    from app.db.models import Snapshot, SnapshotItem
+    from app.services.asset_create import db_categorizer
+
+    counts: Counter[tuple[str, str]] = Counter()
+    location_order = {
+        loc.official_name: (loc.sort, sort_key(loc.official_name))
+        for loc in session.scalars(select(Location))
+    }
+    if snapshot_id is None:
+        source = "Τρέχον μητρώο"
+        for r in _rows(session, params):
+            counts[(r.location or NO_LOCATION, r.category or NO_CATEGORY)] += 1
+        criteria = _criteria(session, params)
+    else:
+        snapshot = session.get(Snapshot, snapshot_id)
+        if snapshot is None:
+            raise LookupError("Άγνωστη απογραφή")
+        source = f"Απογραφή {snapshot.inventory_no} / {snapshot.inventory_date:%d/%m/%Y}"
+        categorizer = db_categorizer(session)
+        stmt = select(SnapshotItem).where(SnapshotItem.snapshot_id == snapshot_id)
+        if not params.with_subitems:
+            stmt = stmt.where(SnapshotItem.parent_kt_code.is_(None))
+        for item in session.scalars(stmt):
+            counts[
+                (item.location_name or NO_LOCATION, categorizer.categorize(item.description))
+            ] += 1
+        criteria = [("Με υποστοιχεία", "Ναι")] if params.with_subitems else []
+    rows = sorted({r for r, _ in counts}, key=lambda n: location_order.get(n, (10**9, sort_key(n))))
+    cols = sorted({c for _, c in counts}, key=sort_key)
+    return Pivot("R04", "Πίνακας χώρος × κατηγορία", source, rows, cols, dict(counts), criteria)
+
+
+def export_pivot(pivot: Pivot, generated_at: str) -> Export:
+    columns = [Column("Χώρος", 28)] + [
+        Column(c, max(8, min(18, len(c) + 2)), "int") for c in pivot.cols
+    ]
+    columns.append(Column("Σύνολο", 10, "int"))
+    rows: list[list[Cell]] = [
+        [r, *(pivot.cell(r, c) for c in pivot.cols), pivot.row_total(r)] for r in pivot.rows
+    ]
+    rows.append(["Σύνολο", *(pivot.col_total(c) for c in pivot.cols), pivot.total])
+    criteria = [
+        ("Αναφορά", f"{pivot.code} — {pivot.title}"),
+        ("Πηγή", pivot.source),
+        ("Εξαγωγή", generated_at),
+        ("Είδη", str(pivot.total)),
+        *pivot.criteria,
+    ]
+    return Export(main=Sheet(pivot.code, columns, rows), criteria=criteria)

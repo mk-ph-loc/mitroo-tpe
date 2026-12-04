@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -44,10 +46,10 @@ def _text(raw: str | None) -> str:
 
 
 def _log(
-    session: Session, asset: Asset, component: Component, action: str, before: dict | None
+    session: Session, asset: Asset, component: Component, action: str, before: dict[str, Any] | None
 ) -> None:
     after = None if action == "remove" else {"kind": component.kind, "text": component.text}
-    data: dict = {
+    data: dict[str, Any] = {
         "action": action,
         "kind": component.kind,
         "text": component.text,

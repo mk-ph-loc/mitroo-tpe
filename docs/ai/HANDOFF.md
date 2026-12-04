@@ -1,6 +1,13 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M3-T02 — R03 ανά μοντέλο, R04 χώρος × κατηγορία
+- `reports.report_by_model` (GroupedReport, τίτλος ομάδας «N× model_key», σειρά κατά πλήθος) → `BUILDERS["r03"]`.
+- `reports.Pivot` (rows, cols, cells, `cell/row_total/col_total/total`, source) και `pivot_location_category(session, params, snapshot_id=None)`: τρέχον μητρώο με φίλτρα ή απογραφή (`snapshot_item`, κατηγορία από `db_categorizer`, χωρίς φίλτρα· `LookupError` για άγνωστη), `export_pivot` (γραμμή «Σύνολο», στήλη «Σύνολο»).
+- Web: `PIVOT = "r04"` — `report_page` → `_pivot_page` (`reports/pivot.html`, επιλογή πηγής `snap` = οριστικές απογραφές, κάθετες κεφαλίδες κατηγοριών)· οι εξαγωγές `.xlsx/.csv` χειρίζονται και το pivot· `snap` περνά στο query string.
+- **mypy strict πλέον και σε `app.services`, `app.exporters`** (pyproject· `ignore_missing_imports` για openpyxl/qrcode)· διορθώθηκαν οι τύποι `dict` σε asset_actions/asset_create/components.
+- Τεστ: +4 στο `tests/test_reports.py`. Σύνολο **498**.
 
 ## M3-T01 — αναφορές R01/R02 (FR-REP-01/03)
 - `app/services/reports.py`: `ReportParams.build(locations, categories, statuses, with_subitems)` (πολλαπλές τιμές, άκυρες αγνοούνται), `Section` (rows, count, quantity, by_status), `ReportColumn` (header, width, value(row), kind), `GroupedReport`, `report_by_location` (R01 — σειρά χώρων· επιλεγμένοι κενοί χώροι εμφανίζονται με 0· μέσα: κατηγορία, κωδικός), `report_by_category` (R02 — ελληνική σειρά· μέσα: χώρος, κωδικός), `export_grouped` (στήλη ομάδας + στήλες αναφοράς, «Σύνοψη» με σύνολο, «Κριτήρια»). Πάνω στο `all_rows` της λίστας.

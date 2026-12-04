@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -68,11 +69,11 @@ def _record(
     asset: Asset,
     event_type: EventType,
     action: str,
-    before: dict,
-    after: dict,
+    before: dict[str, Any],
+    after: dict[str, Any],
     note: str | None,
 ) -> None:
-    data = {"from": before, "to": after}
+    data: dict[str, Any] = {"from": before, "to": after}
     if note:
         data["note"] = note
     asset.events.append(Event(type=event_type, origin=EventOrigin.UI, data_json=data))

@@ -17,7 +17,7 @@ step "ruff check"
 step "ruff format --check"
 "$PY" -m ruff format --check app tests migrations tools/seed_db.py tools/reset_password.py tools/backup.py tools/migrate.py tools/make_release.py
 
-step "mypy app/domain"
+step "mypy (domain, services, exporters)"
 "$PY" -m mypy
 
 step "pytest (+ κάλυψη app/domain ≥ 70%, NFR-08)"
