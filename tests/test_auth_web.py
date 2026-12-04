@@ -65,7 +65,7 @@ def test_login_success_redirects_to_next(client: TestClient) -> None:
     resp = login(client, next="/settings/password")
     assert resp.status_code == 303 and resp.headers["location"] == "/settings/password"
     page = client.get("/")
-    assert page.status_code == 200 and "συνδεδεμένοι" in page.text
+    assert page.status_code == 200 and "είδη στο μητρώο" in page.text
 
 
 @pytest.mark.parametrize(

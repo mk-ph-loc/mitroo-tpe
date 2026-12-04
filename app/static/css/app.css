@@ -328,3 +328,18 @@ table.pivot tbody th { white-space: nowrap; }
 fieldset.columns-pick { border: 1px solid var(--border); border-radius: var(--radius); margin: 0.6rem 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
 fieldset.columns-pick legend { font-weight: 600; }
 form.save-report { margin-bottom: 0.8rem; }
+
+/* ── Αρχική (M3-T05) ── */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
+.stat { display: flex; flex-direction: column; text-decoration: none; color: inherit; margin: 0; }
+.stat:hover { border-color: var(--accent); }
+.stat-value { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+.stat-label { color: var(--muted); }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--gap); }
+.dash-grid .card { margin: 0; }
+table.bars th { background: none; font-weight: 400; white-space: normal; width: 45%; }
+table.bars td, table.bars th { border: 0; padding: 0.2rem 0.4rem; }
+table.bars meter { width: 100%; height: 0.9rem; }
+ul.plain { list-style: none; padding: 0; margin: 0 0 0.6rem; }
+ul.recent { padding-left: 1.1rem; margin: 0; }
+ul.recent li { margin-bottom: 0.3rem; }

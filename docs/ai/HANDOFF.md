@@ -1,6 +1,12 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T04 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T05 ☑ (M3 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M3-T05 — πίνακας αρχικής σελίδας + «Σχετικά» (FR-SYS-07)
+- `app/services/dashboard.py`: `build_dashboard(session, settings, current_year)` → `Dashboard` (total, quantity, local, by_location/by_category/by_status = `Bar(label, value, link)`, max_*, recent = 10 τελευταία events εκτός `import`, snapshot = τελευταία οριστική, backup = `BackupStatus`, to_replace/to_upgrade από R07)· `backup_status(settings, now)` (stale αν > `BACKUP_WARN_AFTER` = 36 ώρες ή κανένα)· `about(settings)`.
+- `app/web/home.py`: `/` (πίνακας), `/about`. Template `home/index.html` (κάρτες αριθμών, `<meter>` αντί για πλάτη σε style — CSP), `home/about.html`· σύνδεσμος «Σχετικά» στο υποσέλιδο όταν υπάρχει σύνδεση.
+- Θέσεις για «Εκκρεμότητες Κτηματολογίου» (M4) και «Βλάβες/συντήρηση» (M6) ως κείμενο — να μπουν αριθμοί όταν υλοποιηθούν.
+- Τεστ: `tests/test_dashboard.py` (5)· `test_auth_web` ελέγχει πλέον «είδη στο μητρώο». Σύνολο **540**.
 
 ## M3-T04 — δυναμική αναφορά + αποθήκευση (FR-REP-02)
 - `AssetRow` απέκτησε ip, mac, switch_port, acquired_year, funding, warranty_until, tags, notes.

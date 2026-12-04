@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Σχετικά · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<h1>Σχετικά</h1>
+<div class="card">
+  <dl class="fields">
+    <div class="field"><dt>Εφαρμογή</dt><dd>Μητρώο ΤΠΕ (mitroo-tpe)</dd></div>
+    <div class="field"><dt>Έκδοση</dt><dd>{{ info.version }}</dd></div>
+    <div class="field"><dt>Έκδοση σχήματος βάσης</dt><dd>{{ info.schema or "—" }}</dd></div>
+    <div class="field"><dt>Βάση δεδομένων</dt><dd class="mono">{{ info.database }}</dd></div>
+    <div class="field"><dt>Τελευταίο αντίγραφο</dt><dd>{% if info.backup.latest %}{{ info.backup.latest.created|datetime }} ({{ info.backup.age_text }}) — {{ info.backup.latest.name }}{% else %}κανένα{% endif %}</dd></div>
+    <div class="field"><dt>Αντίγραφα</dt><dd>{{ info.backup.count }}</dd></div>
+    <div class="field"><dt>Python</dt><dd>{{ info.python }}</dd></div>
+  </dl>
+</div>
+<p class="muted">Πηγαίος κώδικας και τεκμηρίωση: αποθετήριο <span class="mono">mk-ph-loc/mitroo-tpe</span> (δημόσιο, χωρίς στοιχεία της σχολικής μονάδας).</p>
+{% endblock %}

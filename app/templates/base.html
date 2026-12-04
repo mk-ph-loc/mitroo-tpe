@@ -52,7 +52,7 @@
     {% if flash %}<p role="{{ 'alert' if flash.kind == 'error' else 'status' }}" class="flash">{{ flash.message }}</p>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer class="footer"><small>mitroo-tpe {{ app_version }}</small></footer>
+  <footer class="footer"><small>mitroo-tpe {{ app_version }}{% if logged_in %} · <a href="/about">Σχετικά</a>{% endif %}</small></footer>
   {% block scripts %}{% endblock %}
 </body>
 </html>
