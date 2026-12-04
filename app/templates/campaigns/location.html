@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ progress.name if progress else 'Χώρος' }} · {{ campaign.name }} · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/campaigns/{{ campaign.id }}">{{ campaign.name }}</a> › {{ progress.name if progress else 'Χώρος' }}</p>
+<h1>{{ progress.name if progress else 'Χώρος' }}</h1>
+{% if progress %}
+<p><strong>{{ progress.checked }} / {{ progress.total }}</strong> ({{ progress.percent }}%)
+  <meter min="0" max="100" value="{{ progress.percent }}">{{ progress.percent }}%</meter></p>
+{% endif %}
+<p>{% if show == 'todo' %}<a href="/campaigns/{{ campaign.id }}/loc/{{ location_id }}">Όλα</a> · <strong>Μόνο χωρίς έλεγχο</strong>{% else %}<strong>Όλα</strong> · <a href="/campaigns/{{ campaign.id }}/loc/{{ location_id }}?show=todo">Μόνο χωρίς έλεγχο</a>{% endif %}</p>
+
+{% if is_open and location_id %}
+<form method="post" action="/campaigns/{{ campaign.id }}/loc/{{ location_id }}/scan" class="card scan-form" id="scan">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="s-code">Σάρωση QR ή κωδικός — «βρέθηκε εδώ»</label>
+  <div class="inline-fields">
+    <input id="s-code" name="code" required autocomplete="off" autofocus inputmode="text" placeholder="ΚΤ-… ή URL ετικέτας">
+    <button type="submit">✔ Βρέθηκε</button>
+  </div>
+</form>
+{% endif %}
+
+<ul class="check-list">
+  {% for c in checks %}{% set a = c.asset %}
+  <li class="check-item r-{{ c.result }}" id="c{{ c.id }}">
+    <p class="check-head"><a class="mono" href="/assets/{{ a.code }}">{{ a.code }}</a>
+      {% if a.parent %}<span class="muted">↳ {{ a.parent.code }}</span>{% endif %}
+      <span class="badge">{{ result_label(c.result) }}</span></p>
+    <p>{{ a.description }}</p>
+    {% if c.result == 'elsewhere' and c.found_location %}<p class="muted">Βρέθηκε: {{ c.found_location.official_name }}</p>{% endif %}
+    {% if c.observed_status %}<p class="muted">Κατάσταση: {{ status_label(c.observed_status) }}</p>{% endif %}
+    {% if c.comment %}<p class="muted">«{{ c.comment }}»</p>{% endif %}
+    {% if is_open %}
+    <form method="post" action="/campaigns/{{ campaign.id }}/checks/{{ c.id }}" class="check-actions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="back" value="{{ location_id }}">
+      <input type="hidden" name="show" value="{{ show }}">
+      <input type="hidden" name="observed_status" value="{{ c.observed_status or '' }}">
+      <input type="hidden" name="comment" value="{{ c.comment or '' }}">
+      <button type="submit" name="result" value="found">✔ Βρέθηκε</button>
+      <button type="submit" name="result" value="missing" class="secondary">✖ Δεν βρέθηκε</button>
+      {% if c.result != 'unchecked' %}<button type="submit" name="result" value="unchecked" class="linklike">Αναίρεση</button>{% endif %}
+    </form>
+    <details>
+      <summary>Σε άλλο χώρο / κατάσταση / σχόλιο</summary>
+      <form method="post" action="/campaigns/{{ campaign.id }}/checks/{{ c.id }}" class="edit-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="back" value="{{ location_id }}">
+        <input type="hidden" name="show" value="{{ show }}">
+        <div class="form-field">
+          <label for="r-{{ c.id }}">Αποτέλεσμα</label>
+          <select id="r-{{ c.id }}" name="result">
+            {% for v, l in [('found', 'Βρέθηκε'), ('elsewhere', 'Σε άλλο χώρο'), ('missing', 'Δεν βρέθηκε')] %}
+            <option value="{{ v }}"{% if c.result == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="f-{{ c.id }}">Χώρος όπου βρέθηκε</label>
+          <select id="f-{{ c.id }}" name="found_location_id">
+            <option value="">—</option>
+            {% for o in locations %}<option value="{{ o.value }}"{% if c.found_location_id|string == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="o-{{ c.id }}">Κατάσταση που παρατηρήθηκε</label>
+          <select id="o-{{ c.id }}" name="observed_status">
+            <option value="">— χωρίς αλλαγή —</option>
+            {% for o in statuses %}<option value="{{ o.value }}"{% if c.observed_status == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="m-{{ c.id }}">Σχόλιο</label>
+          <input id="m-{{ c.id }}" name="comment" value="{{ c.comment or '' }}" maxlength="300">
+        </div>
+        <p><button type="submit">Αποθήκευση</button></p>
+      </form>
+    </details>
+    {% endif %}
+  </li>
+  {% else %}
+  <li class="muted">Κανένα είδος{% if show == 'todo' %} χωρίς έλεγχο{% endif %}.</li>
+  {% endfor %}
+</ul>
+
+{% if is_open and location_id %}
+<form method="post" action="/campaigns/{{ campaign.id }}/loc/{{ location_id }}/unlisted" class="card edit-form" id="unlisted">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h2>Βρέθηκε είδος που δεν υπάρχει στη λίστα</h2>
+  <div class="form-grid">
+    <div class="form-field wide">
+      <label for="u-desc">Περιγραφή *</label>
+      <input id="u-desc" name="description" required maxlength="300">
+    </div>
+    <div class="form-field">
+      <label for="u-kt">Κωδικός ΚΤ (αν έχει ετικέτα)</label>
+      <input id="u-kt" name="kt_code" maxlength="20" autocomplete="off">
+    </div>
+  </div>
+  <p><button type="submit">Καταχώριση ως «βρέθηκε»</button></p>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,6 +1,14 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T05 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T06 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M4-T06 — καμπάνια φυσικής απογραφής (FR-INV-07/08, docs/04 Ροή Β, NFR-05)
+- **Migration `0004`**: `campaign` (name, state open|closed, started_at, closed_at, linked_snapshot_id, notes), `campaign_check` (campaign_id CASCADE, asset_id, expected_location_id, result unchecked|found|missing|elsewhere, found_location_id, observed_status, comment, checked_at· UQ campaign+asset). Enums `CampaignState`, `CheckResult`. Το τεστ «Σχετικά» διαβάζει πλέον το HEAD δυναμικά.
+- `app/services/campaigns.py`: `create_campaign(name, notes, location_ids)` (ένα check ανά μη αποσυρμένο είδος· **μία ανοιχτή καμπάνια τη φορά**), `progress` → `Progress/LocationProgress` (ανά αναμενόμενο χώρο, `NO_LOCATION=0`), `location_checks` (γονικά πριν από υποστοιχεία), `record_check` (elsewhere στον ίδιο χώρο → found· unchecked καθαρίζει checked_at), `scan_found(code|URL QR, location)` (ποσοστιαία αποκωδικοποίηση, είδος εκτός λίστας → προστίθεται), `add_unlisted` (νέο είδος μέσω `create_asset` + found), `close_campaign(unchecked_missing)` → `CloseReport` (events `origin=campaign`: found / missing + status / moved / status· missing που βρέθηκε → unknown), `link_snapshot` (μόνο κλειστή, μόνο οριστική, None = αποσύνδεση), `final_snapshots`. Audit `campaign` create/close/link.
+- `describe_event`: found/missing «Καμπάνια «…»», και σημείωση καμπάνιας σε moved/status.
+- `app/web/campaigns.py`: `/campaigns` (ιστορικό + νέα με επιλογή χώρων), `/campaigns/{id}` (πρόοδος ανά χώρο με `<meter>`, κλείσιμο ή σύνδεση), `/campaigns/{id}/loc/{loc}` (`?show=todo`· κάρτες με ✔/✖, `<details>` για άλλο χώρο/κατάσταση/σχόλιο, σάρωση, «δεν υπάρχει στη λίστα»), `POST …/checks/{check}`, `…/loc/{loc}/scan`, `…/unlisted`, `…/close`, `…/link`. Χωρίς JS. Jinja globals `campaign_state_label`, `result_label`. CSS `.check-list/.check-item.r-*`.
+- Τεστ: `tests/test_campaigns.py` (11), `tests/test_ui_campaigns.py` (6). Σύνολο **650**.
+- Η αναφορά καμπάνιας (R13 HTML/XLSX) είναι στο M4-T07.
 
 ## M4-T05 — εκκρεμότητες Κτηματολογίου + pending_ack + XLSX (FR-INV-06, docs/04 Ροή Γ, ADR-0003)
 - **Migration `0003`**: πίνακας `pending_ack` (kt_code = ΚΤ ή τοπικός κωδικός, kind ∈ `PendingKind`, to_value, acked_at, note· UQ(kt_code, kind, to_value)). Τα τεστ σχήματος δεν έχουν πια σταθερό «0002».

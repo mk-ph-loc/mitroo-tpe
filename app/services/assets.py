@@ -491,6 +491,10 @@ def describe_event(session: Session, event: Event) -> str:
     if event.type == "imported" and data.get("inventory_no"):
         return f"Απογραφή {data['inventory_no']}"
     note = f" ({data['note']})" if data.get("note") else ""
+    if event.type in ("found", "missing") and data.get("campaign"):
+        return f"Καμπάνια «{data['campaign']}»{note}"
+    if data.get("campaign"):
+        note += f" · καμπάνια «{data['campaign']}»"
     if event.type == "created":
         parts = ["Νέο είδος" + (" (τοπικό)" if not data.get("kt_code") else "")]
         if data.get("parent"):

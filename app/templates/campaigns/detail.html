@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ campaign.name }} · Καμπάνια · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/inventory">Απογραφές</a> › <a href="/campaigns">Καμπάνιες</a> › {{ campaign.name }}</p>
+<div class="page-head">
+  <h1>{{ campaign.name }}</h1>
+  <span class="badge{% if campaign.state == 'closed' %} ok{% endif %}">{{ campaign_state_label(campaign.state) }}</span>
+</div>
+<p class="muted">Έναρξη {{ campaign.started_at|datetime }}{% if campaign.closed_at %} · κλείσιμο {{ campaign.closed_at|datetime }}{% endif %}{% if campaign.notes %} · {{ campaign.notes }}{% endif %}</p>
+
+<p><strong>{{ progress.checked }} / {{ progress.total }}</strong> ελεγμένα ({{ progress.percent }}%)
+  <meter min="0" max="100" value="{{ progress.percent }}">{{ progress.percent }}%</meter></p>
+{% set totals = progress.counts() %}
+<p class="muted">{% for r in results %}{{ r.label }}: {{ totals.get(r.value, 0) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+
+<div class="table-wrap">
+  <table class="bars">
+    <thead><tr><th>Χώρος</th><th class="num">Είδη</th><th class="num">Ελέγχθηκαν</th><th>Πρόοδος</th><th class="num">Δεν βρέθηκαν</th><th class="num">Αλλού</th></tr></thead>
+    <tbody>
+      {% for p in progress.locations %}
+      <tr>
+        <td><a href="/campaigns/{{ campaign.id }}/loc/{{ p.location_id }}">{{ p.name }}</a></td>
+        <td class="num">{{ p.total }}</td>
+        <td class="num">{{ p.checked }}</td>
+        <td><meter min="0" max="100" value="{{ p.percent }}">{{ p.percent }}%</meter></td>
+        <td class="num">{{ p.counts.get('missing', 0) }}</td>
+        <td class="num">{{ p.counts.get('elsewhere', 0) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if campaign.state == 'open' %}
+<form method="post" action="/campaigns/{{ campaign.id }}/close" class="card edit-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h2>Κλείσιμο καμπάνιας</h2>
+  <p>Τα ευρήματα εφαρμόζονται στο μητρώο (μετακινήσεις, «δεν βρέθηκε», αλλαγές κατάστασης) και η καμπάνια κλειδώνει.</p>
+  <fieldset>
+    <legend>Είδη χωρίς έλεγχο</legend>
+    <label class="check"><input type="radio" name="unchecked" value="leave" checked> Καμία αλλαγή</label>
+    <label class="check"><input type="radio" name="unchecked" value="missing"> Σημείωση ως «δεν βρέθηκε»</label>
+  </fieldset>
+  <p><button type="submit">Κλείσιμο και εφαρμογή</button></p>
+</form>
+{% else %}
+<p><a class="button" href="/inventory/pending">Εκκρεμότητες Κτηματολογίου →</a></p>
+<form method="post" action="/campaigns/{{ campaign.id }}/link" class="card edit-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h2>Σύνδεση με επίσημη απογραφή</h2>
+  <p class="muted">Μετά την καταχώριση στο Κτηματολόγιο και την εισαγωγή της νέας εκτύπωσης.</p>
+  <label for="l-snap" class="visually-hidden">Απογραφή</label>
+  <select id="l-snap" name="snapshot_id">
+    <option value="">— χωρίς σύνδεση —</option>
+    {% for s in snapshots %}<option value="{{ s.id }}"{% if campaign.linked_snapshot_id == s.id %} selected{% endif %}>{{ s.inventory_no }} · {{ s.inventory_date|date }}</option>{% endfor %}
+  </select>
+  <button type="submit">Αποθήκευση</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -87,6 +87,20 @@ class EventOrigin(_Labeled):
     SYSTEM = "system"
 
 
+class CampaignState(_Labeled):
+    OPEN = "open"
+    CLOSED = "closed"
+
+
+class CheckResult(_Labeled):
+    """Αποτέλεσμα φυσικού ελέγχου ενός είδους σε καμπάνια (FR-INV-07)."""
+
+    UNCHECKED = "unchecked"
+    FOUND = "found"
+    MISSING = "missing"
+    ELSEWHERE = "elsewhere"
+
+
 class PendingKind(_Labeled):
     """Ομάδες εκκρεμοτήτων Κτηματολογίου (docs/04 Ροή Γ) — η σειρά είναι η σειρά εμφάνισης."""
 
@@ -143,6 +157,12 @@ _LABEL_PAIRS: tuple[tuple[StrEnum, str], ...] = (
     (EventOrigin.CAMPAIGN, "Καμπάνια"),
     (EventOrigin.IMPORT, "Εισαγωγή"),
     (EventOrigin.SYSTEM, "Σύστημα"),
+    (CampaignState.OPEN, "Ανοιχτή"),
+    (CampaignState.CLOSED, "Κλειστή"),
+    (CheckResult.UNCHECKED, "Χωρίς έλεγχο"),
+    (CheckResult.FOUND, "Βρέθηκε"),
+    (CheckResult.MISSING, "Δεν βρέθηκε"),
+    (CheckResult.ELSEWHERE, "Σε άλλο χώρο"),
     (PendingKind.MOVED, "Μετακινήσεις"),
     (PendingKind.STATUS, "Καταστάσεις"),
     (PendingKind.NEW_KT, "Νέα είδη με ΚΤ"),

@@ -15,7 +15,15 @@ from sqlalchemy.orm import Session
 
 from app import __version__
 from app.config import Settings
-from app.domain.enums import AssetStatus, ComponentKind, ComponentOrigin, EventOrigin, EventType
+from app.domain.enums import (
+    AssetStatus,
+    CampaignState,
+    CheckResult,
+    ComponentKind,
+    ComponentOrigin,
+    EventOrigin,
+    EventType,
+)
 from app.web.menu import MAIN_MENU, SEARCH_ACTION, active_key
 
 APP_DIR = Path(__file__).resolve().parent.parent
@@ -72,6 +80,8 @@ templates.env.globals.update(
     component_origin_label=_labeler(ComponentOrigin),
     event_type_label=_labeler(EventType),
     event_origin_label=_labeler(EventOrigin),
+    campaign_state_label=_labeler(CampaignState),
+    result_label=_labeler(CheckResult),
 )
 templates.env.filters["date"] = _date_filter
 templates.env.filters["datetime"] = _datetime_filter

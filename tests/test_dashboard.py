@@ -65,7 +65,8 @@ def test_home_recent_changes(web: TestClient) -> None:
 def test_about_page(web: TestClient) -> None:
     """FR-SYS-07: έκδοση, σχήμα βάσης, τελευταίο αντίγραφο."""
     from app import __version__
+    from tests.test_backup import HEAD
 
     html = web.get("/about").text
-    assert __version__ in html and "Έκδοση σχήματος βάσης" in html and "0003" in html
+    assert __version__ in html and "Έκδοση σχήματος βάσης" in html and HEAD in html
     assert "Τελευταίο αντίγραφο" in html

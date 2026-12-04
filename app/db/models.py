@@ -29,6 +29,8 @@ from app.domain.enums import (
     LOCAL_CODE_GLOB,
     AssetStatus,
     AttachmentKind,
+    CampaignState,
+    CheckResult,
     ComponentKind,
     ComponentOrigin,
     EventOrigin,
@@ -330,3 +332,50 @@ class PendingAck(Base):
     to_value: Mapped[str] = mapped_column(String(300), default="")
     acked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     note: Mapped[str | None] = mapped_column(String(300))
+
+
+class Campaign(Base):
+    """Καμπάνια φυσικής απογραφής (FR-INV-07/08, docs/04 Ροή Β, migration `0004`)."""
+
+    __tablename__ = "campaign"
+    __table_args__ = (check_in("state", CampaignState.values(), name="state"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    state: Mapped[str] = mapped_column(String(10), default=CampaignState.OPEN.value)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    closed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    linked_snapshot_id: Mapped[int | None] = mapped_column(ForeignKey("snapshot.id"))
+    notes: Mapped[str | None] = mapped_column(Text)
+
+    checks: Mapped[list[CampaignCheck]] = relationship(
+        back_populates="campaign", cascade="all, delete-orphan", order_by="CampaignCheck.id"
+    )
+    linked_snapshot: Mapped[Snapshot | None] = relationship()
+
+
+class CampaignCheck(Base):
+    """Ένα είδος στη λίστα ελέγχου μιας καμπάνιας."""
+
+    __tablename__ = "campaign_check"
+    __table_args__ = (
+        check_in("result", CheckResult.values(), name="result"),
+        UniqueConstraint("campaign_id", "asset_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        ForeignKey("campaign.id", ondelete="CASCADE"), index=True
+    )
+    asset_id: Mapped[int] = mapped_column(ForeignKey("asset.id"))
+    expected_location_id: Mapped[int | None] = mapped_column(ForeignKey("location.id"))
+    result: Mapped[str] = mapped_column(String(10), default=CheckResult.UNCHECKED.value)
+    found_location_id: Mapped[int | None] = mapped_column(ForeignKey("location.id"))
+    observed_status: Mapped[str | None] = mapped_column(String(20))
+    comment: Mapped[str | None] = mapped_column(String(300))
+    checked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    campaign: Mapped[Campaign] = relationship(back_populates="checks")
+    asset: Mapped[Asset] = relationship()
+    expected_location: Mapped[Location | None] = relationship(foreign_keys=[expected_location_id])
+    found_location: Mapped[Location | None] = relationship(foreign_keys=[found_location_id])
