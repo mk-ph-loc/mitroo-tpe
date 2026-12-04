@@ -1,6 +1,12 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T05 ☑ (M6 πλήρες) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.7.0.dev0 (τελευταία release 0.6.0) · **Task:** Release v0.6.0 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## Release v0.6.0
+- `__version__ = "0.6.0"`, CHANGELOG `## [0.6.0] – 2026-12-04` (σχήμα `0006 → 0010`). Πακέτο `mitroo-tpe-v0.6.0.zip` (209 αρχεία, 483 KB) με smoke ✔ (commit `chore(release): v0.6.0`). `tools/check.sh` πράσινο (807 τεστ).
+- Δοκιμή σε container (Ubuntu, `--no-apt --no-systemd`, εκκίνηση με την εντολή του unit ως `mitroo`): install v0.5.0 (πακέτο από το commit `chore(release): v0.5.0`, seed δείγματος) + νέος χώρος → update v0.6.0 (backup `pre-v0.6.0`, migrate `0006 → 0010`), σύνδεση με τον κωδικό της 0.5.0, ο χώρος υπάρχει, `/`, `/about` (0.6.0), είδη, απογραφές, εκκρεμότητες, χρονολόγιο, καμπάνιες, R01/R07, χώροι, βλάβες, Βιβλίο Συμβάντων (+ XLSX), συντήρηση, Π12, λογισμικό, εικόνες, R10, δίκτυο/R11 (+ XLSX) ✔ (4–110 ms)· νέα βλάβη σε είδος (φαίνεται στην καρτέλα, στο δελτίο και στο Βιβλίο Συμβάντων), εργασία συντήρησης, λογισμικό, ανέβασμα CSV σάρωσης → προεπισκόπηση ✔· χειροκίνητο backup ως `mitroo` ✔· κανένα σφάλμα στο log.
+- **Tag `v0.6.0` από τον χρήστη** (`.\deploy-mitroo-tpe.ps1 .\mitroo-tpe-v0.6.0.zip -PushTag`). Ο χρήστης ενημερώθηκε να εγκαταστήσει **απευθείας την 0.6.0** στο CT (πρώτη εγκατάσταση = M1-T10).
+- Επόμενη ανάπτυξη: `0.7.0.dev0` (M7 — διοικητικά & έντυπα: παραλαβές, δανεισμοί, αποσύρσεις, μηχανή DOCX με Π05/Π07/Π08/Π09).
 
 ## M6-T01 — βλάβες/αιτήματα (FR-TEC-01)
 - **Migration `0007`**: `ticket` (asset_id/seat_id/location_id όλα NULL + SET NULL, title ≤200, description, status, priority, handler — CHECK από τα enums, external_ref ≤100, opened_at, resolved_at, **cost_cents** ≥0, resolution, updated_at· index status+opened_at) και `ticket_note` (ticket_id CASCADE, ts, text, status_from/status_to). docs/03 ενημερώθηκε (`cost` → `cost_cents`).
@@ -59,8 +65,6 @@
 - Οπτικός έλεγχος σε headless Chrome (ανέβασμα CSV μορφής Advanced IP Scanner, προεπισκόπηση, εφαρμογή, R11), κανένα σφάλμα console.
 - Τεστ: `tests/test_network.py` (5). Σύνολο **807**. Καμία νέα εξάρτηση (μόνο stdlib: `xml.etree`, `csv`, `ipaddress`, `html`).
 
-## Επόμενο: Release v0.6.0
-- M6 ολοκληρώθηκε (T01–T05). `__version__ = "0.6.0"`, CHANGELOG `## [0.6.0] – …` (σχήμα `0006 → 0010`), `python3 tools/make_release.py --smoke`, δοκιμή αναβάθμισης σε container από v0.5.0 (πακέτο από το commit `chore(release): v0.5.0`), tag από τον χρήστη. Μετά `0.7.0.dev0` (M7 — διοικητικά & έντυπα: παραλαβές, δανεισμοί, αποσύρσεις, μηχανή DOCX με Π05/Π07/Π08/Π09).
 
 ## Release v0.5.0
 - `__version__ = "0.5.0"`, CHANGELOG `## [0.5.0] – 2026-12-04` (σχήμα `0004 → 0006`). Πακέτο `mitroo-tpe-v0.5.0.zip` (168 αρχεία, 382 KB) με smoke ✔ (commit `chore(release): v0.5.0`).
