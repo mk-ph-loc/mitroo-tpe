@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Δεν βρέθηκε · Τεχνικά · Μητρώο ΤΠΕ{% endblock %}
 {% block content %}
+{% if what == 'maintenance' %}
+<p class="breadcrumb"><a href="/tech/maintenance">Συντήρηση</a></p>
+<h1>Η εργασία συντήρησης δεν βρέθηκε</h1>
+<p><a href="/tech/maintenance">Επιστροφή στο πρόγραμμα συντήρησης</a></p>
+{% else %}
 <p class="breadcrumb"><a href="/tech/tickets">Βλάβες</a></p>
 <h1>Η βλάβη δεν βρέθηκε</h1>
 <p><a href="/tech/tickets">Επιστροφή στις βλάβες</a></p>
+{% endif %}
 {% endblock %}

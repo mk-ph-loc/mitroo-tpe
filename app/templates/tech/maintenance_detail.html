@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "tech/_maint_macros.html" as mx with context %}
+{% block title %}{{ m.title }} · Συντήρηση · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/tech/maintenance">Συντήρηση</a> › {{ m.title }}</p>
+<div class="page-head">
+  <h1>{{ m.title }}</h1>
+  <p class="toolbar"><span class="badge {{ mx.state_badge[state.value] }}">{{ state.label }}</span></p>
+</div>
+
+<section class="card">
+  <dl class="fields two-col">
+    <div class="field"><dt>Αφορά</dt><dd>{{ mx.target(m, asset_url) }}</dd></div>
+    <div class="field"><dt>Συχνότητα</dt><dd>{{ maintenance_interval(m.every_days) }}</dd></div>
+    <div class="field"><dt>{{ labels.next_due }}</dt><dd>{% if m.next_due %}{{ m.next_due|date }} ({{ due_text(m.next_due) }}){% else %}—{% endif %}</dd></div>
+    <div class="field"><dt>Εκτελέσεις</dt><dd>{{ m.logs|length }}{% if m.logs %} · τελευταία {{ m.logs[0].done_at|date }}{% endif %}</dd></div>
+  </dl>
+  {% if m.description %}<h2>{{ labels.description }}</h2><p class="notes">{{ m.description }}</p>{% endif %}
+  {% if m.active %}<div class="toolbar">{{ mx.done_form(m, today, csrf_token, "/tech/maintenance/" ~ m.id ~ "#istoriko") }}</div>{% endif %}
+</section>
+
+<section class="card" id="istoriko">
+  <h2>Ιστορικό εκτελέσεων</h2>
+  {% if m.logs %}
+  <ol class="timeline">
+    {% for log in m.logs %}<li><span class="muted">{{ log.done_at|date }}</span> — {{ log.note or 'Ολοκληρώθηκε' }}</li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="muted">Δεν έχει εκτελεστεί ακόμη.</p>{% endif %}
+</section>
+
+<section class="card no-print" id="epexergasia">
+  <details{% if errors %} open{% endif %}>
+    <summary><strong>Επεξεργασία</strong></summary>
+    <form method="post" action="/tech/maintenance/{{ m.id }}" class="edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% include "tech/_maint_fields.html" %}
+      <p><button type="submit">Αποθήκευση</button></p>
+    </form>
+  </details>
+  {% if not m.logs %}
+  <form method="post" action="/tech/maintenance/{{ m.id }}/delete" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p><button type="submit" class="danger">Διαγραφή εργασίας</button></p>
+  </form>
+  {% else %}<p class="muted">Για να σταματήσει, αφαιρέστε το «Ενεργή» — το ιστορικό εκτελέσεων κρατιέται.</p>{% endif %}
+</section>
+{% endblock %}

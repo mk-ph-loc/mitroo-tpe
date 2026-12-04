@@ -1,9 +1,9 @@
 """Τεχνικά — μενού «Τεχνικά»: βλάβες/αιτήματα (M6-T01, FR-TEC-01), Βιβλίο Συμβάντων (M6-T02,
-FR-TEC-02, R09)."""
+FR-TEC-02, R09), πρόγραμμα συντήρησης (M6-T03, FR-TEC-03, Π12)."""
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
@@ -12,13 +12,16 @@ from fastapi.responses import RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.db.models import Ticket
+from app.db.models import MaintenanceTask, Ticket
 from app.domain.enums import AssetStatus, TicketHandler, TicketPriority, TicketStatus
+from app.domain.maintenance import DUE_SOON_DAYS, INTERVALS, due_state, due_text
 from app.domain.tickets import TRANSITIONS, action_label, cost_input
 from app.exporters.csv_export import to_csv
 from app.exporters.xlsx import to_xlsx
 from app.services import event_log as el
+from app.services import maintenance as ms
 from app.services import tickets as ts
+from app.services.asset_edit import category_options
 from app.services.assets import location_options
 from app.web.assets import asset_url
 from app.web.deps import flash, get_db, get_settings_dep, render
@@ -42,8 +45,8 @@ def _int(value: str | None) -> int | None:
     return int(value) if value and value.isdigit() else None
 
 
-def _not_found(request: Request) -> Response:
-    return render(request, "tech/not_found.html", {}, 404)
+def _not_found(request: Request, what: str = "ticket") -> Response:
+    return render(request, "tech/not_found.html", {"what": what}, 404)
 
 
 def _choices() -> dict[str, Any]:
@@ -295,3 +298,208 @@ def event_log_xlsx(request: Request, db: Db, settings: Cfg) -> Response:
 @router.get("/tech/log.csv")
 def event_log_csv(request: Request, db: Db, settings: Cfg) -> Response:
     return _log_export(request, db, settings, "csv")
+
+
+# ── Πρόγραμμα συντήρησης (M6-T03, FR-TEC-03, Π12) ──
+
+CHECKLIST_DAYS = 30
+
+
+def _today(settings: Settings) -> date:
+    return datetime.now(ZoneInfo(settings.app.timezone)).date()
+
+
+def _maint_choices(db: Session, today: date) -> dict[str, Any]:
+    return {
+        "labels": ms.LABELS,
+        "intervals": list(INTERVALS.items()),
+        "locations": location_options(db),
+        "categories": category_options(db),
+        "today": today,
+        "due_text": lambda d: due_text(d, today),
+        "asset_url": asset_url,
+    }
+
+
+@router.get("/tech/maintenance")
+def maintenance_index(request: Request, db: Db, settings: Cfg) -> Response:
+    today = _today(settings)
+    return render(
+        request,
+        "tech/maintenance.html",
+        {
+            "groups": ms.grouped_tasks(db, today),
+            "suggested": ms.suggested_available(db),
+            "soon_days": DUE_SOON_DAYS,
+            **_maint_choices(db, today),
+        },
+    )
+
+
+def _maint_form(
+    request: Request,
+    db: Session,
+    today: date,
+    task: MaintenanceTask | None,
+    values: dict[str, str],
+    errors: dict[str, str],
+    status: int = 200,
+) -> Response:
+    return render(
+        request,
+        "tech/maintenance_new.html" if task is None else "tech/maintenance_detail.html",
+        {
+            "m": task,
+            "values": values,
+            "errors": errors,
+            "state": due_state(task.next_due, task.active, today) if task else None,
+            **_maint_choices(db, today),
+        },
+        status,
+    )
+
+
+def _task_values(task: MaintenanceTask) -> dict[str, str]:
+    return {
+        "title": task.title,
+        "description": task.description or "",
+        "every_days": str(task.every_days or ""),
+        "next_due": task.next_due.isoformat() if task.next_due else "",
+        "active": "1" if task.active else "",
+        "asset": task.asset.code if task.asset else "",
+        "location": str(task.location_id or ""),
+        "category": str(task.category_id or ""),
+    }
+
+
+@router.get("/tech/maintenance/new")
+def maintenance_new(request: Request, db: Db, settings: Cfg) -> Response:
+    """Νέα εργασία· `?asset=ΚΤ-…` ή `?location=<id>` για προσυμπλήρωση."""
+    today = _today(settings)
+    values = {"next_due": today.isoformat(), "every_days": "30", **dict(request.query_params)}
+    return _maint_form(request, db, today, None, values, {})
+
+
+@router.post("/tech/maintenance/new")
+async def maintenance_create(request: Request, db: Db, settings: Cfg) -> Response:
+    today = _today(settings)
+    values = _form(await request.form())
+    try:
+        task = ms.create_task(db, values, today)
+        db.commit()
+    except ms.MaintenanceError as exc:
+        db.rollback()
+        return _maint_form(request, db, today, None, values, {exc.field or "title": str(exc)}, 422)
+    flash(request, f"Η εργασία «{task.title}» καταχωρίστηκε.")
+    return RedirectResponse("/tech/maintenance", status_code=303)
+
+
+@router.post("/tech/maintenance/suggested")
+async def maintenance_suggested(request: Request, db: Db, settings: Cfg) -> Response:
+    form = await request.form()
+    titles = [str(v) for v in form.getlist("title")]
+    added = ms.add_suggested(db, titles, _today(settings))
+    db.commit()
+    flash(
+        request,
+        f"Προστέθηκαν {added} εργασίες με επόμενη εκτέλεση σήμερα — προσαρμόστε τις ημερομηνίες."
+        if added
+        else "Δεν επιλέχθηκε καμία νέα εργασία.",
+    )
+    return RedirectResponse("/tech/maintenance", status_code=303)
+
+
+@router.get("/tech/maintenance/checklist")
+def maintenance_checklist(request: Request, db: Db, settings: Cfg) -> Response:
+    """Π12 για εκτύπωση: ενεργές εργασίες με προθεσμία έως `until` (κενό = όλες)."""
+    today = _today(settings)
+    raw = request.query_params.get("until")
+    until: date | None
+    if raw is None:
+        until = today + timedelta(days=CHECKLIST_DAYS)
+    elif raw:
+        try:
+            until = date.fromisoformat(raw)
+        except ValueError:
+            until = today + timedelta(days=CHECKLIST_DAYS)
+    else:
+        until = None
+    return render(
+        request,
+        "tech/maintenance_checklist.html",
+        {
+            "rows": ms.checklist(db, today, until),
+            "until": until,
+            "school": settings.school,
+            "printed": datetime.now(ZoneInfo(settings.app.timezone)).strftime("%d/%m/%Y %H:%M"),
+            **_maint_choices(db, today),
+        },
+    )
+
+
+@router.get("/tech/maintenance/{task_id}")
+def maintenance_detail(task_id: int, request: Request, db: Db, settings: Cfg) -> Response:
+    task = ms.get_task(db, task_id)
+    if task is None:
+        return _not_found(request, "maintenance")
+    return _maint_form(request, db, _today(settings), task, _task_values(task), {})
+
+
+@router.post("/tech/maintenance/{task_id}")
+async def maintenance_update(task_id: int, request: Request, db: Db, settings: Cfg) -> Response:
+    today = _today(settings)
+    task = ms.get_task(db, task_id)
+    if task is None:
+        return _not_found(request, "maintenance")
+    values = _form(await request.form())
+    try:
+        changed = ms.update_task(db, task, values, today)
+        db.commit()
+    except ms.MaintenanceError as exc:
+        db.rollback()
+        task = ms.get_task(db, task_id)
+        assert task is not None
+        return _maint_form(request, db, today, task, values, {exc.field or "title": str(exc)}, 422)
+    flash(request, ("Αλλαγές: " + ", ".join(changed) + ".") if changed else "Καμία αλλαγή.")
+    return RedirectResponse(f"/tech/maintenance/{task_id}", status_code=303)
+
+
+def _return_to(values: dict[str, str], default: str) -> str:
+    target = values.get("return_to") or ""
+    return target if target.startswith("/tech/maintenance") and "//" not in target else default
+
+
+@router.post("/tech/maintenance/{task_id}/done")
+async def maintenance_done(task_id: int, request: Request, db: Db, settings: Cfg) -> Response:
+    task = ms.get_task(db, task_id)
+    if task is None:
+        return _not_found(request, "maintenance")
+    values = _form(await request.form())
+    try:
+        ms.complete_task(db, task, values, _today(settings), settings.app.timezone)
+        db.commit()
+        nxt = f" Επόμενη: {task.next_due:%d/%m/%Y}." if task.next_due else ""
+        flash(request, f"Ολοκληρώθηκε: «{task.title}».{nxt}")
+    except ms.MaintenanceError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+    return RedirectResponse(
+        _return_to(values, f"/tech/maintenance/{task_id}#istoriko"), status_code=303
+    )
+
+
+@router.post("/tech/maintenance/{task_id}/delete")
+def maintenance_delete(task_id: int, request: Request, db: Db) -> Response:
+    task = ms.get_task(db, task_id)
+    if task is None:
+        return _not_found(request, "maintenance")
+    try:
+        title = task.title
+        ms.delete_task(db, task)
+        db.commit()
+    except ms.MaintenanceError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+        return RedirectResponse(f"/tech/maintenance/{task_id}", status_code=303)
+    flash(request, f"Η εργασία «{title}» διαγράφηκε.")
+    return RedirectResponse("/tech/maintenance", status_code=303)

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Νέα εργασία συντήρησης · Τεχνικά · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/tech/maintenance">Συντήρηση</a> › Νέα εργασία</p>
+<h1>Νέα εργασία συντήρησης</h1>
+<form method="post" action="/tech/maintenance/new" class="card edit-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% include "tech/_maint_fields.html" %}
+  <p><button type="submit">Καταχώριση</button></p>
+</form>
+{% endblock %}

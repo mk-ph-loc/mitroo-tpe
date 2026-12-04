@@ -406,3 +406,18 @@ ol.timeline li { padding: 0.3rem 0 0.3rem 0.8rem; border-left: 3px solid var(--b
 .log-table tr.log-day th { background: var(--bg); text-align: left; font-weight: 600; }
 .log-table tr.k-ticket td:nth-child(2) { font-weight: 600; }
 .log-table td:nth-child(5) { min-width: 16rem; }
+
+/* ── Πρόγραμμα συντήρησης (M6-T03) ── */
+.done-form > summary { list-style: none; }
+.done-form > summary::-webkit-details-marker { display: none; }
+.done-form[open] { min-width: 16rem; }
+.maint-check { table-layout: fixed; }
+.maint-check th:nth-child(1) { width: 5%; }
+.maint-check th:nth-child(2) { width: 32%; }
+.maint-check th:nth-child(3) { width: 17%; }
+.maint-check th:nth-child(4) { width: 13%; }
+.maint-check th:nth-child(5) { width: 5%; }
+.maint-check th:nth-child(6) { width: 9%; }
+.maint-check th:nth-child(7) { width: 19%; }
+.maint-check td { overflow-wrap: break-word; }
+.maint-check td .muted { font-size: 0.9em; }

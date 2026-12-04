@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
@@ -15,6 +16,7 @@ from app.db.models import Event, Snapshot
 from app.domain.enums import AssetStatus
 from app.services.assets import AssetQuery, all_rows
 from app.services.backup import BackupInfo, list_backups, schema_revision
+from app.services.maintenance import TaskRow, due_tasks
 from app.services.pending import compute_pending
 from app.services.reports import ReportParams, report_obsolete
 from app.services.tickets import open_count
@@ -63,6 +65,7 @@ class Dashboard:
     to_upgrade: int
     pending_open: int = 0
     tickets_open: int = 0
+    maintenance_due: list[TaskRow] = field(default_factory=list)
 
 
 def backup_status(settings: Settings, now: datetime | None = None) -> BackupStatus:
@@ -124,6 +127,7 @@ def build_dashboard(session: Session, settings: Settings, current_year: int) -> 
         to_upgrade=counts.get("Προς αναβάθμιση", 0),
         pending_open=compute_pending(session).open_count,
         tickets_open=open_count(session),
+        maintenance_due=due_tasks(session, datetime.now(ZoneInfo(settings.app.timezone)).date()),
     )
 
 

@@ -3,7 +3,8 @@
 Ενιαία χρονολογική προβολή:
 - των **γεγονότων ειδών** (`event`: μετακινήσεις, καταστάσεις, νέα είδη, επεξεργασίες,
   καμπάνιες, εισαγωγές απογραφής) και
-- των **βλαβών** (`ticket`: άνοιγμα + κάθε σημείωση/αλλαγή κατάστασης του `ticket_note`).
+- των **βλαβών** (`ticket`: άνοιγμα + κάθε σημείωση/αλλαγή κατάστασης του `ticket_note`) και
+- των **ολοκληρώσεων συντήρησης** (`maintenance_log`, M6-T03).
 
 Τα events τύπου `ticket` (αντίγραφο της βλάβης στο ιστορικό του είδους) **παραλείπονται** —
 η βλάβη εμφανίζεται μία φορά, από τους δικούς της πίνακες, με όλες τις σημειώσεις.
@@ -40,6 +41,7 @@ Q_MAX = 100
 # Ομάδες τύπων (φίλτρο «Τύπος»), με τη σειρά εμφάνισης.
 KINDS: dict[str, str] = {
     "ticket": "Βλάβες",
+    "maintenance": "Συντήρηση",
     "moved": "Μετακινήσεις",
     "status": "Αλλαγές κατάστασης",
     "created": "Νέα είδη",
@@ -176,6 +178,7 @@ class LogEntry:
     seat: str = ""
     origin: str = ""
     location_ids: frozenset[int] = frozenset()  # για το φίλτρο χώρου (μετακίνηση: από + προς)
+    subject: str = ""  # αντικείμενο όταν δεν είναι είδος ή βλάβη (π.χ. «Όλα: Η/Υ»)
 
     @property
     def code(self) -> str:
@@ -186,6 +189,8 @@ class LogEntry:
         """Αντικείμενο της γραμμής σε απλό κείμενο (εξαγωγή)."""
         if self.asset is not None:
             return f"{self.asset.code} {self.asset.description}"
+        if self.subject:
+            return self.subject
         if self.ticket is not None:
             if self.ticket.seat is not None:
                 return f"Θέση {self.ticket.seat.label}"
@@ -383,6 +388,31 @@ def _ticket_entries(
     return entries
 
 
+def _maintenance_entries(
+    session: Session, start: datetime | None, end: datetime | None
+) -> list[LogEntry]:
+    from app.services.maintenance import logs_between, target_label
+
+    entries: list[LogEntry] = []
+    for log in logs_between(session, start, end):
+        task = log.task
+        location = task.location or (task.asset.location if task.asset else None)
+        entries.append(
+            LogEntry(
+                ts=log.done_at,
+                kind="maintenance",
+                title=f"Συντήρηση: {task.title}",
+                detail=log.note or "",
+                asset=task.asset,
+                location=location,
+                origin="Πρόγραμμα συντήρησης",
+                location_ids=frozenset({location.id} if location else ()),
+                subject="" if task.asset else target_label(task),
+            )
+        )
+    return entries
+
+
 def _matches(entry: LogEntry, key: str) -> bool:
     hay = " ".join(
         filter(
@@ -394,6 +424,7 @@ def _matches(entry: LogEntry, key: str) -> bool:
                 entry.title,
                 entry.detail,
                 entry.location_name,
+                entry.subject,
             ],
         )
     )
@@ -405,10 +436,12 @@ def build_log(session: Session, filters: LogFilters, tz: str) -> EventLog:
     start, end = filters.bounds(tz)
     kinds = set(filters.kinds)
     entries: list[LogEntry] = []
-    if kinds - {"ticket"}:
+    if kinds - {"ticket", "maintenance"}:
         entries += _event_entries(session, start, end, kinds)
     if "ticket" in kinds:
         entries += _ticket_entries(session, start, end)
+    if "maintenance" in kinds:
+        entries += _maintenance_entries(session, start, end)
     if filters.location_id:
         entries = [e for e in entries if filters.location_id in e.location_ids]
     if filters.q:

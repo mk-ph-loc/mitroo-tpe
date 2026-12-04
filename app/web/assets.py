@@ -68,6 +68,7 @@ from app.services.labels import (
     get_layout,
     public_info,
 )
+from app.services.maintenance import asset_tasks
 from app.services.qr import qr_svg, qr_url
 from app.services.tickets import asset_tickets
 from app.web.deps import flash, get_db, get_settings_dep, render
@@ -436,6 +437,7 @@ def asset_detail(code: str, request: Request, db: Db) -> Response:
             "component_kinds": [(k.value, k.label) for k in ComponentKind],
             "max_upload_mb": request.app.state.settings.uploads.max_mb,
             "tickets": asset_tickets(db, detail.asset),
+            "maintenance": asset_tasks(db, detail.asset),
         },
     )
 

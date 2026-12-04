@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "tech/_maint_macros.html" as mx with context %}
+{% block title %}Πρόγραμμα συντήρησης · Τεχνικά · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/tech">Τεχνικά</a> › Συντήρηση</p>
+<div class="page-head">
+  <h1>Πρόγραμμα συντήρησης</h1>
+  <p class="toolbar">
+    <a class="button secondary" href="/tech/maintenance/checklist">Λίστα ελέγχου (Π12)</a>
+    <a class="button secondary" href="/tech/log?kind=maintenance">Ιστορικό</a>
+    <a class="button" href="/tech/maintenance/new">+ Νέα εργασία</a>
+  </p>
+</div>
+
+{% if not groups %}
+<p>Δεν υπάρχει ακόμη καμία εργασία συντήρησης.</p>
+{% endif %}
+{% for state, rows in groups %}
+<section class="card maint-group s-{{ state.value }}">
+  <h2>{{ state.label }}{% if state.value == 'soon' %} <span class="muted">(επόμενες {{ soon_days }} ημέρες)</span>{% endif %} <span class="muted">· {{ rows|length }}</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Εργασία</th><th>Αφορά</th><th>Συχνότητα</th><th>Επόμενη</th><th>Τελευταία εκτέλεση</th><th class="no-print">Ενέργεια</th></tr></thead>
+      <tbody>
+        {% for r in rows %}{% set m = r.task %}
+        <tr>
+          <td><a href="/tech/maintenance/{{ m.id }}">{{ m.title }}</a></td>
+          <td>{{ mx.target(m, asset_url) }}</td>
+          <td class="nowrap">{{ r.interval }}</td>
+          <td class="nowrap">{% if m.next_due %}{{ m.next_due|date }} <span class="badge {{ mx.state_badge[state.value] }}">{{ due_text(m.next_due) }}</span>{% else %}—{% endif %}</td>
+          <td class="nowrap">{% if r.last_done %}{{ r.last_done.done_at|date }}{% else %}<span class="muted">ποτέ</span>{% endif %}</td>
+          <td class="no-print">{% if m.active %}{{ mx.done_form(m, today, csrf_token, "/tech/maintenance") }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+
+{% if suggested %}
+<section class="card no-print">
+  <details{% if not groups %} open{% endif %}>
+    <summary><strong>Προτεινόμενες εργασίες (Π12)</strong> <span class="muted">· {{ suggested|length }}</span></summary>
+    <form method="post" action="/tech/maintenance/suggested">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <ul class="plain">
+        {% for title, interval in suggested %}<li><label class="check"><input type="checkbox" name="title" value="{{ title }}" checked> {{ title }} <span class="muted">· {{ interval|lower }}</span></label></li>
+        {% endfor %}
+      </ul>
+      <p class="muted">Προστίθενται με επόμενη εκτέλεση σήμερα· αλλάξτε μετά την ημερομηνία ή τη συχνότητα κάθε εργασίας.</p>
+      <p><button type="submit">Προσθήκη επιλεγμένων</button></p>
+    </form>
+  </details>
+</section>
+{% endif %}
+{% endblock %}

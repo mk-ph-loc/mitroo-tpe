@@ -228,6 +228,17 @@
   <p class="toolbar"><a class="button secondary" href="/tech/tickets/new?asset={{ a.code|urlencode }}">+ Νέα βλάβη</a></p>
 </section>
 
+<section id="syntirisi" class="card">
+  <h2>Συντήρηση ({{ maintenance|length }})</h2>
+  {% if maintenance %}
+  <ul class="plain">
+    {% for m in maintenance %}<li><a href="/tech/maintenance/{{ m.id }}">{{ m.title }}</a> · {{ maintenance_interval(m.every_days) }}{% if m.active and m.next_due %} · επόμενη {{ m.next_due|date }}{% elif not m.active %} · <span class="muted">ανενεργή</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Καμία εργασία συντήρησης για αυτό το είδος.</p>{% endif %}
+  <p class="toolbar"><a class="button secondary" href="/tech/maintenance/new?asset={{ a.code|urlencode }}">+ Εργασία συντήρησης</a></p>
+</section>
+
 <section id="istoriko" class="card">
   <h2>Ιστορικό</h2>
   {% if d.events %}

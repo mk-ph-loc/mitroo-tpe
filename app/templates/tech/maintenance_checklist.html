@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "tech/_maint_macros.html" as mx with context %}
+{% block title %}Π12 Λίστα ελέγχου συντήρησης · Μητρώο ΤΠΕ{% endblock %}
+{% block main_class %}page sheet-page{% endblock %}
+{% block content %}
+<div class="no-print">
+  <p class="breadcrumb"><a href="/tech/maintenance">Συντήρηση</a> › Λίστα ελέγχου</p>
+  <h1>Λίστα ελέγχου συντήρησης (Π12)</h1>
+  <form method="get" action="/tech/maintenance/checklist" class="card filters">
+    <div class="filter-grid">
+      <label>Εργασίες με προθεσμία έως
+        <input type="date" name="until" value="{{ until.isoformat() if until else '' }}"></label>
+    </div>
+    <p class="toolbar"><button type="submit">Προβολή</button>
+      <a class="button secondary" href="/tech/maintenance/checklist?until=">Όλες οι ενεργές</a>
+      {% if rows %}<button type="button" class="secondary" data-print>Εκτύπωση</button>{% endif %}</p>
+  </form>
+</div>
+<article class="sheet checksheet">
+  <header class="sheet-head">
+    <div class="school"><strong>{{ school.name or "………………………………………………" }}</strong></div>
+    <div class="doc-title">
+      <h2>Λίστα ελέγχου συντήρησης (λογισμικό &amp; υλικό)</h2>
+      <span>{% if until %}Προθεσμία έως {{ until|date }}{% else %}Όλες οι ενεργές εργασίες{% endif %} · {{ rows|length }} εργασίες · {{ printed }}</span>
+    </div>
+  </header>
+  <table class="check-table maint-check">
+    <thead><tr><th>#</th><th>Εργασία</th><th>Αφορά</th><th>Προθεσμία</th><th>✔</th><th>Ημ/νία</th><th>Παρατηρήσεις</th></tr></thead>
+    <tbody>
+      {% for r in rows %}{% set m = r.task %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td><strong>{{ m.title }}</strong> <span class="muted">· {{ r.interval|lower }}</span>{% if m.description %}<br><span class="muted">{{ m.description }}</span>{% endif %}</td>
+        <td>{{ r.target }}</td>
+        <td>{{ m.next_due|date }}</td>
+        <td class="box">☐</td><td></td><td></td>
+      </tr>
+      {% endfor %}
+      {% for n in range(3) %}<tr class="blank"><td></td><td></td><td></td><td></td><td class="box">☐</td><td></td><td></td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <footer class="sign">Ελέγχθηκε από: ……………………………… · Ημερομηνία: ……/……/………… · Υπογραφή: ………………………</footer>
+</article>
+{% endblock %}

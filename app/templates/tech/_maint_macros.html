@@ -1,0 +1,22 @@
+{# Κοινά για τις σελίδες συντήρησης #}
+{% set state_badge = {"overdue": "danger", "today": "warn", "soon": "warn", "scheduled": "ok", "inactive": ""} %}
+{% macro target(m, asset_url) -%}
+{%- if m.asset -%}<a class="mono" href="{{ asset_url(m.asset.code) }}">{{ m.asset.code }}</a> {{ m.asset.description }}
+{%- elif m.location -%}<a href="/locations/{{ m.location.id }}">{{ m.location.display_name or m.location.official_name }}</a>
+{%- elif m.category -%}Όλα: {{ m.category.name }}
+{%- else -%}<span class="muted">Γενική</span>{%- endif -%}
+{%- endmacro %}
+{% macro done_form(m, today, csrf_token, return_to, label="Ολοκλήρωση") -%}
+<details class="done-form">
+  <summary class="button">{{ label }}</summary>
+  <form method="post" action="/tech/maintenance/{{ m.id }}/done" class="edit-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="return_to" value="{{ return_to }}">
+    <p><label for="d-on-{{ m.id }}">Ημερομηνία εκτέλεσης</label>
+      <input id="d-on-{{ m.id }}" type="date" name="done_on" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}"></p>
+    <p><label for="d-note-{{ m.id }}">Σημείωση (προαιρετικά)</label>
+      <textarea id="d-note-{{ m.id }}" name="note" rows="2" placeholder="Τι έγινε, ευρήματα"></textarea></p>
+    <p><button type="submit">Καταχώριση εκτέλεσης</button></p>
+  </form>
+</details>
+{%- endmacro %}

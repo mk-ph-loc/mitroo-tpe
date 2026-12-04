@@ -1,0 +1,55 @@
+{# Πεδία εργασίας συντήρησης· απαιτεί values, errors, labels, intervals, locations, categories, m (ή None) #}
+{% macro err(name) %}{% if name in errors %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro inv(name) %}{% if name in errors %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}{% endmacro %}
+{% set v = values or {} %}
+<div class="form-grid">
+  <div class="form-field wide">
+    <label for="m-title">{{ labels.title }} *</label>
+    <input id="m-title" name="title" value="{{ v.title or '' }}" maxlength="200" required placeholder="π.χ. Ενημερώσεις Windows στους σταθμούς"{{ inv('title') }}>
+    {{ err('title') }}
+  </div>
+  <div class="form-field wide">
+    <label for="m-description">{{ labels.description }}</label>
+    <textarea id="m-description" name="description" rows="3" placeholder="Τι ελέγχεται, βήματα, εντολές"{{ inv('description') }}>{{ v.description or '' }}</textarea>
+    {{ err('description') }}
+  </div>
+  <div class="form-field">
+    <label for="m-every">{{ labels.every_days }}</label>
+    <input id="m-every" name="every_days" value="{{ v.every_days or '' }}" inputmode="numeric" maxlength="4" list="m-intervals" aria-describedby="m-every-help"{{ inv('every_days') }}>
+    <datalist id="m-intervals">{% for days, label in intervals %}<option value="{{ days }}">{{ label }}</option>{% endfor %}</datalist>
+    <p class="muted" id="m-every-help">{% for days, label in intervals %}{{ days }} = {{ label|lower }}{% if not loop.last %} · {% endif %}{% endfor %} · κενό = μία φορά</p>
+    {{ err('every_days') }}
+  </div>
+  <div class="form-field">
+    <label for="m-next">{{ labels.next_due }}</label>
+    <input id="m-next" type="date" name="next_due" value="{{ v.next_due or '' }}"{{ inv('next_due') }}>
+    {{ err('next_due') }}
+  </div>
+  {% if m %}
+  <div class="form-field">
+    <label class="check"><input type="checkbox" name="active" value="1"{% if v.active == '1' %} checked{% endif %}> {{ labels.active }}</label>
+  </div>
+  {% endif %}
+</div>
+<fieldset>
+  <legend>{{ labels.target }} <span class="muted">(ένα από τα τρία ή κανένα = γενική εργασία)</span></legend>
+  {{ err('target') }}
+  <div class="form-grid">
+    <div class="form-field">
+      <label for="m-location">{{ labels.location }}</label>
+      <select id="m-location" name="location"{{ inv('location') }}><option value="">—</option>
+        {% for o in locations %}<option value="{{ o.value }}"{% if o.value == (v.location or '')|string %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>{{ err('location') }}
+    </div>
+    <div class="form-field">
+      <label for="m-category">{{ labels.category }}</label>
+      <select id="m-category" name="category"{{ inv('category') }}><option value="">—</option>
+        {% for value, label in categories %}<option value="{{ value }}"{% if value == (v.category or '')|string %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>{{ err('category') }}
+    </div>
+    <div class="form-field">
+      <label for="m-asset">{{ labels.asset }} (κωδικός)</label>
+      <input id="m-asset" name="asset" value="{{ v.asset or '' }}" maxlength="20" placeholder="ΚΤ-…"{{ inv('asset') }}>{{ err('asset') }}
+    </div>
+  </div>
+</fieldset>

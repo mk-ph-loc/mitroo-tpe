@@ -56,6 +56,15 @@
     {% else %}<p class="muted">Δεν έχει εισαχθεί απογραφή.</p>{% endif %}
     <p>Εκκρεμότητες Κτηματολογίου: <a href="/inventory/pending"><strong>{{ board.pending_open }}</strong></a></p>
     <p>Ενεργές βλάβες: <a href="/tech/tickets"><strong>{{ board.tickets_open }}</strong></a></p>
+    <h2>Συντήρηση</h2>
+    {% if board.maintenance_due %}
+    <ul class="plain maint-due">
+      {% for r in board.maintenance_due[:6] %}<li><a href="/tech/maintenance/{{ r.task.id }}">{{ r.task.title }}</a> · {% if r.state.value == 'overdue' %}<span class="badge danger">{{ r.state.label|lower }} από {{ r.task.next_due|date }}</span>{% elif r.state.value == 'today' %}<span class="badge warn">σήμερα</span>{% else %}{{ r.task.next_due|date }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% if board.maintenance_due|length > 6 %}<p class="muted">… και {{ board.maintenance_due|length - 6 }} ακόμη.</p>{% endif %}
+    <p><a href="/tech/maintenance">Πρόγραμμα συντήρησης →</a></p>
+    {% else %}<p class="muted">Καμία εργασία για τις επόμενες 7 ημέρες. <a href="/tech/maintenance">Πρόγραμμα →</a></p>{% endif %}
     <h2>Αντίγραφα ασφαλείας</h2>
     {% if board.backup.latest %}
     <p>Τελευταίο: {{ board.backup.latest.created|datetime }} ({{ board.backup.age_text }}) · σύνολο {{ board.backup.count }}.</p>

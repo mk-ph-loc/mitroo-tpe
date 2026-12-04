@@ -27,6 +27,7 @@ from app.domain.enums import (
     TicketPriority,
     TicketStatus,
 )
+from app.domain.maintenance import interval_label
 from app.domain.tickets import format_cost
 from app.web.menu import MAIN_MENU, SEARCH_ACTION, active_key
 
@@ -93,6 +94,7 @@ templates.env.globals.update(
 templates.env.filters["date"] = _date_filter
 templates.env.filters["datetime"] = _datetime_filter
 templates.env.filters["money"] = format_cost
+templates.env.globals["maintenance_interval"] = interval_label
 
 
 def get_settings_dep(request: Request) -> Settings:

@@ -505,3 +505,67 @@ class TicketNote(Base):
     status_to: Mapped[str | None] = mapped_column(String(20))
 
     ticket: Mapped[Ticket] = relationship(back_populates="notes")
+
+
+class MaintenanceTask(Base):
+    """Εργασία συντήρησης (FR-TEC-03, M6-T03, migration `0008`).
+
+    Αφορά **το πολύ ένα** από: είδος, χώρο, κατηγορία — ή κανένα (γενική εργασία
+    εργαστηρίου/σχολείου). `every_days` NULL = μία φορά (μετά την ολοκλήρωση γίνεται ανενεργή).
+    `next_due` είναι τοπική ημερομηνία (χωρίς ώρα).
+    """
+
+    __tablename__ = "maintenance_task"
+    __table_args__ = (
+        CheckConstraint(
+            "every_days IS NULL OR (every_days >= 1 AND every_days <= 3650)", name="every_days"
+        ),
+        CheckConstraint(
+            "(asset_id IS NOT NULL) + (location_id IS NOT NULL) + (category_id IS NOT NULL) <= 1",
+            name="one_target",
+        ),
+        Index("ix_maintenance_task_active_due", "active", "next_due"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    asset_id: Mapped[int | None] = mapped_column(
+        ForeignKey("asset.id", ondelete="SET NULL"), index=True
+    )
+    location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("location.id", ondelete="SET NULL"), index=True
+    )
+    category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("category.id", ondelete="SET NULL"), index=True
+    )
+    every_days: Mapped[int | None] = mapped_column(Integer)
+    next_due: Mapped[date | None] = mapped_column(Date)
+    active: Mapped[bool] = mapped_column(default=True, server_default="1")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+    asset: Mapped[Asset | None] = relationship()
+    location: Mapped[Location | None] = relationship()
+    category: Mapped[Category | None] = relationship()
+    logs: Mapped[list[MaintenanceLog]] = relationship(
+        back_populates="task",
+        cascade="all, delete-orphan",
+        order_by="MaintenanceLog.done_at.desc()",
+    )
+
+
+class MaintenanceLog(Base):
+    """Ολοκλήρωση εργασίας συντήρησης: πότε έγινε (`done_at`, aware UTC) και σημείωση."""
+
+    __tablename__ = "maintenance_log"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    task_id: Mapped[int] = mapped_column(
+        ForeignKey("maintenance_task.id", ondelete="CASCADE"), index=True
+    )
+    done_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    task: Mapped[MaintenanceTask] = relationship(back_populates="logs")

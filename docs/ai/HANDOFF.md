@@ -1,6 +1,6 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T03 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
 
 ## M6-T01 — βλάβες/αιτήματα (FR-TEC-01)
 - **Migration `0007`**: `ticket` (asset_id/seat_id/location_id όλα NULL + SET NULL, title ≤200, description, status, priority, handler — CHECK από τα enums, external_ref ≤100, opened_at, resolved_at, **cost_cents** ≥0, resolution, updated_at· index status+opened_at) και `ticket_note` (ticket_id CASCADE, ts, text, status_from/status_to). docs/03 ενημερώθηκε (`cost` → `cost_cents`).
@@ -25,8 +25,19 @@
 - Οπτικός έλεγχος σε headless Chrome (σελίδα + PDF A4), κανένα σφάλμα console.
 - Τεστ: `tests/test_event_log.py` (4). Σύνολο **750**. Καμία νέα εξάρτηση.
 
-## Επόμενο: M6-T03
-- Πρόγραμμα συντήρησης (FR-TEC-03, Π12): επαναλαμβανόμενες εργασίες με επόμενη ημερομηνία, ολοκλήρωση + σημείωση, υπενθυμίσεις στην αρχική. Οι ολοκληρώσεις να μπουν στο Βιβλίο Συμβάντων ως νέο `KINDS["maintenance"]`.
+## M6-T03 — πρόγραμμα συντήρησης (FR-TEC-03, Π12)
+- **Migration `0008`**: `maintenance_task` (title ≤200, description, asset_id/location_id/category_id SET NULL — **το πολύ ένα** με CHECK `one_target` (άθροισμα `IS NOT NULL` ≤ 1), every_days NULL = μία φορά / 1–3650 CHECK, next_due Date (τοπική), active, created_at, updated_at· index active+next_due) και `maintenance_log` (task_id CASCADE, done_at UTC + index, note, created_at). docs/03 ενημερώθηκε (αντί για `scope/scope_id` ρητά FK, όπως στο `ticket`). Η migration γράφτηκε με `sa.DateTime()` (όχι import του `app.db.base`).
+- `app/domain/maintenance.py`: `INTERVALS` (7, 14, 30, 90, 182, 365 → ετικέτες), `interval_label`, `parse_every_days` (κενό/0 = μία φορά, `ValueError`), `next_due_after(done_on, every_days)` (**από την ημερομηνία εκτέλεσης**), `DueState` (overdue, today, soon, scheduled, inactive + `label`), `STATE_ORDER`, `due_state(next_due, active, today, DUE_SOON_DAYS=7)`, `due_text` («σε 3 ημέρες», «χθες»…), `SUGGESTED` (10 εργασίες Π12/ετήσιου ημερολογίου: τίτλος, ημέρες, περιγραφή).
+- `app/services/maintenance.py`: `MaintenanceError(message, field)`, `LABELS`, `target_label` («Γενική», «Όλα: <κατηγορία>»), `parse_fields(session, form, today, with_active)` (πεδία `title`, `description`, `every_days`, `next_due` — υποχρεωτικό αν ενεργή, `active`=«1», στόχος `asset` κωδικός | `location` id | `category` id· >1 → σφάλμα `target`), `create_task` (πάντα ενεργή), `get_task`, `update_task` → ετικέτες αλλαγμένων (σύγκριση `_snapshot`), `done_timestamp` (σήμερα → τώρα, παλαιότερη → 12:00 τοπικά), `complete_task(session, task, form, today, tz)` (`done_on` ≤ σήμερα· recurring → νέα προθεσμία, μίας φοράς → ανενεργή + next_due None), `delete_task` (μόνο χωρίς logs), `add_suggested(titles, next_due)` (χωρίς διπλά με `search_key`), `suggested_available`, `TaskRow(task, state, last_done)` (+ `target`, `interval`), `grouped_tasks`, `due_tasks` (αρχική), `checklist(today, until|None)`, `asset_tasks`, `logs_between` (Βιβλίο Συμβάντων). Audit entity `maintenance_task`: create/update/done/delete — **κανένα event είδους** (θα χρειαζόταν αλλαγή του CHECK τύπων στο `event`)· οι εκτελέσεις φαίνονται από το `maintenance_log`.
+- Η επεξεργασία στέλνει πάντα όλα τα πεδία (και τον στόχο)· POST χωρίς `asset`/`location`/`category` = γενική εργασία.
+- Web (router `tech`, δηλωμένα πριν από το `/{task_id}`): `GET /tech/maintenance`, `GET/POST /tech/maintenance/new` (`?asset=`, `?location=`· 422), `POST …/suggested` (πολλαπλά `title`), `GET …/checklist` (`until`: χωρίς → σήμερα+30, κενό → όλες οι ενεργές), `GET/POST …/{id}`, `POST …/{id}/done` (`done_on`, `note`, `return_to` μόνο `/tech/maintenance…`), `POST …/{id}/delete`. `_not_found(request, what)` — το `tech/not_found.html` ξεχωρίζει βλάβη/εργασία.
+- Templates `tech/maintenance|maintenance_new|maintenance_detail|maintenance_checklist|_maint_fields|_maint_macros.html` (ολοκλήρωση ως `<details class="done-form">`, χωρίς JS). Π12: `table.maint-check` με `table-layout: fixed` και πλάτη στηλών στο app.css (η συχνότητα μέσα στο κελί της εργασίας).
+- Ενσωματώσεις: αρχική (`Dashboard.maintenance_due` — έως 6 + «… και n ακόμη»), καρτέλα είδους (`#syntirisi`, Jinja global `maintenance_interval`), Βιβλίο Συμβάντων `KINDS["maintenance"]` = «Συντήρηση» (στην προεπιλογή· `LogEntry.subject` για γενικές/κατηγορίας· χώρος = της εργασίας ή του είδους), σύνδεσμοι από βλάβες και βιβλίο.
+- Οπτικός έλεγχος σε headless Chrome (λίστα με ανοιχτή ολοκλήρωση, καρτέλα, αρχική, PDF Π12), κανένα σφάλμα console.
+- Τεστ: `tests/test_maintenance.py` (7). Σύνολο **769**. Καμία νέα εξάρτηση.
+
+## Επόμενο: M6-T04
+- Λογισμικό & εικόνες ΛΣ (FR-TEC-04, R10): κατάλογος λογισμικού (όνομα, έκδοση, άδεια, πλατφόρμα, μάθημα) και εγκαταστάσεις ανά είδος ή ανά «εικόνα» (LTSP image, εικόνα Windows)· αναφορά R10 ανά σταθμό/εικόνα· ενότητα «Λογισμικό» στην καρτέλα και στο δελτίο (τώρα «v0.6»).
 - Π05 «Αίτημα τεχνικής υποστήριξης» (ticket + asset) έρχεται με τη μηχανή DOCX (M7-T04).
 
 ## Release v0.5.0
