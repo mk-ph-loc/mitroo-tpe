@@ -7,6 +7,7 @@ PyYAML>=6                # ανάγνωση config.yaml (απαιτείται α
 sqlalchemy>=2.0.30,<3   # ORM (ADR-0002)
 alembic>=1.13           # migrations (ADR-0002, FR-SYS-03)
 jinja2>=3.1             # templates (ADR-0001)
+qrcode>=7.4             # QR δελτίων/ετικετών, έξοδος SVG χωρίς Pillow (FR-REP-04, FR-AST-11)
 openpyxl>=3.1           # εξαγωγή XLSX (ADR-0006, FR-REP-03)
 python-multipart>=0.0.9 # ανάγνωση φορμών στο FastAPI (Form)
 argon2-cffi>=23.1       # hash κωδικού (FR-AUTH-01)

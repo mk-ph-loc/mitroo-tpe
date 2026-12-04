@@ -61,6 +61,7 @@ from app.services.components import (
     remove_component,
     update_component,
 )
+from app.services.qr import qr_svg, qr_url
 from app.web.deps import flash, get_db, get_settings_dep, render
 from app.web.security import safe_next
 
@@ -245,6 +246,43 @@ def asset_list_xlsx(request: Request, db: Db, settings: Cfg) -> Response:
 def asset_list_csv(request: Request, db: Db, settings: Cfg) -> Response:
     """FR-REP-03: η λίστα της οθόνης σε CSV (UTF-8 με BOM, «;»)."""
     return _export(request, db, settings, "csv")
+
+
+# ── Δελτίο μηχανήματος (FR-REP-04) και QR ──
+
+CARD_EVENTS = 15
+
+
+@router.get("/assets/{code}/card", response_class=HTMLResponse)
+def asset_card(code: str, request: Request, db: Db, settings: Cfg) -> Response:
+    """FR-REP-04: εκτυπώσιμο δελτίο A4 με QR (print.css)."""
+    detail = get_asset_detail(db, code)
+    if detail is None:
+        return render(request, "assets/not_found.html", {"code": code}, status_code=404)
+    if code != detail.asset.code:
+        return RedirectResponse(asset_url(detail.asset.code) + "/card", status_code=301)
+    target = qr_url(settings, detail.asset.code)
+    today = datetime.now(ZoneInfo(settings.app.timezone)).strftime("%d/%m/%Y")
+    return render(
+        request,
+        "print/asset_card.html",
+        {
+            "d": detail,
+            "asset_url": asset_url,
+            "qr": qr_svg(target, 32, label=detail.asset.code),
+            "qr_target": target,
+            "school": settings.school,
+            "today": today,
+            "events": detail.events[:CARD_EVENTS],
+            "describe_event": lambda e: describe_event(db, e),
+        },
+    )
+
+
+@router.get("/qr/{code}")
+def qr_landing(code: str) -> Response:
+    """Προορισμός του QR (σταθερό URL). Προσωρινά → καρτέλα· η σελίδα προορισμού στο M2-T07."""
+    return RedirectResponse(asset_url(code), status_code=303)
 
 
 # ── Νέο είδος (FR-AST-08) — πριν από το /assets/{code} ──

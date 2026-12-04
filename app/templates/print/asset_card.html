@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{%- set a = d.asset -%}
+{%- set s = d.row.summary -%}
+{% macro row(label, value) -%}
+<tr><th scope="row">{{ label }}</th><td>{% if value not in (None, "") %}{{ value }}{% else %}&nbsp;{% endif %}</td></tr>
+{%- endmacro %}
+{% block title %}Δελτίο {{ a.code }} · Μητρώο ΤΠΕ{% endblock %}
+{% block main_class %}page sheet-page{% endblock %}
+{% block content %}
+<div class="toolbar no-print">
+  <a class="button secondary" href="{{ asset_url(a.code) }}">← Καρτέλα</a>
+  <button type="button" data-print>Εκτύπωση</button>
+  <span class="muted">Συμβουλή: Εκτύπωση → «Αποθήκευση ως PDF» για ψηφιακό αντίγραφο.</span>
+</div>
+
+<article class="sheet card-sheet">
+  <header class="sheet-head">
+    <div class="school">
+      <strong>{{ school.name or "………………………………………………" }}</strong><br>
+      <span>{{ school.dde or "" }}</span>
+    </div>
+    <div class="doc-title">
+      <h1>Δελτίο μηχανήματος</h1>
+      <span>Ημερομηνία: {{ today }}</span>
+    </div>
+  </header>
+
+  <section class="ident">
+    <table class="kv">
+      {{ row("Κωδικός ΚΤ", a.kt_code) }}
+      {% if a.local_code %}{{ row("Τοπικός κωδικός", a.local_code) }}{% endif %}
+      {{ row("Περιγραφή", a.description) }}
+      {{ row("Μοντέλο", a.model_key) }}
+      {{ row("Κατηγορία", a.category.name if a.category else None) }}
+      {{ row("Χώρος", a.location.official_name if a.location else None) }}
+      {{ row("Κατάσταση", d.row.status_label) }}
+      {{ row("Σειριακός", a.serial) }}
+      {{ row("Έτος απόκτησης", a.acquired_year) }}
+      {{ row("Χρηματοδότηση/έργο", a.funding) }}
+      {{ row("Εγγύηση έως", a.warranty_until|date if a.warranty_until else None) }}
+      {% if a.parent %}{{ row("Υποστοιχείο του", a.parent.code ~ " · " ~ a.parent.description) }}{% endif %}
+    </table>
+    <figure class="qr-box">
+      {{ qr }}
+      <figcaption><strong>{{ a.code }}</strong><br><small>{{ qr_target }}</small></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Συστατικά</h2>
+    {% if a.components %}
+    <p class="summary">
+      {% if s.cpu %}<span>CPU: {{ s.cpu }}</span>{% endif %}
+      {% if s.ram_gb %}<span>RAM: {{ s.ram_gb }} GB</span>{% endif %}
+      {% if s.disk_gb %}<span>Δίσκος: {{ s.disk_gb }} GB{% if s.ssd %} (SSD){% endif %}</span>{% endif %}
+      {% if s.os_family %}<span>ΛΣ: {{ d.row.os }}</span>{% endif %}
+    </p>
+    <table class="grid">
+      <thead><tr><th>Είδος</th><th>Περιγραφή</th><th>Προέλευση</th></tr></thead>
+      <tbody>
+        {% for c in a.components %}<tr><td>{{ component_kind_label(c.kind) }}</td><td>{{ c.text }}</td><td>{{ component_origin_label(c.origin) }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">—</p>{% endif %}
+    {% if a.subitems %}
+    <p><strong>Υποστοιχεία:</strong> {% for sub in a.subitems %}{{ sub.code }} ({{ sub.description }}){% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
+  </section>
+
+  <section class="two-col">
+    <div>
+      <h2>Δίκτυο</h2>
+      <table class="kv">
+        {{ row("Hostname", a.hostname) }}
+        {{ row("IP", a.ip) }}
+        {{ row("MAC", a.mac) }}
+        {{ row("Θύρα switch", a.switch_port) }}
+      </table>
+    </div>
+    <div>
+      <h2>Λογισμικό / εικόνα ΛΣ</h2>
+      <p class="blank-lines">&nbsp;</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ιστορικό (τελευταία {{ events|length }})</h2>
+    {% if events %}
+    <table class="grid">
+      <thead><tr><th>Ημερομηνία</th><th>Γεγονός</th><th>Λεπτομέρειες</th></tr></thead>
+      <tbody>
+        {% for e in events %}<tr><td class="nowrap">{{ e.ts|date }}</td><td>{{ event_type_label(e.type) }}</td><td>{{ describe_event(e) }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">—</p>{% endif %}
+  </section>
+
+  <section>
+    <h2>Βλάβες</h2>
+    <p class="blank-lines">&nbsp;</p>
+  </section>
+
+  <section>
+    <h2>Σημειώσεις</h2>
+    {% if a.notes %}<p class="notes">{{ a.notes }}</p>{% endif %}
+    <p class="blank-lines">&nbsp;</p>
+  </section>
+
+  <footer class="sign">
+    <div>Έλεγχος — ημερομηνία: …………………</div>
+    <div>Ο/Η υπεύθυνος/η: ……………………………………</div>
+    <div>Υπογραφή: ……………………</div>
+  </footer>
+</article>
+{% endblock %}

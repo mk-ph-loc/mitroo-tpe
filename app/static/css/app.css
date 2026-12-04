@@ -274,3 +274,23 @@ form.add-component { margin-top: 0.8rem; }
 .documents { padding-left: 1.2rem; }
 form.upload { margin-top: 0.6rem; }
 form.upload input[type="file"] { min-width: 16rem; }
+
+/* ── Δελτίο μηχανήματος A4 (M2-T06) — στην οθόνη σαν σελίδα χαρτιού ── */
+.sheet { background: #fff; color: #000; max-width: 210mm; margin: 0 auto; padding: 12mm; border: 1px solid var(--border); box-shadow: 0 1px 6px rgba(0,0,0,0.08); font-size: 10.5pt; }
+.sheet h1 { font-size: 15pt; margin: 0; }
+.sheet h2 { font-size: 11.5pt; margin: 4mm 0 1.5mm; border-bottom: 0.5pt solid #555; padding-bottom: 0.5mm; }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; border-bottom: 1pt solid #000; padding-bottom: 2mm; margin-bottom: 3mm; }
+.sheet-head .doc-title { text-align: right; }
+.ident { display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: start; }
+.qr-box { margin: 0; text-align: center; }
+.qr-box svg { display: block; margin: 0 auto 1mm; }
+.qr-box small { word-break: break-all; font-size: 7pt; }
+table.kv { width: 100%; border-collapse: collapse; }
+table.kv th { text-align: left; font-weight: 600; width: 38%; background: none; padding: 1mm 2mm 1mm 0; border-bottom: 0.3pt solid #999; white-space: normal; }
+table.kv td { padding: 1mm 0; border-bottom: 0.3pt solid #999; }
+table.grid { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+table.grid th, table.grid td { border: 0.5pt solid #777; padding: 0.8mm 1.5mm; }
+.blank-lines { min-height: 14mm; border-bottom: 0.3pt dashed #999; }
+.notes { white-space: pre-line; }
+.sign { display: flex; justify-content: space-between; gap: 4mm; margin-top: 8mm; font-size: 9.5pt; }
+.sheet .summary { margin: 0 0 1.5mm; }

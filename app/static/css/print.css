@@ -41,3 +41,8 @@ tbody tr:hover { background: none; }
 .tabs, .breadcrumb, .pagination, .filters { display: none !important; }
 .two-col { display: block; }
 dl.fields .field { border-bottom: 0.3pt solid #999; }
+
+/* Δελτίο A4: χωρίς πλαίσιο οθόνης, ενότητες χωρίς σπάσιμο όπου γίνεται. */
+.sheet { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: none !important; }
+.sheet section, .sheet .sign { break-inside: avoid; page-break-inside: avoid; }
+.qr-box svg { width: 32mm; height: 32mm; }

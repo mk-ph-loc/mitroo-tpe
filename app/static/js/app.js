@@ -45,3 +45,12 @@
     document.querySelectorAll("form[data-bulk]").forEach(updateCount);
   });
 })();
+
+/* Κουμπί «Εκτύπωση» (data-print) — χωρίς inline onclick (CSP). */
+document.addEventListener("click", function (ev) {
+  var t = ev.target;
+  if (t instanceof Element && t.closest("[data-print]")) {
+    ev.preventDefault();
+    window.print();
+  }
+});
