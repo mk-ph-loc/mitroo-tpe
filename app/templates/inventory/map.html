@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Αντιστοίχιση στηλών · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/inventory">Απογραφές</a> › Αντιστοίχιση στηλών</p>
+<h1>Αντιστοίχιση στηλών</h1>
+<p class="muted">Αρχείο <strong>{{ meta.filename }}</strong> · απογραφή {{ meta.inventory_no }} · {{ row_count }} γραμμές.
+  Οι στήλες προτάθηκαν από τις επικεφαλίδες· διορθώστε όπου χρειάζεται. Τα πεδία με * είναι υποχρεωτικά.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" action="/inventory/map/{{ token }}" class="card edit-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    {% for name, label, required in fields %}
+    <div class="form-field">
+      <label for="m-{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+      <select id="m-{{ name }}" name="map_{{ name }}">
+        <option value="">— καμία —</option>
+        {% for h in headers %}<option value="{{ loop.index0 }}"{% if mapping.get(name) == loop.index0 %} selected{% endif %}>{{ loop.index }}. {{ h or '(χωρίς τίτλο)' }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="toolbar">
+    <button type="submit" name="action" value="preview">Προεπισκόπηση</button>
+    <button type="submit" name="action" value="cancel" class="secondary">Ακύρωση</button>
+  </p>
+</form>
+
+<h2>Πρώτες γραμμές</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr>{% for h in headers %}<th>{{ loop.index }}. {{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in sample %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

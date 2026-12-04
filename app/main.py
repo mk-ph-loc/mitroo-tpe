@@ -18,7 +18,7 @@ from app.config import Settings, get_settings
 from app.db.session import make_engine, make_session_factory
 from app.log import setup_logging
 from app.services.auth import LoginThrottle
-from app.web import assets, attachments, auth, home, reports
+from app.web import assets, attachments, auth, home, inventory, reports
 from app.web.deps import STATIC_DIR, templates
 from app.web.security import (
     SESSION_COOKIE,
@@ -83,6 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(home.router)
     app.include_router(assets.router)
     app.include_router(attachments.router)
+    app.include_router(inventory.router)
     app.include_router(reports.router)
 
     log.info(

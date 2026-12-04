@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Απογραφή {{ snapshot.inventory_no }} · Μητρώο ΤΠΕ{% endblock %}
+{% macro changes_table(items) -%}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Κωδικός</th><th>Περιγραφή</th><th>Πριν</th><th>Μετά</th></tr></thead>
+    <tbody>
+      {% for c in items %}
+      {% set b = c.before %}{% set a = c.after %}
+      <tr>
+        <td class="mono nowrap"><a href="/assets/{{ c.code }}">{{ c.code }}</a></td>
+        <td>{{ (a or b).description }}</td>
+        <td>{% if b %}{{ b.location }}{% if b.quantity != 1 %} · ×{{ b.quantity }}{% endif %}{% if comparison.compare_status and b.status %} · {{ b.status }}{% endif %}{% if b.parent %} · υπό {{ b.parent }}{% endif %}{% else %}—{% endif %}</td>
+        <td>{% if a %}{{ a.location }}{% if a.quantity != 1 %} · ×{{ a.quantity }}{% endif %}{% if comparison.compare_status and a.status %} · {{ a.status }}{% endif %}{% if a.parent %} · υπό {{ a.parent }}{% endif %}{% else %}—{% endif %}
+          {% if c.components_added() %}<br><span class="muted">+ {{ c.components_added()|join(', ') }}</span>{% endif %}
+          {% if c.components_removed() %}<br><span class="muted">− {{ c.components_removed()|join(', ') }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro %}
+{% macro groups_block(groups) -%}
+{% for kind, items in groups %}
+<details class="card"{% if items|length <= 20 %} open{% endif %}>
+  <summary><strong>{{ kind.label }}</strong> ({{ items|length }})</summary>
+  {{ changes_table(items) }}
+</details>
+{% endfor %}
+{%- endmacro %}
+{% block content %}
+<p class="breadcrumb"><a href="/inventory">Απογραφές</a> › {{ snapshot.inventory_no }}</p>
+<div class="page-head">
+  <h1>Απογραφή {{ snapshot.inventory_no }} · {{ snapshot.inventory_date|date }}</h1>
+  {% if is_preview %}<span class="badge">προεπισκόπηση</span>{% else %}<span class="badge ok">οριστική</span>{% endif %}
+</div>
+<dl class="fields">
+  <dt>Πηγή</dt><dd>{{ snapshot.source_type|upper }}{% if snapshot.source_filename %} · {{ snapshot.source_filename }}{% endif %}</dd>
+  <dt>Γραμμές</dt><dd>{{ snapshot.items|length }}</dd>
+  {% if snapshot.school_name %}<dt>Σχολείο</dt><dd>{{ snapshot.school_name }}</dd>{% endif %}
+  {% if snapshot.notes %}<dt>Σημείωση</dt><dd>{{ snapshot.notes }}</dd>{% endif %}
+  <dt>Εισαγωγή</dt><dd>{{ snapshot.created_at|datetime }}</dd>
+  {% if snapshot.finalized_at %}<dt>Οριστικοποίηση</dt><dd>{{ snapshot.finalized_at|datetime }}</dd>{% endif %}
+</dl>
+
+{% if info.quality %}
+<section class="card">
+  <h2>Αναφορά ποιότητας ανάγνωσης</h2>
+  <ul>{% for line in info.quality %}<li>{{ line }}</li>{% endfor %}</ul>
+  {% if info.unparsed %}
+  <details><summary>Γραμμές που δεν αναγνωρίστηκαν</summary>
+    <pre>{% for line in info.unparsed %}{{ line }}
+{% endfor %}</pre>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
+<h2>Σε σχέση με την προηγούμενη οριστική απογραφή</h2>
+{% if comparison.previous %}
+<p class="muted">Προηγούμενη: <a href="/inventory/{{ comparison.previous.id }}">{{ comparison.previous.inventory_no }} · {{ comparison.previous.inventory_date|date }}</a>
+  · αμετάβλητα {{ comparison.against_previous.unchanged }}{% if not comparison.compare_status %} · χωρίς σύγκριση κατάστασης (δεν υπάρχει στήλη){% endif %}</p>
+{% if previous_groups %}{{ groups_block(previous_groups) }}{% else %}<p>Καμία διαφορά.</p>{% endif %}
+{% else %}
+<p class="muted">Δεν υπάρχει προηγούμενη οριστική απογραφή.</p>
+{% endif %}
+
+{% if is_preview %}
+<h2>Σε σχέση με το τρέχον μητρώο</h2>
+<p class="muted">Τι θα αλλάξει στο μητρώο αν οριστικοποιηθεί. Τα τοπικά πεδία (hostname, MAC, σημειώσεις, φωτογραφίες, τοπικά συστατικά) δεν αλλάζουν ποτέ.</p>
+{% if registry_groups %}{{ groups_block(registry_groups) }}{% else %}<p>Το μητρώο συμφωνεί ήδη με την απογραφή.</p>{% endif %}
+
+{% if comparison.local_assets %}
+<details class="card">
+  <summary><strong>Τοπικά είδη χωρίς ΚΤ</strong> ({{ comparison.local_assets|length }})</summary>
+  <p class="muted">Αν κάποιο από τα νέα ΚΤ είναι ένα από αυτά, συνδέστε το παρακάτω αντί να δημιουργηθεί δεύτερο είδος.</p>
+  <ul>{% for a in comparison.local_assets %}<li><a href="/assets/{{ a.code }}">{{ a.code }}</a> · {{ a.description }}{% if a.location %} · {{ a.location.official_name }}{% endif %}</li>{% endfor %}</ul>
+</details>
+{% endif %}
+
+<form method="post" action="/inventory/{{ snapshot.id }}/finalize" class="card edit-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h2>Οριστικοποίηση και συγχρονισμός</h2>
+  <p>Η απογραφή γίνεται <strong>αμετάβλητη</strong>. Επιλέξτε ποιες ομάδες αλλαγών εφαρμόζονται στο μητρώο:</p>
+  <fieldset>
+    <legend>Εφαρμογή στο μητρώο</legend>
+    <label class="check"><input type="checkbox" name="add" value="1" checked> Δημιουργία νέων ειδών</label>
+    <label class="check"><input type="checkbox" name="move" value="1" checked> Μετακινήσεις</label>
+    <label class="check"><input type="checkbox" name="describe" value="1" checked> Περιγραφές/συστατικά (επίσημα)</label>
+    <label class="check"><input type="checkbox" name="quantity" value="1" checked> Ποσότητες</label>
+    <label class="check"><input type="checkbox" name="status" value="1" checked> Καταστάσεις</label>
+    <label class="check"><input type="checkbox" name="reparent" value="1" checked> Υποστοιχεία</label>
+  </fieldset>
+  <fieldset>
+    <legend>Είδη του μητρώου που λείπουν από την απογραφή</legend>
+    {% for value, label in removed_actions %}
+    <label class="check"><input type="radio" name="removed" value="{{ value }}"{% if loop.first %} checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+  {% if added and comparison.local_assets %}
+  <fieldset>
+    <legend>Σύνδεση νέων ΚΤ με τοπικά είδη (προαιρετικό)</legend>
+    <div class="form-grid">
+      {% for c in added %}
+      <div class="form-field">
+        <label for="l-{{ loop.index }}">{{ c.code }} · {{ c.after.description }}</label>
+        <select id="l-{{ loop.index }}" name="link_{{ c.code }}">
+          <option value="">νέο είδος</option>
+          {% for a in comparison.local_assets %}<option value="{{ a.id }}">{{ a.code }} · {{ a.description }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endif %}
+  <p><button type="submit">Οριστικοποίηση</button></p>
+</form>
+<form method="post" action="/inventory/{{ snapshot.id }}/discard" class="inline-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" class="secondary">Απόρριψη προεπισκόπησης</button>
+</form>
+{% endif %}
+{% endblock %}

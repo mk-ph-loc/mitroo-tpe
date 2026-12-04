@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Απογραφές · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<h1>Απογραφές</h1>
+<p class="muted">Επίσημες απογραφές του Κτηματολογίου (inventory.sch.gr). Κάθε νέα εισαγωγή περνά από
+  <strong>προεπισκόπηση</strong>· με την οριστικοποίηση γίνεται αμετάβλητη και ενημερώνει το μητρώο με τις επιλογές σας.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" action="/inventory/upload" enctype="multipart/form-data" class="card edit-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h2>Νέα εισαγωγή</h2>
+  <div class="form-grid">
+    <div class="form-field wide">
+      <label for="f-file">Αρχείο PDF (εκτύπωση Κτηματολογίου), CSV ή XLSX *</label>
+      <input id="f-file" name="file" type="file" accept=".pdf,.csv,.xlsx,application/pdf" required>
+      <p class="muted">Έως {{ max_mb }} MB. Από το PDF διαβάζονται αυτόματα αριθμός και ημερομηνία.</p>
+    </div>
+    <div class="form-field">
+      <label for="f-no">Αριθμός απογραφής (CSV/XLSX)</label>
+      <input id="f-no" name="inventory_no" value="{{ values.inventory_no }}" maxlength="50" autocomplete="off">
+    </div>
+    <div class="form-field">
+      <label for="f-date">Ημερομηνία (CSV/XLSX)</label>
+      <input id="f-date" name="inventory_date" type="date" value="{{ values.inventory_date }}">
+    </div>
+    <div class="form-field wide">
+      <label for="f-note">Σημείωση</label>
+      <input id="f-note" name="note" value="{{ values.note }}" maxlength="500">
+    </div>
+  </div>
+  {% if values.duplicate %}
+  <p><label class="check"><input type="checkbox" name="force" value="1"> Εισαγωγή παρ' όλα αυτά (το αρχείο πρέπει να επιλεγεί ξανά)</label></p>
+  {% endif %}
+  <p><button type="submit">Ανέβασμα και προεπισκόπηση</button></p>
+</form>
+
+<h2>Ιστορικό</h2>
+{% if snapshots %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Αριθμός</th><th>Ημερομηνία</th><th>Κατάσταση</th><th>Πηγή</th><th class="num">Γραμμές</th><th>Οριστικοποίηση</th></tr></thead>
+    <tbody>
+      {% for s, rows in snapshots %}
+      <tr>
+        <td><a href="/inventory/{{ s.id }}">{{ s.inventory_no }}</a></td>
+        <td class="nowrap">{{ s.inventory_date|date }}</td>
+        <td>{% if s.state == 'final' %}<span class="badge ok">οριστική</span>{% else %}<span class="badge">προεπισκόπηση</span>{% endif %}</td>
+        <td>{{ s.source_type|upper }}{% if s.source_filename %} <span class="muted">· {{ s.source_filename }}</span>{% endif %}</td>
+        <td class="num">{{ rows }}</td>
+        <td class="nowrap">{{ s.finalized_at|datetime }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">Δεν υπάρχει ακόμη απογραφή.</p>
+{% endif %}
+{% endblock %}
