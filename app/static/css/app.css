@@ -363,3 +363,5 @@ ul.recent li { margin-bottom: 0.3rem; }
 .check-table th, .check-table td { border: 0.5pt solid #555; padding: 1mm 1.5mm; vertical-align: top; }
 .check-table td.box { text-align: center; width: 7mm; }
 .check-table tr.blank td { height: 7mm; }
+.up { color: #2e7d32; font-size: 0.85em; }
+.down { color: #c62828; font-size: 0.85em; }

@@ -175,3 +175,28 @@ def report_r13_xlsx(campaign_id: int, db: Db, settings: Cfg) -> Response:
 @router.get("/campaigns/{campaign_id}/report.csv")
 def report_r13_csv(campaign_id: int, db: Db, settings: Cfg) -> Response:
     return _r13_export(campaign_id, db, settings, "csv")
+
+
+# ── FR-INV-10: χρονολόγιο ──
+
+
+@router.get("/inventory/timeline")
+def inventory_timeline(request: Request, db: Db) -> Response:
+    return render(request, "inventory/timeline.html", {"tl": ir.timeline(db)})
+
+
+def _timeline_export(db: Session, settings: Settings, fmt: Fmt) -> Response:
+    now = _now(settings)
+    return _file(
+        ir.export_timeline(ir.timeline(db), now.strftime("%d/%m/%Y %H:%M")), "xronologio", fmt, now
+    )
+
+
+@router.get("/inventory/timeline.xlsx")
+def inventory_timeline_xlsx(db: Db, settings: Cfg) -> Response:
+    return _timeline_export(db, settings, "xlsx")
+
+
+@router.get("/inventory/timeline.csv")
+def inventory_timeline_csv(db: Db, settings: Cfg) -> Response:
+    return _timeline_export(db, settings, "csv")

@@ -3,6 +3,7 @@ R13 αναφορά καμπάνιας (docs/05 §2)."""
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 
 from sqlalchemy import select
@@ -264,3 +265,113 @@ def export_campaign(report: CampaignReport, generated_at: str) -> Export:
         ("Νέα είδη κατά την καμπάνια", str(len(report.added))),
     ]
     return Export(Sheet("Έλεγχοι", columns, rows), [per_loc], criteria)
+
+
+# ── FR-INV-10: χρονολόγιο απογραφών ──
+
+
+@dataclass
+class TimelinePoint:
+    snapshot: Snapshot
+    items: int  # κύρια είδη (χωρίς υποστοιχεία)
+    lines: int  # όλες οι γραμμές
+    quantity: int
+    by_location: dict[str, int]
+    by_category: dict[str, int]
+    campaigns: list[Campaign] = field(default_factory=list)
+
+
+@dataclass
+class Timeline:
+    points: list[TimelinePoint]  # παλαιότερη → νεότερη
+    locations: list[str]
+    categories: list[str]
+
+    def delta(self, n: int) -> int | None:
+        """Μεταβολή κύριων ειδών από την προηγούμενη απογραφή."""
+        return self.points[n].items - self.points[n - 1].items if n > 0 else None
+
+    def series(self, attr: str, key: str) -> list[int]:
+        return [getattr(p, attr).get(key, 0) for p in self.points]
+
+
+def timeline(session: Session) -> Timeline:
+    """FR-INV-10: βασικά μεγέθη κάθε οριστικής απογραφής (σύνολο, ανά χώρο, ανά κατηγορία)."""
+    from app.services.asset_create import db_categorizer
+
+    snaps = sorted(
+        session.scalars(
+            select(Snapshot)
+            .where(Snapshot.state == SnapshotState.FINAL.value)
+            .options(selectinload(Snapshot.items))
+        ),
+        key=lambda s: (s.inventory_date, s.id),
+    )
+    linked: dict[int, list[Campaign]] = {}
+    for c in session.scalars(select(Campaign).where(Campaign.linked_snapshot_id.is_not(None))):
+        linked.setdefault(c.linked_snapshot_id or 0, []).append(c)
+    categorizer = db_categorizer(session)
+    points = []
+    for snap in snaps:
+        main = [i for i in snap.items if i.parent_kt_code is None]
+        by_loc: Counter[str] = Counter(i.location_name or "Χωρίς χώρο" for i in main)
+        by_cat: Counter[str] = Counter(categorizer.categorize(i.description) for i in main)
+        points.append(
+            TimelinePoint(
+                snap,
+                len(main),
+                len(snap.items),
+                sum(i.quantity for i in main),
+                dict(by_loc),
+                dict(by_cat),
+                linked.get(snap.id, []),
+            )
+        )
+    order = {
+        loc.official_name: (loc.sort, sort_key(loc.official_name))
+        for loc in session.scalars(select(Location))
+    }
+    locations = sorted(
+        {k for p in points for k in p.by_location}, key=lambda n: order.get(n, (10**9, sort_key(n)))
+    )
+    categories = sorted({k for p in points for k in p.by_category}, key=sort_key)
+    return Timeline(points, locations, categories)
+
+
+def export_timeline(tl: Timeline, generated_at: str) -> Export:
+    heads = [
+        Column(f"{p.snapshot.inventory_no} {p.snapshot.inventory_date:%d/%m/%Y}", 14, "int")
+        for p in tl.points
+    ]
+    main_rows: list[list[Cell]] = [
+        [
+            p.snapshot.inventory_no,
+            p.snapshot.inventory_date,
+            p.items,
+            p.lines,
+            p.quantity,
+            tl.delta(n),
+            ", ".join(c.name for c in p.campaigns),
+        ]
+        for n, p in enumerate(tl.points)
+    ]
+    main = Sheet(
+        "Χρονολόγιο",
+        [
+            Column("Απογραφή", 12),
+            Column("Ημερομηνία", 12, "date"),
+            Column("Είδη", 8, "int"),
+            Column("Γραμμές", 9, "int"),
+            Column("Ποσότητα", 10, "int"),
+            Column("Μεταβολή", 10, "int"),
+            Column("Καμπάνιες", 30),
+        ],
+        main_rows,
+    )
+    loc_rows: list[list[Cell]] = [[name, *tl.series("by_location", name)] for name in tl.locations]
+    cat_rows: list[list[Cell]] = [[name, *tl.series("by_category", name)] for name in tl.categories]
+    extra = [
+        Sheet("Ανά χώρο", [Column("Χώρος", 30), *heads], loc_rows),
+        Sheet("Ανά κατηγορία", [Column("Κατηγορία", 30), *heads], cat_rows),
+    ]
+    return Export(main, extra, [("Εξαγωγή", generated_at), ("Απογραφές", str(len(tl.points)))])

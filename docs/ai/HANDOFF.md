@@ -1,6 +1,11 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T07 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T08 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M4-T08 — χρονολόγιο απογραφών (FR-INV-10)
+- `inventory_reports.timeline(session)` → `Timeline(points, locations, categories)` (`TimelinePoint`: snapshot, items = κύρια, lines, quantity, by_location, by_category με `db_categorizer`, campaigns που συνδέθηκαν)· `delta(n)`, `series(attr, key)`· `export_timeline` (φύλλα «Χρονολόγιο», «Ανά χώρο», «Ανά κατηγορία»).
+- Web `/inventory/timeline` (+ `.xlsx/.csv`) στον `inventory_reports` router· ▲/▼ μεταβολές (`.up/.down`), σύνδεσμος R05 ανάμεσα σε διαδοχικές απογραφές. Κουμπιά στη σελίδα «Απογραφές»: εκκρεμότητες, καμπάνιες, χρονολόγιο, σύγκριση.
+- Τεστ: +2 στο `tests/test_inventory_reports.py`. Σύνολο **668**.
 
 ## M4-T07 — αναφορές R05 / R12 / R13 (+ R06 στον κατάλογο)
 - `app/services/inventory_reports.py`: `compare_snapshots(a_id, b_id)` → `SnapshotComparison` (σύγκριση κατάστασης μόνο αν **και οι δύο** έχουν στήλη· `LookupError`), `export_comparison` (φύλλα «Διαφορές», «Σύνοψη» + κριτήρια)· `check_sheets(location_ids)` → `CheckSheet(location, assets)` (ενεργοί χώροι, μη αποσυρμένα, ταξινόμηση κατηγορία → γονέας → υποστοιχεία)· `campaign_report(campaign)` → `CampaignReport` (checks, progress_rows, added = είδη με created_at ≥ έναρξη, status_changes, `of_result`), `export_campaign` (φύλλα «Έλεγχοι», «Ανά χώρο»), `RESULT_ORDER`.

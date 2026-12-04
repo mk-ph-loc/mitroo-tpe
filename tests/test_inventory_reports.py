@@ -138,3 +138,38 @@ def test_catalog_links(web: TestClient) -> None:
     page = web.get("/reports").text
     for href in ("/reports/r05", "/inventory/pending", "/reports/r12", "/campaigns"):
         assert re.search(f'href="{re.escape(href)}"', page), href
+
+
+def test_timeline(session: Session, seeded: object) -> None:
+    """FR-INV-10: μεγέθη ανά απογραφή, ανά χώρο/κατηγορία, μεταβολή."""
+    tl = ir.timeline(session)
+    assert len(tl.points) == 1 and tl.points[0].items == 233 and tl.points[0].lines == 237
+    assert tl.delta(0) is None
+    assert sum(tl.series("by_location", n)[0] for n in tl.locations) == 233
+    _second_snapshot(session)
+    tl = ir.timeline(session)
+    assert len(tl.points) == 2 and tl.delta(1) == 0  # +1 νέο, −1 αφαιρέθηκε
+    assert "ΓΡΑΦΕΙΟ ΔΟΚΙΜΗΣ" in tl.locations
+    assert tl.series("by_location", "ΓΡΑΦΕΙΟ ΔΟΚΙΜΗΣ") == [0, 2]
+    export = ir.export_timeline(tl, "now")
+    assert len(export.main.rows) == 2 and [s.title for s in export.extra] == [
+        "Ανά χώρο",
+        "Ανά κατηγορία",
+    ]
+
+
+def test_timeline_page(web: TestClient, web_db: Session) -> None:
+    page = web.get("/inventory/timeline")
+    assert page.status_code == 200 and "Ανά χώρο" in page.text and ">233<" in page.text
+    _second_snapshot(web_db)
+    page = web.get("/inventory/timeline")
+    assert "R05" in page.text and "▲" in page.text
+    x = web.get("/inventory/timeline.xlsx")
+    assert load_workbook(io.BytesIO(x.content)).sheetnames == [
+        "Χρονολόγιο",
+        "Ανά χώρο",
+        "Ανά κατηγορία",
+        "Κριτήρια",
+    ]
+    assert web.get("/inventory/timeline.csv").status_code == 200
+    assert 'href="/inventory/timeline"' in web.get("/inventory").text

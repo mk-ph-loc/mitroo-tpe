@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Χρονολόγιο απογραφών · Μητρώο ΤΠΕ{% endblock %}
+{% macro trend(values) -%}
+{%- for v in values -%}<td class="num">{{ v }}{% if not loop.first %}{% set d = v - values[loop.index0 - 1] %}{% if d > 0 %} <span class="up">▲{{ d }}</span>{% elif d < 0 %} <span class="down">▼{{ -d }}</span>{% endif %}{% endif %}</td>{%- endfor -%}
+{%- endmacro %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/inventory">Απογραφές</a> › Χρονολόγιο</p>
+<div class="page-head">
+  <h1>Χρονολόγιο απογραφών</h1>
+  {% if tl.points %}
+  <p class="toolbar no-print">
+    <a class="button secondary" href="/inventory/timeline.xlsx">XLSX</a>
+    <a class="button secondary" href="/inventory/timeline.csv">CSV</a>
+    <button type="button" class="secondary" data-print>Εκτύπωση</button>
+  </p>
+  {% endif %}
+</div>
+{% if not tl.points %}
+<p>Δεν υπάρχει οριστική απογραφή.</p>
+{% else %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Απογραφή</th><th>Ημερομηνία</th><th class="num">Είδη</th><th class="num">Γραμμές</th><th class="num">Ποσότητα</th><th class="num">Μεταβολή</th><th>Καμπάνιες</th><th class="no-print">Σύγκριση</th></tr></thead>
+    <tbody>
+      {% for p in tl.points %}{% set d = tl.delta(loop.index0) %}
+      <tr>
+        <td><a href="/inventory/{{ p.snapshot.id }}">{{ p.snapshot.inventory_no }}</a></td>
+        <td class="nowrap">{{ p.snapshot.inventory_date|date }}</td>
+        <td class="num">{{ p.items }}</td>
+        <td class="num">{{ p.lines }}</td>
+        <td class="num">{{ p.quantity }}</td>
+        <td class="num">{% if d is none %}—{% elif d > 0 %}<span class="up">▲{{ d }}</span>{% elif d < 0 %}<span class="down">▼{{ -d }}</span>{% else %}0{% endif %}</td>
+        <td>{% for c in p.campaigns %}<a href="/campaigns/{{ c.id }}">{{ c.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        <td class="no-print">{% if not loop.first %}<a href="/reports/r05?a={{ tl.points[loop.index0 - 1].snapshot.id }}&amp;b={{ p.snapshot.id }}">R05</a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% set heads %}{% for p in tl.points %}<th class="num">{{ p.snapshot.inventory_no }}<br><small>{{ p.snapshot.inventory_date|date }}</small></th>{% endfor %}{% endset %}
+<h2>Ανά χώρο</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Χώρος</th>{{ heads }}</tr></thead>
+    <tbody>{% for name in tl.locations %}<tr><td>{{ name }}</td>{{ trend(tl.series('by_location', name)) }}</tr>{% endfor %}</tbody>
+  </table>
+</div>
+<h2>Ανά κατηγορία</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Κατηγορία</th>{{ heads }}</tr></thead>
+    <tbody>{% for name in tl.categories %}<tr><td>{{ name }}</td>{{ trend(tl.series('by_category', name)) }}</tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
