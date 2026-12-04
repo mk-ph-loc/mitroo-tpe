@@ -48,6 +48,9 @@ FIELD_LABELS: dict[str, str] = {s.name: s.label for s in FIELDS} | {
     CATEGORY_FIELD: "Κατηγορία",
     DESCRIPTION_FIELD: "Περιγραφή",
     "parent": "Υποστοιχείο του",
+    "seat": "Θέση",
+    "quantity": "Ποσότητα",
+    "kt_code": "Κωδικός ΚΤ",
 }
 
 

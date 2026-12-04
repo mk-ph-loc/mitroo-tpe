@@ -33,6 +33,7 @@
       {{ row("Μοντέλο", a.model_key) }}
       {{ row("Κατηγορία", a.category.name if a.category else None) }}
       {{ row("Χώρος", a.location.official_name if a.location else None) }}
+      {{ row("Θέση", a.seat.label if a.seat else None) }}
       {{ row("Κατάσταση", d.row.status_label) }}
       {{ row("Σειριακός", a.serial) }}
       {{ row("Έτος απόκτησης", a.acquired_year) }}

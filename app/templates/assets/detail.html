@@ -93,6 +93,7 @@
       <h3>Τοπικά (μητρώο)</h3>
       <dl class="fields">
         {{ field("Χώρος", a.location.official_name if a.location else None) }}
+        {% if a.seat %}{{ field("Θέση", a.seat.label) }}{% endif %}
         {{ field("Κατηγορία", a.category.name if a.category else None) }}
         {{ field("Κατάσταση", d.row.status_label) }}
         {{ field("Μοντέλο", a.model_key) }}

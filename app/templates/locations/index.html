@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Χώροι · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<h1>Χώροι</h1>
+<p class="muted">Το «Όνομα (Κτηματολόγιο)» πρέπει να είναι ίδιο με το inventory.sch.gr — με αυτό συγκρίνονται οι απογραφές.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Χώρος</th><th>Φιλικό όνομα</th><th>Κτίριο / όροφος</th><th>Υπεύθυνος</th><th class="num">Είδη</th><th class="num">Θέσεις</th></tr></thead>
+    <tbody>
+      {% for r in rows %}{% set l = r.location %}
+      <tr{% if not l.active %} class="muted"{% endif %}>
+        <td><a href="/locations/{{ l.id }}">{{ l.official_name }}</a>{% if not l.active %} <span class="badge">ανενεργός</span>{% endif %}</td>
+        <td>{{ l.display_name or '' }}</td>
+        <td>{{ [l.building, l.floor]|select|join(' · ') }}</td>
+        <td>{{ l.responsible or '' }}</td>
+        <td class="num"><a href="/assets?location_id={{ l.id }}">{{ r.assets }}</a></td>
+        <td class="num">{{ r.seats or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<details class="card"{% if errors %} open{% endif %}>
+  <summary><strong>+ Νέος χώρος</strong></summary>
+  <form method="post" action="/locations" class="edit-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% set loc = none %}{% include "locations/_fields.html" %}
+    <p><button type="submit">Δημιουργία</button></p>
+  </form>
+</details>
+{% endblock %}

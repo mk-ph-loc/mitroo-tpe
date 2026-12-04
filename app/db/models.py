@@ -66,6 +66,9 @@ class Location(Base):
     active: Mapped[bool] = mapped_column(default=True, server_default="1")
 
     assets: Mapped[list[Asset]] = relationship(back_populates="location")
+    seats: Mapped[list[Seat]] = relationship(
+        back_populates="location", cascade="all, delete-orphan", order_by="Seat.sort"
+    )
 
 
 class Category(Base):
@@ -125,6 +128,10 @@ class Asset(Base):
     parent_asset_id: Mapped[int | None] = mapped_column(
         ForeignKey("asset.id", ondelete="SET NULL"), index=True
     )
+    # Θέση εργαστηρίου (M5-T01, migration 0005)· στο τέλος του πίνακα στη βάση (ALTER ADD).
+    seat_id: Mapped[int | None] = mapped_column(
+        ForeignKey("seat.id", ondelete="SET NULL"), index=True
+    )
     quantity: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     status: Mapped[str] = mapped_column(
         String(20), default=AssetStatus.UNKNOWN.value, server_default=AssetStatus.UNKNOWN.value
@@ -153,6 +160,7 @@ class Asset(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
     location: Mapped[Location | None] = relationship(back_populates="assets")
+    seat: Mapped[Seat | None] = relationship(back_populates="assets")
     category: Mapped[Category | None] = relationship()
     parent: Mapped[Asset | None] = relationship(
         remote_side=[id], back_populates="subitems", foreign_keys=[parent_asset_id]
@@ -379,3 +387,23 @@ class CampaignCheck(Base):
     asset: Mapped[Asset] = relationship()
     expected_location: Mapped[Location | None] = relationship(foreign_keys=[expected_location_id])
     found_location: Mapped[Location | None] = relationship(foreign_keys=[found_location_id])
+
+
+class Seat(Base):
+    """Θέση εργαστηρίου (Θ1…Θn) σε έναν χώρο (FR-LOC-04, M5-T01, migration `0005`)."""
+
+    __tablename__ = "seat"
+    __table_args__ = (UniqueConstraint("location_id", "label"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    location_id: Mapped[int] = mapped_column(
+        ForeignKey("location.id", ondelete="CASCADE"), index=True
+    )
+    label: Mapped[str] = mapped_column(String(20))
+    sort: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    plan_x: Mapped[float | None] = mapped_column(Float)
+    plan_y: Mapped[float | None] = mapped_column(Float)
+    notes: Mapped[str | None] = mapped_column(String(300))
+
+    location: Mapped[Location] = relationship(back_populates="seats")
+    assets: Mapped[list[Asset]] = relationship(back_populates="seat")

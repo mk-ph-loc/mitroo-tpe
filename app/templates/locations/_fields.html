@@ -1,0 +1,15 @@
+{# Πεδία χώρου· απαιτεί values (dict ή None), loc (ή None), errors, labels #}
+{% macro val(name) -%}{%- if values is not none and name in values -%}{{ values[name] }}{%- elif loc -%}{{ loc[name] if loc[name] is not none else '' }}{%- endif -%}{%- endmacro %}
+<div class="form-grid">
+  {% for name, required, wide in [('official_name', true, true), ('display_name', false, true), ('building', false, false), ('floor', false, false), ('responsible', false, false), ('sort', false, false)] %}
+  <div class="form-field{% if wide %} wide{% endif %}">
+    <label for="l-{{ name }}">{{ labels[name] }}{% if required %} *{% endif %}</label>
+    <input id="l-{{ name }}" name="{{ name }}" value="{{ val(name) }}"{% if required %} required{% endif %}{% if name in errors %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>
+    {% if name in errors %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="form-field wide">
+    <label for="l-notes">{{ labels.notes }}</label>
+    <textarea id="l-notes" name="notes" rows="3">{{ val('notes') }}</textarea>
+  </div>
+</div>

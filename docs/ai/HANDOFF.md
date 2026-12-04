@@ -1,6 +1,12 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0 (release· ανάπτυξη 0.5.0.dev0) · **Task:** release v0.4.0 ☑ (M4 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.5.0.dev0 (τελευταία release 0.4.0) · **Task:** M5-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M5-T01 — CRUD χώρων και θέσεων εργαστηρίου (FR-LOC-01/04)
+- **Migration `0005`**: πίνακας `seat` (location_id CASCADE, label ≤20, sort, plan_x/plan_y για το M5-T03, notes· UQ location+label) και `asset.seat_id` (SET NULL)· το `asset` ξαναχτίζεται σε batch mode (τεστ ότι κρατά δεδομένα και το CHECK κωδικού). `location.plan_attachment_id` μένει για το M5-T02.
+- `app/services/locations.py`: `list_locations` → `LocationRow(location, assets, seats)`, `get_location`, `create_location`/`update_location` (όνομα Κτηματολογίου μοναδικό χωρίς πεζά-κεφαλαία, `sort` προεπιλογή max+10, `active`· επιστρέφει αλλαγές, audit `location`), `is_in_use`/`delete_location` (μόνο χωρίς είδη και ιστορικό καμπανιών), `parse_labels` («Θ1-Θ12», «1-12», λίστα με κόμμα· σκέτος αριθμός → «Θn»), `add_seats` (≤ `MAX_SEATS`=200, υπάρχουσες αγνοούνται), `get_seat`, `update_seat`, `delete_seat` (αποδεσμεύει τα είδη), `assign_seat` (ίδιος χώρος, **υποστοιχεία ακολουθούν**, event `edited` `{"fields": {"seat": [παλιά, νέα ετικέτα]}}` + audit), `location_assets` (κύρια, ανά θέση). `LocationError(message, field)`.
+- `app/web/locations.py` (μενού «Χώροι» ενεργό): `/locations` (κατάλογος + νέος, 422 με σφάλμα πεδίου), `/locations/{id}` (GET/POST στοιχεία, ενεργός), `…/delete`, `…/seats` (προσθήκη), `…/seats/{seat}` (`action=save|delete`), `…/assign` (`seat_<asset id>`). Templates `locations/index|detail|_fields|not_found.html`. Η θέση φαίνεται στην καρτέλα και στο δελτίο είδους· `FIELD_LABELS` έχει seat/quantity/kt_code.
+- Τεστ: `tests/test_locations.py` (10). Σύνολο **686**.
 
 ## Release v0.4.0
 - `__version__ = "0.4.0"`, CHANGELOG `## [0.4.0] – 2026-12-04` (σχήμα `0002 → 0004`). Πακέτο `mitroo-tpe-v0.4.0.zip` (154 αρχεία, 343 KB) με smoke ✔.

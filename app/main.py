@@ -26,6 +26,7 @@ from app.web import (
     home,
     inventory,
     inventory_reports,
+    locations,
     pending,
     reports,
 )
@@ -93,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(home.router)
     app.include_router(assets.router)
     app.include_router(attachments.router)
+    app.include_router(locations.router)
     app.include_router(inventory_reports.router)  # πριν από /reports/{code}, /campaigns/{id}
     app.include_router(campaigns.router)
     app.include_router(pending.router)  # πριν από το /inventory/{id}

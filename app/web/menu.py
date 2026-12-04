@@ -26,7 +26,7 @@ class MenuItem:
 MAIN_MENU: tuple[MenuItem, ...] = (
     MenuItem("home", "Αρχική", "/", ready=True),
     MenuItem("assets", "Εξοπλισμός", "/assets", ready=True),
-    MenuItem("locations", "Χώροι", "/locations", milestone="v0.5"),
+    MenuItem("locations", "Χώροι", "/locations", ready=True),
     MenuItem("lab", "Εργαστήριο", "/lab", milestone="v0.6"),
     MenuItem("inventory", "Απογραφές", "/inventory", ready=True),
     MenuItem("tech", "Τεχνικά", "/tech", milestone="v0.6"),
