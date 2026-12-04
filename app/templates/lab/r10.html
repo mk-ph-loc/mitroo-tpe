@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}R10 Λογισμικό ανά σταθμό · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<div class="no-print">
+  <p class="breadcrumb"><a href="/reports">Αναφορές</a> › R10</p>
+  <div class="page-head">
+    <h1>Λογισμικό ανά σταθμό / εικόνα</h1>
+    {% if r.stations %}<p class="toolbar">
+      <a class="button secondary" href="/lab/r10.xlsx{% if loc %}?loc={{ loc }}{% endif %}">XLSX</a>
+      <a class="button secondary" href="/lab/r10.csv{% if loc %}?loc={{ loc }}{% endif %}">CSV</a>
+      <button type="button" class="secondary" data-print>Εκτύπωση</button></p>{% endif %}
+  </div>
+  {% set lab_tab = 'r10' %}{% include "lab/_nav.html" %}
+  <form method="get" action="/lab/r10" class="card filters">
+    <div class="filter-grid">
+      <label>Χώρος
+        <select name="loc"><option value="">Όλοι</option>
+          {% for o in locations %}<option value="{{ o.value }}"{% if o.value == loc %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+        </select></label>
+    </div>
+    <p class="toolbar"><button type="submit">Προβολή</button></p>
+  </form>
+</div>
+<header class="print-only log-head">
+  <div class="school"><strong>{{ school.name or "………………………………………………" }}</strong></div>
+  <h1>Λογισμικό ανά σταθμό / εικόνα ΛΣ</h1>
+  <p>Χώρος: <strong>{{ r.location.official_name if r.location else 'όλοι' }}</strong> · {{ r.stations|length }} σταθμοί · {{ r.software|length }} προγράμματα · Εκτύπωση {{ printed }}</p>
+</header>
+{% if not r.stations %}
+<p>Κανένας σταθμός με εικόνα ΛΣ ή εγκατεστημένο λογισμικό{% if r.location %} σε αυτόν τον χώρο{% endif %}.
+  Ορίστε εικόνες στους σταθμούς από τις <a href="/lab/images">Εικόνες ΛΣ</a> ή εγκαταστήστε λογισμικό από τον <a href="/lab/software">κατάλογο</a>.</p>
+{% else %}
+<section class="card">
+  <h2>Σταθμοί</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Θέση</th><th>Κωδικός</th><th>Περιγραφή</th>{% if not r.location %}<th>Χώρος</th>{% endif %}<th>Εικόνες ΛΣ</th><th class="num">Λογισμικό</th></tr></thead>
+      <tbody>
+        {% for st in r.stations %}<tr>
+          <td>{{ st.seat }}</td>
+          <td class="mono nowrap"><a href="{{ asset_url(st.asset.code) }}">{{ st.asset.code }}</a></td>
+          <td>{{ st.asset.description }}</td>
+          {% if not r.location %}<td>{{ st.asset.location.official_name if st.asset.location else '' }}</td>{% endif %}
+          <td>{% for img in st.images %}<a href="/lab/images/{{ img.id }}">{{ img.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+          <td class="num">{{ st.sources|length }}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="card">
+  <h2>Πίνακας λογισμικό × σταθμός</h2>
+  <p class="muted">● απευθείας εγκατάσταση · Ε μέσω εικόνας ΛΣ</p>
+  <div class="table-wrap">
+    <table class="matrix r10-matrix">
+      <thead><tr><th>Λογισμικό</th>{% for st in r.stations %}<th class="vertical" title="{{ st.asset.code }}"><span>{{ st.seat or st.asset.code }}</span></th>{% endfor %}<th class="num">Σύνολο</th></tr></thead>
+      <tbody>
+        {% for sw in r.software %}<tr>
+          <th scope="row"><a href="/lab/software/{{ sw.id }}">{{ software_label(sw) }}</a></th>
+          {% for st in r.stations %}{% set m = r.mark(st, sw) %}<td class="mark{% if m %} on{% endif %}" title="{{ st.sources.get(sw.id, '') }}">{{ m }}</td>{% endfor %}
+          <td class="num">{{ r.coverage(sw) }}/{{ r.stations|length }}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% if r.images %}
+<section class="card">
+  <h2>Εικόνες ΛΣ</h2>
+  {% for img in r.images %}
+  <h3><a href="/lab/images/{{ img.id }}">{{ img.name }}</a> <span class="muted">· {{ image_kind_label(img.kind) }}{% if img.version %} {{ img.version }}{% endif %}</span></h3>
+  {% if img.installs %}<p>{% for i in img.installs|sort(attribute='software.name') %}{{ software_label(i.software) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% else %}<p class="muted">Χωρίς λογισμικό.</p>{% endif %}
+  {% endfor %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

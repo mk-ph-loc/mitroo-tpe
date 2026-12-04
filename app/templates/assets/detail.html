@@ -204,7 +204,56 @@
   </dl>
 </section>
 
-<section id="logismiko" class="card"><h2>Λογισμικό</h2>{{ coming("v0.6") }}</section>
+<section id="logismiko" class="card">
+  <h2>Λογισμικό</h2>
+  <div class="image-line"><strong>Εικόνες ΛΣ:</strong>
+    {% for img in software.images %}<a href="/lab/images/{{ img.id }}">{{ img.name }}</a>
+      <form method="post" action="/lab/images/{{ img.id }}/stations/{{ a.id }}/delete" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="return_to" value="{{ asset_url(a.code) }}#logismiko">
+        <button type="submit" class="link-button" aria-label="Αφαίρεση εικόνας {{ img.name }}">αφαίρεση</button></form>{% if not loop.last %} · {% endif %}
+    {% else %}<span class="muted">καμία</span>{% endfor %}</div>
+  {% set items = software.items %}
+  {% if items %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Λογισμικό</th><th>Έκδοση</th><th>Πηγή</th><th>Εγκατάσταση</th><th></th></tr></thead>
+      <tbody>
+        {% for it in items %}<tr>
+          <td><a href="/lab/software/{{ it.software.id }}">{{ it.software.name }}</a></td>
+          <td>{{ it.software.version or '' }}</td>
+          <td>{% if it.source == 'απευθείας' %}απευθείας{% else %}εικόνα «{{ it.source }}»{% endif %}</td>
+          <td class="nowrap">{{ it.install.installed_at|date }}</td>
+          <td>{% if it.source == 'απευθείας' %}<form method="post" action="/lab/installs/{{ it.install.id }}/delete" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="return_to" value="{{ asset_url(a.code) }}#logismiko">
+            <button type="submit" class="link-button">απεγκατάσταση</button></form>{% endif %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">Κανένα καταγεγραμμένο λογισμικό.</p>{% endif %}
+  <div class="install-forms">
+    {% if image_options %}
+    <form method="post" action="/assets/{{ a.code|urlencode }}/images" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="ai-image">Εικόνα ΛΣ
+        <select id="ai-image" name="image">{% for v, l in image_options %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+      <button type="submit" class="secondary">+ Εικόνα</button>
+    </form>
+    {% endif %}
+    {% if software_options %}
+    <form method="post" action="/assets/{{ a.code|urlencode }}/software" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="as-sw">Λογισμικό
+        <select id="as-sw" name="software">{% for v, l in software_options %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+      <label for="as-date">Ημερομηνία <input id="as-date" type="date" name="installed_at"></label>
+      <button type="submit" class="secondary">+ Εγκατάσταση</button>
+    </form>
+    {% endif %}
+    {% if not image_options and not software_options %}<p class="muted">Ο κατάλογος λογισμικού είναι κενός. <a href="/lab/software/new">Νέο λογισμικό →</a></p>{% endif %}
+  </div>
+</section>
 <section id="vlaves" class="card">
   <h2>Βλάβες ({{ tickets|length }})</h2>
   {% if tickets %}

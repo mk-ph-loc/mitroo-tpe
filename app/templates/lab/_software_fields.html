@@ -1,0 +1,48 @@
+{# Πεδία λογισμικού· απαιτεί values, errors, labels, licenses, platforms #}
+{% macro err(name) %}{% if name in errors %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro inv(name) %}{% if name in errors %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}{% endmacro %}
+{% set v = values or {} %}
+<div class="form-grid">
+  <div class="form-field">
+    <label for="s-name">{{ labels.name }} *</label>
+    <input id="s-name" name="name" value="{{ v.name or '' }}" maxlength="200" required placeholder="π.χ. Scratch"{{ inv('name') }}>
+    {{ err('name') }}
+  </div>
+  <div class="form-field">
+    <label for="s-version">{{ labels.version }}</label>
+    <input id="s-version" name="version" value="{{ v.version or '' }}" maxlength="50" placeholder="π.χ. 3.29"{{ inv('version') }}>
+    {{ err('version') }}
+  </div>
+  <div class="form-field">
+    <label for="s-license">{{ labels.license }}</label>
+    {% set cur = v.license or 'open_source' %}
+    <select id="s-license" name="license">{% for val, l in licenses %}<option value="{{ val }}"{% if val == cur %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  </div>
+  <div class="form-field">
+    <label for="s-course">{{ labels.course }}</label>
+    <input id="s-course" name="course" value="{{ v.course or '' }}" maxlength="200" placeholder="π.χ. Πληροφορική Α΄ Γυμνασίου"{{ inv('course') }}>
+    {{ err('course') }}
+  </div>
+  <div class="form-field wide">
+    <fieldset>
+      <legend>{{ labels.platforms }}</legend>
+      {% for val, l in platforms %}<label class="check"><input type="checkbox" name="platforms" value="{{ val }}"{% if val in (v.platforms or []) %} checked{% endif %}> {{ l }}</label>
+      {% endfor %}
+    </fieldset>
+  </div>
+  <div class="form-field wide">
+    <label for="s-url">{{ labels.url }}</label>
+    <input id="s-url" name="url" value="{{ v.url or '' }}" maxlength="500" placeholder="σύνδεσμος http(s) του έργου"{{ inv('url') }}>
+    {{ err('url') }}
+  </div>
+  <div class="form-field wide">
+    <label for="s-hint">{{ labels.install_hint }}</label>
+    <textarea id="s-hint" name="install_hint" rows="3" class="mono" placeholder="π.χ. sudo apt install scratch · winget install …"{{ inv('install_hint') }}>{{ v.install_hint or '' }}</textarea>
+    {{ err('install_hint') }}
+  </div>
+  <div class="form-field wide">
+    <label for="s-notes">{{ labels.notes }}</label>
+    <textarea id="s-notes" name="notes" rows="2"{{ inv('notes') }}>{{ v.notes or '' }}</textarea>
+    {{ err('notes') }}
+  </div>
+</div>

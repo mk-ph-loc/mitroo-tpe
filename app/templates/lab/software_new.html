@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Νέο λογισμικό · Εργαστήριο · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/lab/software">Λογισμικό</a> › Νέο</p>
+<h1>Νέο λογισμικό</h1>
+<form method="post" action="/lab/software/new" class="card edit-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% include "lab/_software_fields.html" %}
+  <p><button type="submit">Καταχώριση</button></p>
+</form>
+{% endblock %}

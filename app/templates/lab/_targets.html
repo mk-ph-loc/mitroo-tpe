@@ -1,0 +1,17 @@
+{# Επιλογή ειδών: κωδικοί ή όλα τα κύρια είδη ενός χώρου (προαιρετικά μιας κατηγορίας). id_prefix διακρίνει τις φόρμες. #}
+<p><label for="{{ id_prefix }}-codes">Κωδικοί ειδών</label>
+  <textarea id="{{ id_prefix }}-codes" name="codes" rows="2" class="mono" placeholder="ΚΤ-… ΚΤ-… (κενό, κόμμα ή νέα γραμμή)"></textarea></p>
+<div class="form-grid">
+  <div class="form-field">
+    <label for="{{ id_prefix }}-loc">ή όλα τα κύρια είδη του χώρου</label>
+    <select id="{{ id_prefix }}-loc" name="location"><option value="">—</option>
+      {% for o in locations %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="form-field">
+    <label for="{{ id_prefix }}-cat">μόνο της κατηγορίας</label>
+    <select id="{{ id_prefix }}-cat" name="category"><option value="">όλες</option>
+      {% for value, label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+</div>

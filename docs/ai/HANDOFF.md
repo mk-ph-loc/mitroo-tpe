@@ -1,6 +1,6 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T03 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T04 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
 
 ## M6-T01 — βλάβες/αιτήματα (FR-TEC-01)
 - **Migration `0007`**: `ticket` (asset_id/seat_id/location_id όλα NULL + SET NULL, title ≤200, description, status, priority, handler — CHECK από τα enums, external_ref ≤100, opened_at, resolved_at, **cost_cents** ≥0, resolution, updated_at· index status+opened_at) και `ticket_note` (ticket_id CASCADE, ts, text, status_from/status_to). docs/03 ενημερώθηκε (`cost` → `cost_cents`).
@@ -36,8 +36,21 @@
 - Οπτικός έλεγχος σε headless Chrome (λίστα με ανοιχτή ολοκλήρωση, καρτέλα, αρχική, PDF Π12), κανένα σφάλμα console.
 - Τεστ: `tests/test_maintenance.py` (7). Σύνολο **769**. Καμία νέα εξάρτηση.
 
-## Επόμενο: M6-T04
-- Λογισμικό & εικόνες ΛΣ (FR-TEC-04, R10): κατάλογος λογισμικού (όνομα, έκδοση, άδεια, πλατφόρμα, μάθημα) και εγκαταστάσεις ανά είδος ή ανά «εικόνα» (LTSP image, εικόνα Windows)· αναφορά R10 ανά σταθμό/εικόνα· ενότητα «Λογισμικό» στην καρτέλα και στο δελτίο (τώρα «v0.6»).
+## M6-T04 — λογισμικό & εικόνες ΛΣ (FR-TEC-04, R10)
+- **Migration `0009`**: `software` (name ≤200, version ≤50, license CHECK `SoftwareLicense`, platforms ≤100 = τιμές `Platform` με κόμμα, course, url, install_hint, notes, created/updated), `os_image` (name UQ ≤100, kind CHECK `ImageKind`, version, built_at Date, notes), `asset_image` (asset_id/os_image_id CASCADE, UQ ζεύγος — σταθμός με πολλές εικόνες, π.χ. dual boot), `software_install` (software_id CASCADE, asset_id **ή** os_image_id CASCADE — CHECK `one_target` `(asset_id IS NULL) != (os_image_id IS NULL)`, installed_at Date, notes ≤300· **μερικά unique indexes** `uq_software_install_asset/_image` με `sqlite_where`, γιατί στο SQLite τα NULL δεν συγκρούονται σε απλό UNIQUE). docs/03 ενημερώθηκε (νέος `asset_image`).
+- Enums `SoftwareLicense` (open_source, freeware, school, commercial, other), `Platform` (windows, linux, macos, web, android, ios), `ImageKind` (ltsp, windows, linux, other) με ετικέτες· Jinja globals `license_label`, `image_kind_label`.
+- `app/domain/software.py`: `join_platforms` (σειρά enum, άγνωστες αγνοούνται), `split_platforms`, `platform_labels`, `normalize_url` (μόνο http/https, ≤500 — απορρίπτει `javascript:`), `split_codes` (κενά/κόμματα/;/νέες γραμμές, χωρίς διπλούς).
+- `app/services/software.py`: `SoftwareError(message, field)`, `LABELS`, `software_label`. Κατάλογος: `parse_software(form, platforms)`, `create_software`/`update_software` (μοναδικό όνομα+έκδοση με `search_key`· επιστρέφει ετικέτες αλλαγών), `delete_software` (μόνο χωρίς εγκαταστάσεις), `get_software`, `SoftwareFilters(q, platform, license)` + `from_query`, `list_software` → `SoftwareRow(software, images, assets, stations)`, `software_options`. Εικόνες: `parse_image`, `create_image`/`update_image` (μοναδικό όνομα), `delete_image` (μόνο χωρίς σταθμούς· το λογισμικό της φεύγει μαζί), `get_image`, `list_images` → `ImageRow`, `image_options`. `resolve_assets(form)` — `codes` και/ή `location` (+ `category`): κύρια, μη αποσυρμένα/χαμένα είδη, ≤ `MAX_TARGETS`=500, άγνωστοι κωδικοί → σφάλμα `codes`. `assign_image`/`unassign_image`, `install_on_image` (None αν υπάρχει), `install_on_assets` (πόσες νέες), `remove_install`, `get_install`. `asset_software(asset)` → `AssetSoftware(images, direct, via_images)` + `items` (ένα ανά λογισμικό, το απευθείας προηγείται) + `empty`. R10: `build_r10(location_id|None)` → `R10(location, stations, software, images)` με `Station(asset, images, sources)` (σειρά: χώρος → θέση → κωδικός), `mark()` («●» απευθείας, «Ε» εικόνα, «●Ε»), `coverage()`· `export_r10` (φύλλα «Ανά σταθμό», «Πίνακας», «Εικόνες», κριτήρια με υπόμνημα).
+- Ίχνη: για είδη event `edited` `{"software": {action add|remove, name, version}}` ή `{"os_image": {action, name}}` + audit (`software_install`, `asset_image`)· `assets.describe_event` τα περιγράφει («Εγκατάσταση λογισμικού: GIMP», «Προσθήκη εικόνας ΛΣ: …») — άρα φαίνονται και στο Βιβλίο Συμβάντων ως «Επεξεργασία στοιχείων». Κατάλογος/εικόνες: audit `software`, `os_image`.
+- Web: νέος router `app/web/lab.py`, μενού **«Εργαστήριο» ενεργό** (`/lab` → `/lab/software`). `/lab/software` (+ φίλτρα), `/lab/software/new`, `/lab/software/{id}` (GET/POST), `…/delete`, `…/install` (`target=image` + `image`, αλλιώς είδη με `codes`/`location`/`category`, `installed_at`, `notes`), `POST /lab/installs/{id}/delete` (`return_to` μόνο `/lab/…` ή `/assets/…`), `/lab/images` (GET + POST νέα), `/lab/images/{id}` (GET/POST), `…/delete`, `…/software` (πολλαπλό `software`), `…/stations`, `…/stations/{asset_id}/delete`, `POST /assets/{code}/software`, `POST /assets/{code}/images`, `/lab/r10` (+ `.xlsx/.csv`, `?loc=`). Templates `lab/*` (`_nav`, `_software_fields`, `_image_fields`, `_targets`, `software`, `software_new`, `software_detail`, `images`, `image_detail`, `r10`, `not_found`). R10 στον κατάλογο αναφορών → `/lab/r10`.
+- Καρτέλα είδους: η ενότητα `#logismiko` (ήταν «v0.6») δείχνει εικόνες (με αφαίρεση), όλο το λογισμικό με πηγή, φόρμες «+ Εικόνα» / «+ Εγκατάσταση». Δελτίο A4: εικόνες + λίστα λογισμικού (αλλιώς κενές γραμμές).
+- Προσοχή στα templates: `<form>` μέσα σε `<p>` σπάει (ο browser κλείνει την παράγραφο) — χρησιμοποιήστε `<div>`/`<li>`. Το τεστ «κανένα εξωτερικό URL» πιάνει και placeholders `https://`.
+- Οπτικός έλεγχος σε headless Chrome (κατάλογος, εικόνα, καρτέλα, R10 με 6 σταθμούς), κανένα σφάλμα console.
+- Τεστ: `tests/test_software.py` (7). Σύνολο **798**. Καμία νέα εξάρτηση.
+
+## Επόμενο: M6-T05
+- Δίκτυο + εισαγωγή σάρωσης LAN με αντιστοίχιση MAC (FR-TEC-05, R11): hostname/MAC/IP/θύρα switch υπάρχουν ήδη στο είδος (M2-T01)· εισαγωγή CSV από nmap/arp-scan/NetAlertX/Advanced IP Scanner (βλ. και το skill lessonforge-lan-scan για τις μορφές), προεπισκόπηση αντιστοίχισης μέσω MAC, ενημέρωση IP/hostname με event/audit· αναφορά R11 (HTML, XLSX, CSV LessonForge `entity: computers` — FR-TEC-08).
+- Μετά το M6-T05: release **v0.6.0**.
 - Π05 «Αίτημα τεχνικής υποστήριξης» (ticket + asset) έρχεται με τη μηχανή DOCX (M7-T04).
 
 ## Release v0.5.0

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ img.name }} · Εικόνες ΛΣ · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/lab/images">Εικόνες ΛΣ</a> › {{ img.name }}</p>
+<h1>{{ img.name }}</h1>
+<section class="card">
+  <dl class="fields two-col">
+    <div class="field"><dt>{{ labels.kind }}</dt><dd>{{ image_kind_label(img.kind) }}</dd></div>
+    <div class="field"><dt>{{ labels.version }}</dt><dd>{{ img.version or '—' }}</dd></div>
+    <div class="field"><dt>{{ labels.built_at }}</dt><dd>{{ img.built_at|date or '—' }}</dd></div>
+    <div class="field"><dt>Σταθμοί</dt><dd>{{ stations|length }}</dd></div>
+  </dl>
+  {% if img.notes %}<p class="notes">{{ img.notes }}</p>{% endif %}
+</section>
+
+<section class="card" id="logismiko">
+  <h2>Λογισμικό της εικόνας ({{ installs|length }})</h2>
+  {% if installs %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Λογισμικό</th><th>Έκδοση</th><th>Πλατφόρμες</th><th>Μάθημα / χρήση</th><th>Εγκατάσταση</th><th class="no-print"></th></tr></thead>
+      <tbody>
+        {% for i in installs %}<tr>
+          <td><a href="/lab/software/{{ i.software.id }}">{{ i.software.name }}</a></td>
+          <td>{{ i.software.version or '' }}</td>
+          <td>{{ platform_labels(i.software.platforms) }}</td>
+          <td>{{ i.software.course or '' }}</td>
+          <td class="nowrap">{{ i.installed_at|date }}</td>
+          <td class="no-print"><form method="post" action="/lab/installs/{{ i.id }}/delete" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="return_to" value="/lab/images/{{ img.id }}#logismiko">
+            <button type="submit" class="link-button">αφαίρεση</button></form></td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">Η εικόνα δεν έχει ακόμη λογισμικό.</p>{% endif %}
+  {% set present = installs|map(attribute='software_id')|list %}
+  {% set available = software_options|rejectattr(0, 'in', present|map('string')|list)|list %}
+  <details class="no-print">
+    <summary class="button secondary">+ Λογισμικό από τον κατάλογο</summary>
+    <form method="post" action="/lab/images/{{ img.id }}/software" class="edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if available %}
+      <fieldset><legend>Επιλογή</legend>
+        {% for v, l in available %}<label class="check"><input type="checkbox" name="software" value="{{ v }}"> {{ l }}</label>
+        {% endfor %}
+      </fieldset>
+      <p><label for="im-date">{{ labels.installed_at }}</label><input id="im-date" type="date" name="installed_at"></p>
+      <p><button type="submit">Προσθήκη</button></p>
+      {% else %}<p class="muted">Όλο το λογισμικό του καταλόγου υπάρχει ήδη. <a href="/lab/software/new">Νέο λογισμικό →</a></p>{% endif %}
+    </form>
+  </details>
+</section>
+
+<section class="card" id="stathmoi">
+  <h2>Σταθμοί που τη χρησιμοποιούν ({{ stations|length }})</h2>
+  {% if stations %}
+  <ul class="plain">
+    {% for st in stations %}<li><a class="mono" href="{{ asset_url(st.asset.code) }}">{{ st.asset.code }}</a> {{ st.asset.description }} <span class="muted">· {{ st.asset.location.official_name if st.asset.location else '' }}</span>
+      <form method="post" action="/lab/images/{{ img.id }}/stations/{{ st.asset_id }}/delete" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="link-button">αφαίρεση</button></form></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Κανένας σταθμός ακόμη.</p>{% endif %}
+  <details class="no-print">
+    <summary class="button secondary">+ Σταθμοί</summary>
+    <form method="post" action="/lab/images/{{ img.id }}/stations" class="edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% set id_prefix = 'st' %}{% include "lab/_targets.html" %}
+      <p><button type="submit">Προσθήκη σταθμών</button></p>
+    </form>
+  </details>
+</section>
+
+<section class="card no-print">
+  <details{% if errors %} open{% endif %}>
+    <summary><strong>Επεξεργασία</strong></summary>
+    <form method="post" action="/lab/images/{{ img.id }}" class="edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% include "lab/_image_fields.html" %}
+      <p><button type="submit">Αποθήκευση</button></p>
+    </form>
+  </details>
+  {% if not stations %}
+  <form method="post" action="/lab/images/{{ img.id }}/delete" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p><button type="submit" class="danger">Διαγραφή εικόνας</button>{% if installs %} <span class="muted">(διαγράφεται και η λίστα λογισμικού της)</span>{% endif %}</p>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

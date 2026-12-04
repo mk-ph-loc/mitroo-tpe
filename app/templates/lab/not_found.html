@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Δεν βρέθηκε · Εργαστήριο · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+{% set texts = {"software": ("Το λογισμικό δεν βρέθηκε", "/lab/software", "Κατάλογος λογισμικού"),
+                "image": ("Η εικόνα ΛΣ δεν βρέθηκε", "/lab/images", "Εικόνες ΛΣ"),
+                "install": ("Η εγκατάσταση δεν βρέθηκε", "/lab/software", "Κατάλογος λογισμικού"),
+                "asset": ("Το είδος δεν βρέθηκε", "/assets", "Εξοπλισμός")} %}
+{% set t = texts.get(what, texts.software) %}
+<p class="breadcrumb"><a href="{{ t[1] }}">{{ t[2] }}</a></p>
+<h1>{{ t[0] }}</h1>
+<p><a href="{{ t[1] }}">Επιστροφή: {{ t[2] }}</a></p>
+{% endblock %}

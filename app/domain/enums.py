@@ -138,6 +138,36 @@ class TicketHandler(_Labeled):
     MUNICIPALITY = "municipality"
 
 
+class SoftwareLicense(_Labeled):
+    """Άδεια λογισμικού (FR-TEC-04)."""
+
+    OPEN_SOURCE = "open_source"
+    FREEWARE = "freeware"
+    SCHOOL = "school"
+    COMMERCIAL = "commercial"
+    OTHER = "other"
+
+
+class Platform(_Labeled):
+    """Πλατφόρμα λογισμικού (FR-TEC-04)· αποθηκεύεται ως λίστα με κόμμα."""
+
+    WINDOWS = "windows"
+    LINUX = "linux"
+    MACOS = "macos"
+    WEB = "web"
+    ANDROID = "android"
+    IOS = "ios"
+
+
+class ImageKind(_Labeled):
+    """Είδος εικόνας λειτουργικού συστήματος (FR-TEC-04/06)."""
+
+    LTSP = "ltsp"
+    WINDOWS = "windows"
+    LINUX = "linux"
+    OTHER = "other"
+
+
 # Ζεύγη (μέλος, ετικέτα). Όχι dict με κλειδί το μέλος: τα StrEnum με ίδια τιμή σε διαφορετικές
 # κλάσεις (π.χ. EventType.STATUS και PendingKind.STATUS) θα συγκρούονταν.
 _LABEL_PAIRS: tuple[tuple[StrEnum, str], ...] = (
@@ -208,6 +238,21 @@ _LABEL_PAIRS: tuple[tuple[StrEnum, str], ...] = (
     (TicketHandler.HELPDESK, "Helpdesk ΠΣΔ"),
     (TicketHandler.VENDOR, "Προμηθευτής / συνεργείο"),
     (TicketHandler.MUNICIPALITY, "Δήμος"),
+    (SoftwareLicense.OPEN_SOURCE, "Ελεύθερο / ανοιχτού κώδικα"),
+    (SoftwareLicense.FREEWARE, "Δωρεάν (freeware)"),
+    (SoftwareLicense.SCHOOL, "Άδεια σχολείου / ΥΠΑΙΘΑ"),
+    (SoftwareLicense.COMMERCIAL, "Εμπορική"),
+    (SoftwareLicense.OTHER, "Άλλη"),
+    (Platform.WINDOWS, "Windows"),
+    (Platform.LINUX, "Linux"),
+    (Platform.MACOS, "macOS"),
+    (Platform.WEB, "Web"),
+    (Platform.ANDROID, "Android"),
+    (Platform.IOS, "iOS"),
+    (ImageKind.LTSP, "LTSP"),
+    (ImageKind.WINDOWS, "Windows"),
+    (ImageKind.LINUX, "Linux"),
+    (ImageKind.OTHER, "Άλλη"),
 )
 _LABELS: dict[tuple[type, str], str] = {(type(k), k.value): v for k, v in _LABEL_PAIRS}
 

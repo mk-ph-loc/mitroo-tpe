@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ software_label(sw) }} · Λογισμικό · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/lab/software">Λογισμικό</a> › {{ software_label(sw) }}</p>
+<h1>{{ software_label(sw) }}</h1>
+
+<section class="card">
+  <dl class="fields two-col">
+    <div class="field"><dt>{{ labels.license }}</dt><dd>{{ license_label(sw.license) }}</dd></div>
+    <div class="field"><dt>{{ labels.platforms }}</dt><dd>{{ platform_labels(sw.platforms) or '—' }}</dd></div>
+    <div class="field"><dt>{{ labels.course }}</dt><dd>{{ sw.course or '—' }}</dd></div>
+    <div class="field"><dt>{{ labels.url }}</dt><dd>{% if sw.url %}<a href="{{ sw.url }}" rel="noopener noreferrer" target="_blank">{{ sw.url }}</a>{% else %}—{% endif %}</dd></div>
+  </dl>
+  {% if sw.install_hint %}<h2>{{ labels.install_hint }}</h2><pre class="hint">{{ sw.install_hint }}</pre>{% endif %}
+  {% if sw.notes %}<h2>{{ labels.notes }}</h2><p class="notes">{{ sw.notes }}</p>{% endif %}
+</section>
+
+<section class="card" id="egkatastaseis">
+  <h2>Εγκαταστάσεις</h2>
+  {% set img_inst = sw.installs|selectattr('os_image')|list %}
+  {% set asset_inst = sw.installs|selectattr('asset')|list %}
+  <h3>Σε εικόνες ΛΣ ({{ img_inst|length }})</h3>
+  {% if img_inst %}
+  <ul class="plain">
+    {% for i in img_inst|sort(attribute='os_image.name') %}
+    <li><a href="/lab/images/{{ i.os_image.id }}">{{ i.os_image.name }}</a> <span class="muted">· {{ i.os_image.stations|length }} σταθμοί{% if i.installed_at %} · από {{ i.installed_at|date }}{% endif %}{% if i.notes %} · {{ i.notes }}{% endif %}</span>
+      <form method="post" action="/lab/installs/{{ i.id }}/delete" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="return_to" value="/lab/software/{{ sw.id }}#egkatastaseis">
+        <button type="submit" class="link-button">αφαίρεση</button>
+      </form></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Σε καμία εικόνα.</p>{% endif %}
+  <h3>Απευθείας σε είδη ({{ asset_inst|length }})</h3>
+  {% if asset_inst %}
+  <ul class="plain">
+    {% for i in asset_inst|sort(attribute='asset.kt_code') %}
+    <li><a class="mono" href="{{ asset_url(i.asset.code) }}">{{ i.asset.code }}</a> {{ i.asset.description }} <span class="muted">{% if i.installed_at %}· {{ i.installed_at|date }}{% endif %}{% if i.notes %} · {{ i.notes }}{% endif %}</span>
+      <form method="post" action="/lab/installs/{{ i.id }}/delete" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="return_to" value="/lab/software/{{ sw.id }}#egkatastaseis">
+        <button type="submit" class="link-button">αφαίρεση</button>
+      </form></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Σε κανένα είδος απευθείας.</p>{% endif %}
+
+  <div class="no-print install-forms">
+    <details>
+      <summary class="button secondary">+ Σε εικόνα</summary>
+      <form method="post" action="/lab/software/{{ sw.id }}/install" class="edit-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="target" value="image">
+        {% if image_options %}
+        <p><label for="i-image">Εικόνα</label>
+          <select id="i-image" name="image">{% for v, l in image_options %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></p>
+        <p><label for="i-date">{{ labels.installed_at }}</label><input id="i-date" type="date" name="installed_at"></p>
+        <p><button type="submit">Προσθήκη στην εικόνα</button></p>
+        {% else %}<p class="muted">Δεν υπάρχουν εικόνες. <a href="/lab/images">Δημιουργία εικόνας →</a></p>{% endif %}
+      </form>
+    </details>
+    <details>
+      <summary class="button secondary">+ Σε είδη</summary>
+      <form method="post" action="/lab/software/{{ sw.id }}/install" class="edit-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="target" value="assets">
+        {% set id_prefix = 'a' %}{% include "lab/_targets.html" %}
+        <p><label for="a-date">{{ labels.installed_at }}</label><input id="a-date" type="date" name="installed_at"></p>
+        <p><label for="a-notes">Σημείωση</label><input id="a-notes" name="notes" maxlength="300"></p>
+        <p><button type="submit">Εγκατάσταση</button></p>
+      </form>
+    </details>
+  </div>
+</section>
+
+<section class="card no-print">
+  <details{% if errors %} open{% endif %}>
+    <summary><strong>Επεξεργασία</strong></summary>
+    <form method="post" action="/lab/software/{{ sw.id }}" class="edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% include "lab/_software_fields.html" %}
+      <p><button type="submit">Αποθήκευση</button></p>
+    </form>
+  </details>
+  {% if not sw.installs %}
+  <form method="post" action="/lab/software/{{ sw.id }}/delete" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p><button type="submit" class="danger">Διαγραφή από τον κατάλογο</button></p>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

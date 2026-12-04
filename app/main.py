@@ -26,6 +26,7 @@ from app.web import (
     home,
     inventory,
     inventory_reports,
+    lab,
     locations,
     pending,
     reports,
@@ -102,6 +103,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(inventory.router)
     app.include_router(reports.router)
     app.include_router(tech.router)
+    app.include_router(lab.router)
 
     log.info(
         "Μητρώο ΤΠΕ %s (%s) — ρυθμίσεις: %s", __version__, settings.app.env, settings.config_file

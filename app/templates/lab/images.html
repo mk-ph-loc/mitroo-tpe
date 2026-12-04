@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Εικόνες ΛΣ · Εργαστήριο · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<h1>Εικόνες λειτουργικού συστήματος</h1>
+{% set lab_tab = 'images' %}{% include "lab/_nav.html" %}
+<p class="muted">Μια εικόνα (π.χ. LTSP image, εικόνα Windows) περιέχει λογισμικό που ισχύει για όλους τους σταθμούς που τη χρησιμοποιούν.</p>
+{% if rows %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Εικόνα</th><th>Είδος</th><th>Έκδοση</th><th>Δημιουργία</th><th class="num">Λογισμικό</th><th class="num">Σταθμοί</th></tr></thead>
+    <tbody>
+      {% for r in rows %}<tr>
+        <td><a href="/lab/images/{{ r.image.id }}">{{ r.image.name }}</a></td>
+        <td>{{ image_kind_label(r.image.kind) }}</td>
+        <td>{{ r.image.version or '' }}</td>
+        <td class="nowrap">{{ r.image.built_at|date }}</td>
+        <td class="num">{{ r.software }}</td>
+        <td class="num">{{ r.stations }}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="muted">Καμία εικόνα ακόμη.</p>{% endif %}
+
+<section class="card no-print">
+  <details{% if errors or not rows %} open{% endif %}>
+    <summary><strong>+ Νέα εικόνα</strong></summary>
+    <form method="post" action="/lab/images" class="edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% include "lab/_image_fields.html" %}
+      <p><button type="submit">Δημιουργία</button></p>
+    </form>
+  </details>
+</section>
+{% endblock %}

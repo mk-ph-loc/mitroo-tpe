@@ -23,6 +23,8 @@ from app.domain.enums import (
     ComponentOrigin,
     EventOrigin,
     EventType,
+    ImageKind,
+    SoftwareLicense,
     TicketHandler,
     TicketPriority,
     TicketStatus,
@@ -90,6 +92,8 @@ templates.env.globals.update(
     ticket_status_label=_labeler(TicketStatus),
     ticket_priority_label=_labeler(TicketPriority),
     ticket_handler_label=_labeler(TicketHandler),
+    license_label=_labeler(SoftwareLicense),
+    image_kind_label=_labeler(ImageKind),
 )
 templates.env.filters["date"] = _date_filter
 templates.env.filters["datetime"] = _datetime_filter

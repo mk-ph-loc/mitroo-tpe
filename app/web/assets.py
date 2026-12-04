@@ -70,6 +70,7 @@ from app.services.labels import (
 )
 from app.services.maintenance import asset_tasks
 from app.services.qr import qr_svg, qr_url
+from app.services.software import asset_software, image_options, software_options
 from app.services.tickets import asset_tickets
 from app.web.deps import flash, get_db, get_settings_dep, render
 from app.web.security import is_authenticated, safe_next
@@ -285,6 +286,7 @@ def asset_card(code: str, request: Request, db: Db, settings: Cfg) -> Response:
             "events": detail.events[:CARD_EVENTS],
             "describe_event": lambda e: describe_event(db, e),
             "tickets": asset_tickets(db, detail.asset),
+            "software": asset_software(db, detail.asset),
         },
     )
 
@@ -438,6 +440,9 @@ def asset_detail(code: str, request: Request, db: Db) -> Response:
             "max_upload_mb": request.app.state.settings.uploads.max_mb,
             "tickets": asset_tickets(db, detail.asset),
             "maintenance": asset_tasks(db, detail.asset),
+            "software": asset_software(db, detail.asset),
+            "software_options": software_options(db),
+            "image_options": image_options(db),
         },
     )
 

@@ -526,6 +526,15 @@ def describe_event(session: Session, event: Event) -> str:
         verb = "Προσθήκη" if att.get("action") == "add" else "Διαγραφή"
         what = "φωτογραφίας" if att.get("kind") == "photo" else "εγγράφου"
         return f"{verb} {what}: {att.get('name', '')}"
+    if event.type == "edited" and isinstance(data.get("software"), dict):
+        sw = data["software"]
+        verb = "Εγκατάσταση" if sw.get("action") == "add" else "Απεγκατάσταση"
+        name = " ".join(filter(None, [sw.get("name"), sw.get("version")]))
+        return f"{verb} λογισμικού: {name}"
+    if event.type == "edited" and isinstance(data.get("os_image"), dict):
+        img = data["os_image"]
+        verb = "Προσθήκη" if img.get("action") == "add" else "Αφαίρεση"
+        return f"{verb} εικόνας ΛΣ: {img.get('name', '')}"
     if event.type == "edited" and isinstance(data.get("component"), dict):
         comp = data["component"]
         kind = (

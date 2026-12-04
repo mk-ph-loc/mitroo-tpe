@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Λογισμικό · Εργαστήριο · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Κατάλογος λογισμικού</h1>
+  <p class="toolbar"><a class="button" href="/lab/software/new">+ Νέο λογισμικό</a></p>
+</div>
+{% set lab_tab = 'software' %}{% include "lab/_nav.html" %}
+<form method="get" action="/lab/software" class="card filters no-print">
+  <div class="filter-grid">
+    <label>Αναζήτηση <input name="q" value="{{ filters.q }}" placeholder="όνομα, έκδοση, μάθημα"></label>
+    <label>Πλατφόρμα
+      <select name="platform"><option value="">Όλες</option>
+        {% for v, l in platforms %}<option value="{{ v }}"{% if filters.platform == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select></label>
+    <label>Άδεια
+      <select name="license"><option value="">Όλες</option>
+        {% for v, l in licenses %}<option value="{{ v }}"{% if filters.license == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select></label>
+  </div>
+  <p class="toolbar"><button type="submit">Εφαρμογή</button> <a class="button secondary" href="/lab/software">Καθαρισμός</a></p>
+</form>
+{% if rows %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Λογισμικό</th><th>Έκδοση</th><th>Άδεια</th><th>Πλατφόρμες</th><th>Μάθημα / χρήση</th><th>Εικόνες</th><th class="num">Σταθμοί</th></tr></thead>
+    <tbody>
+      {% for r in rows %}{% set sw = r.software %}
+      <tr>
+        <td><a href="/lab/software/{{ sw.id }}">{{ sw.name }}</a></td>
+        <td>{{ sw.version or '' }}</td>
+        <td>{{ license_label(sw.license) }}</td>
+        <td>{{ platform_labels(sw.platforms) }}</td>
+        <td>{{ sw.course or '' }}</td>
+        <td>{% for img in r.images %}<a href="/lab/images/{{ img.id }}">{{ img.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        <td class="num">{{ r.stations }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted">{{ rows|length }} προγράμματα.</p>
+{% else %}<p class="muted">Κανένα λογισμικό{% if filters.q or filters.platform or filters.license %} με αυτά τα κριτήρια{% endif %}.</p>{% endif %}
+{% endblock %}

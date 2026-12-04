@@ -20,6 +20,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -35,9 +36,11 @@ from app.domain.enums import (
     ComponentOrigin,
     EventOrigin,
     EventType,
+    ImageKind,
     PendingKind,
     SnapshotSource,
     SnapshotState,
+    SoftwareLicense,
     TicketHandler,
     TicketPriority,
     TicketStatus,
@@ -569,3 +572,111 @@ class MaintenanceLog(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
     task: Mapped[MaintenanceTask] = relationship(back_populates="logs")
+
+
+class Software(Base):
+    """Λογισμικό του καταλόγου (FR-TEC-04, M6-T04, migration `0009`).
+
+    `platforms`: τιμές του `Platform` χωρισμένες με κόμμα (π.χ. «windows,linux»).
+    Μοναδικό ζεύγος όνομα + έκδοση (ελέγχεται στο service χωρίς πεζά-κεφαλαία/τόνους).
+    """
+
+    __tablename__ = "software"
+    __table_args__ = (check_in("license", SoftwareLicense.values(), name="license"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    version: Mapped[str | None] = mapped_column(String(50))
+    license: Mapped[str] = mapped_column(String(20), default=SoftwareLicense.OPEN_SOURCE.value)
+    platforms: Mapped[str | None] = mapped_column(String(100))
+    course: Mapped[str | None] = mapped_column(String(200))
+    url: Mapped[str | None] = mapped_column(String(500))
+    install_hint: Mapped[str | None] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+    installs: Mapped[list[SoftwareInstall]] = relationship(
+        back_populates="software", cascade="all, delete-orphan"
+    )
+
+
+class OsImage(Base):
+    """Εικόνα λειτουργικού συστήματος (LTSP image, εικόνα Windows…) — FR-TEC-04."""
+
+    __tablename__ = "os_image"
+    __table_args__ = (check_in("kind", ImageKind.values(), name="kind"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True)
+    kind: Mapped[str] = mapped_column(String(10), default=ImageKind.LTSP.value)
+    version: Mapped[str | None] = mapped_column(String(50))
+    built_at: Mapped[date | None] = mapped_column(Date)
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+    installs: Mapped[list[SoftwareInstall]] = relationship(
+        back_populates="os_image", cascade="all, delete-orphan"
+    )
+    stations: Mapped[list[AssetImage]] = relationship(
+        back_populates="os_image", cascade="all, delete-orphan"
+    )
+
+
+class AssetImage(Base):
+    """Ποιες εικόνες ΛΣ τρέχει ένας σταθμός (π.χ. dual boot: LTSP + Windows)."""
+
+    __tablename__ = "asset_image"
+    __table_args__ = (UniqueConstraint("asset_id", "os_image_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    asset_id: Mapped[int] = mapped_column(ForeignKey("asset.id", ondelete="CASCADE"), index=True)
+    os_image_id: Mapped[int] = mapped_column(
+        ForeignKey("os_image.id", ondelete="CASCADE"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    asset: Mapped[Asset] = relationship()
+    os_image: Mapped[OsImage] = relationship(back_populates="stations")
+
+
+class SoftwareInstall(Base):
+    """Εγκατάσταση λογισμικού σε **ένα** από: είδος (σταθμό) ή εικόνα ΛΣ (CHECK `one_target`)."""
+
+    __tablename__ = "software_install"
+    __table_args__ = (
+        CheckConstraint("(asset_id IS NULL) != (os_image_id IS NULL)", name="one_target"),
+        Index(
+            "uq_software_install_asset",
+            "software_id",
+            "asset_id",
+            unique=True,
+            sqlite_where=text("asset_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_software_install_image",
+            "software_id",
+            "os_image_id",
+            unique=True,
+            sqlite_where=text("os_image_id IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    software_id: Mapped[int] = mapped_column(
+        ForeignKey("software.id", ondelete="CASCADE"), index=True
+    )
+    asset_id: Mapped[int | None] = mapped_column(
+        ForeignKey("asset.id", ondelete="CASCADE"), index=True
+    )
+    os_image_id: Mapped[int | None] = mapped_column(
+        ForeignKey("os_image.id", ondelete="CASCADE"), index=True
+    )
+    installed_at: Mapped[date | None] = mapped_column(Date)
+    notes: Mapped[str | None] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    software: Mapped[Software] = relationship(back_populates="installs")
+    asset: Mapped[Asset | None] = relationship()
+    os_image: Mapped[OsImage | None] = relationship(back_populates="installs")

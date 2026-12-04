@@ -1,0 +1,27 @@
+{# Πεδία εικόνας ΛΣ· απαιτεί values, errors, labels, kinds #}
+{% macro err(name) %}{% if name in errors %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro inv(name) %}{% if name in errors %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}{% endmacro %}
+{% set v = values or {} %}
+<div class="form-grid">
+  <div class="form-field">
+    <label for="g-name">{{ labels.name }} *</label>
+    <input id="g-name" name="name" value="{{ v.name or '' }}" maxlength="100" required placeholder="π.χ. LTSP Ubuntu 24.04"{{ inv('name') }}>{{ err('name') }}
+  </div>
+  <div class="form-field">
+    <label for="g-kind">{{ labels.kind }}</label>
+    {% set cur = v.kind or 'ltsp' %}
+    <select id="g-kind" name="kind">{% for val, l in kinds %}<option value="{{ val }}"{% if val == cur %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  </div>
+  <div class="form-field">
+    <label for="g-version">{{ labels.version }}</label>
+    <input id="g-version" name="version" value="{{ v.version or '' }}" maxlength="50"{{ inv('version') }}>{{ err('version') }}
+  </div>
+  <div class="form-field">
+    <label for="g-built">{{ labels.built_at }}</label>
+    <input id="g-built" type="date" name="built_at" value="{{ v.built_at or '' }}"{{ inv('built_at') }}>{{ err('built_at') }}
+  </div>
+  <div class="form-field wide">
+    <label for="g-notes">{{ labels.notes }}</label>
+    <textarea id="g-notes" name="notes" rows="2"{{ inv('notes') }}>{{ v.notes or '' }}</textarea>{{ err('notes') }}
+  </div>
+</div>

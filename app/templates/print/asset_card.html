@@ -80,7 +80,11 @@
     </div>
     <div>
       <h2>Λογισμικό / εικόνα ΛΣ</h2>
-      <p class="blank-lines">&nbsp;</p>
+      {% if software and not software.empty %}
+      <p><strong>Εικόνες:</strong> {{ software.images|map(attribute='name')|join(', ') or '—' }}</p>
+      {% set items = software.items %}
+      {% if items %}<p class="small">{% for it in items %}{{ it.software.name }}{% if it.software.version %} {{ it.software.version }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+      {% else %}<p class="blank-lines">&nbsp;</p>{% endif %}
     </div>
   </section>
 
