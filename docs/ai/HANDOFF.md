@@ -1,6 +1,11 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T05 ☑ (M3 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0 (release) · **Task:** release v0.3.0 ☑ (M3 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## Release v0.3.0
+- `__version__ = "0.3.0"`, CHANGELOG `## [0.3.0] – 2026-12-04` (χωρίς αλλαγή σχήματος — `0002`). Πακέτο `mitroo-tpe-v0.3.0.zip` με smoke ✔.
+- Δοκιμή σε container: install v0.2.0 (seed) → update v0.3.0 (backup, migrate 0002→0002), σύνδεση, `/`, `/about`, R01/R04/R07/custom, XLSX ✔ (5–80 ms).
+- Tag `v0.3.0` από τον χρήστη. Επόμενη ανάπτυξη: `0.4.0.dev0` (M4 — απογραφές: diff, importers, εκκρεμότητες, καμπάνιες).
 
 ## M3-T05 — πίνακας αρχικής σελίδας + «Σχετικά» (FR-SYS-07)
 - `app/services/dashboard.py`: `build_dashboard(session, settings, current_year)` → `Dashboard` (total, quantity, local, by_location/by_category/by_status = `Bar(label, value, link)`, max_*, recent = 10 τελευταία events εκτός `import`, snapshot = τελευταία οριστική, backup = `BackupStatus`, to_replace/to_upgrade από R07)· `backup_status(settings, now)` (stale αν > `BACKUP_WARN_AFTER` = 36 ώρες ή κανένα)· `about(settings)`.
