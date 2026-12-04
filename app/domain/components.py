@@ -169,6 +169,15 @@ def parse_component(text: str | None) -> ParsedComponent:
     return ParsedComponent(kind, normalized, parser(normalized) if parser else {})
 
 
+def parse_as(text: str | None, kind: ComponentKind | None = None) -> ParsedComponent:
+    """Όπως το `parse_component`, αλλά με είδος που όρισε ο χρήστης (αν δόθηκε)."""
+    if kind is None:
+        return parse_component(text)
+    normalized = normalize_text(text)
+    parser = _PARSERS.get(kind)
+    return ParsedComponent(kind, normalized, parser(normalized) if parser else {})
+
+
 @dataclass(frozen=True)
 class MachineSummary:
     """Σύνοψη μηχανήματος από τα συστατικά του (για λίστες, δελτίο, κανόνες R07)."""

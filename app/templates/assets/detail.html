@@ -136,6 +136,12 @@
 <section id="systatika" class="card">
   <h2>Συστατικά</h2>
   {% set s = d.row.summary %}
+  {% macro kind_select(selected="", auto=True) -%}
+  <select name="kind" aria-label="Είδος συστατικού">
+    {% if auto %}<option value="">αυτόματα</option>{% endif %}
+    {% for value, label in component_kinds %}<option value="{{ value }}"{% if value == selected %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  {%- endmacro %}
   {% if a.components %}
   <p class="summary">
     {% if s.cpu %}<span>CPU: {{ s.cpu }}</span>{% endif %}
@@ -144,11 +150,32 @@
     {% if s.os_family %}<span>ΛΣ: {{ d.row.os }}</span>{% endif %}
   </p>
   <div class="table-wrap">
-    <table>
-      <thead><tr><th>Είδος</th><th>Περιγραφή</th><th>Προέλευση</th></tr></thead>
+    <table class="components">
+      <thead><tr><th>Είδος</th><th>Περιγραφή</th><th>Προέλευση</th><th class="no-print"><span class="visually-hidden">Ενέργειες</span></th></tr></thead>
       <tbody>
         {% for c in a.components %}
-        <tr><td>{{ component_kind_label(c.kind) }}</td><td>{{ c.text }}</td><td>{{ component_origin_label(c.origin) }}</td></tr>
+        <tr>
+          <td>{{ component_kind_label(c.kind) }}</td>
+          <td>{{ c.text }}</td>
+          <td>{{ component_origin_label(c.origin) }}</td>
+          <td class="no-print nowrap">
+            {% if c.origin == "local" %}
+            <details class="row-edit">
+              <summary>Αλλαγή</summary>
+              <form method="post" action="{{ asset_url(a.code) }}/components/{{ c.id }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {{ kind_select(c.kind, auto=False) }}
+                <input name="text" value="{{ c.text }}" maxlength="500" required aria-label="Περιγραφή συστατικού">
+                <button type="submit">Αποθήκευση</button>
+              </form>
+            </details>
+            {% endif %}
+            <form method="post" action="{{ asset_url(a.code) }}/components/{{ c.id }}/delete" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="linklike" title="{{ 'Αφαίρεση (π.χ. αντικαταστάθηκε) — η απογραφή κρατά την επίσημη εικόνα' if c.origin == 'official' else 'Αφαίρεση' }}">Αφαίρεση</button>
+            </form>
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
@@ -156,6 +183,12 @@
   {% else %}
   <p class="muted">Χωρίς καταγεγραμμένα συστατικά.</p>
   {% endif %}
+  <form method="post" action="{{ asset_url(a.code) }}/components" class="inline-form no-print add-component">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Νέο συστατικό {{ kind_select() }}</label>
+    <label>Περιγραφή <input name="text" maxlength="500" required placeholder="π.χ. DDR4 8GB 2666MHz ή SSD 480GB"></label>
+    <button type="submit" class="secondary">Προσθήκη</button>
+  </form>
 </section>
 
 <section id="diktyo" class="card">

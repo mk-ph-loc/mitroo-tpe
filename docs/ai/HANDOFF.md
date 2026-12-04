@@ -1,6 +1,12 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T03 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T04 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M2-T04 — συστατικά (origin=local)
+- `app/services/components.py`: `add_component` (τοπικό, στο τέλος `ord`), `update_component` (μόνο τοπικά· χωρίς αλλαγή → τίποτα), `remove_component` (και επίσημα — η επίσημη εικόνα μένει στο `snapshot_item.components_json`), `get_component` (ελέγχει ότι ανήκει στο είδος), `ComponentError`. Event `edited` με `{"component": {action add|update|remove, kind, text, origin, before?}}`· `audit_log` entity `component` (create/update/delete).
+- `domain.components.parse_as(text, kind)` — ανάλυση με είδος που όρισε ο χρήστης.
+- Web: `POST /assets/{code}/components`, `/components/{cid}`, `/components/{cid}/delete` → 303 `#systatika` με flash. Καρτέλα: πίνακας με «Αλλαγή» (`<details>`, μόνο τοπικά) και «Αφαίρεση», φόρμα «Νέο συστατικό». `describe_event` για συστατικά.
+- Τεστ: `tests/test_components.py` (7). Σύνολο **448**.
 
 ## M2-T03 — νέο είδος, σύνδεση με ΚΤ, υποστοιχεία (FR-AST-08)
 - `app/services/asset_create.py`: `NewAsset` (description, location_id, kt_code|None, category_id|None, quantity, status, parent_code, note), `create_asset` (ΚΤ κανονικοποιημένος/μοναδικός, αλλιώς `next_local_code`· κατηγορία από `db_categorizer(session)` = κανόνες της βάσης· γονέας → χώρος του γονέα· event `created` + audit `create`), `link_kt` (μόνο σε τοπικά, κρατά `local_code`, event `kt_linked`), `set_parent` (ένα επίπεδο, όχι αυτό-αναφορά, όχι αν έχει δικά του υποστοιχεία· event `edited` πεδίο `parent` + `move_assets` αν άλλαξε χώρος), `CreateError(message, field)`.

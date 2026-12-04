@@ -13,6 +13,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from app.config import Settings
+from app.domain.enums import ComponentKind
 from app.exporters.csv_export import to_csv
 from app.exporters.xlsx import to_xlsx
 from app.services.asset_actions import (
@@ -53,6 +54,12 @@ from app.services.assets import (
     location_options,
     normalize_code,
     status_options,
+)
+from app.services.components import (
+    ComponentError,
+    add_component,
+    remove_component,
+    update_component,
 )
 from app.web.deps import flash, get_db, get_settings_dep, render
 from app.web.security import safe_next
@@ -334,6 +341,7 @@ def asset_detail(code: str, request: Request, db: Db) -> Response:
             "describe_event": lambda e: describe_event(db, e),
             "locations": location_options(db),
             "statuses": status_options(),
+            "component_kinds": [(k.value, k.label) for k in ComponentKind],
         },
     )
 
@@ -525,3 +533,53 @@ async def asset_set_parent(code: str, request: Request, db: Db) -> Response:
         db.commit()
         flash(request, "Ενημερώθηκε το γονικό είδος.")
     return RedirectResponse(asset_url(detail.asset.code) + "#stoixeia", status_code=303)
+
+
+# ── Συστατικά (M2-T04) ──
+
+
+async def _component_action(
+    code: str, request: Request, db: Session, op: str, cid: int | None
+) -> Response:
+    detail = get_asset_detail(db, code)
+    if detail is None:
+        return render(request, "assets/not_found.html", {"code": code}, status_code=404)
+    asset = detail.asset
+    form = await _form(request)
+    try:
+        if op == "add":
+            add_component(db, asset, form.get("text"), form.get("kind") or None)
+            message = "Προστέθηκε συστατικό."
+        elif op == "update" and cid is not None:
+            update_component(db, asset, cid, form.get("text"), form.get("kind") or None)
+            message = "Το συστατικό ενημερώθηκε."
+        elif op == "remove" and cid is not None:
+            remove_component(db, asset, cid)
+            message = "Το συστατικό αφαιρέθηκε."
+        else:
+            raise ComponentError("Άγνωστη ενέργεια.")
+    except ComponentError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+    else:
+        db.commit()
+        flash(request, message)
+    return RedirectResponse(asset_url(asset.code) + "#systatika", status_code=303)
+
+
+@router.post("/assets/{code}/components")
+async def component_add(code: str, request: Request, db: Db) -> Response:
+    """Προσθήκη τοπικού συστατικού (origin=local)."""
+    return await _component_action(code, request, db, "add", None)
+
+
+@router.post("/assets/{code}/components/{cid}")
+async def component_update(code: str, cid: int, request: Request, db: Db) -> Response:
+    """Αλλαγή τοπικού συστατικού."""
+    return await _component_action(code, request, db, "update", cid)
+
+
+@router.post("/assets/{code}/components/{cid}/delete")
+async def component_delete(code: str, cid: int, request: Request, db: Db) -> Response:
+    """Αφαίρεση συστατικού (και επίσημου που αντικαταστάθηκε)."""
+    return await _component_action(code, request, db, "remove", cid)

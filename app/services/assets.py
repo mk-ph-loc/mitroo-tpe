@@ -491,6 +491,18 @@ def describe_event(session: Session, event: Event) -> str:
         old_label = labels.get(old or "", old or "—")
         new_label = labels.get(new or "", new or "—")
         return f"Κατάσταση: {old_label} → {new_label}{note}"
+    if event.type == "edited" and isinstance(data.get("component"), dict):
+        comp = data["component"]
+        kind = (
+            ComponentKind(comp["kind"]).label if comp.get("kind") in ComponentKind.values() else ""
+        )
+        verb = {"add": "Προσθήκη", "update": "Αλλαγή", "remove": "Αφαίρεση"}.get(
+            comp.get("action"), ""
+        )
+        text = f"{verb} συστατικού: {kind} {comp.get('text', '')}".strip()
+        if comp.get("action") == "update" and isinstance(comp.get("before"), dict):
+            text += f" (πριν: {comp['before'].get('text', '')})"
+        return text
     if event.type == "edited" and isinstance(data.get("fields"), dict):
         parts = []
         for name, (before, after) in data["fields"].items():
