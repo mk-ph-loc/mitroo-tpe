@@ -17,5 +17,21 @@
     </tbody>
   </table>
 </div>
+{% if saved %}
+<section class="card saved-reports">
+  <h2>Αποθηκευμένες αναφορές</h2>
+  <ul>
+    {% for r in saved %}
+    <li>
+      <a href="{{ r.url }}">{{ r.name }}</a>
+      <form method="post" action="/reports/saved/{{ r.id }}/delete" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        · <button type="submit" class="linklike">Διαγραφή</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 <p class="muted">Κάθε αναφορά: προβολή, εκτύπωση (ή «Αποθήκευση ως PDF») και εξαγωγή XLSX/CSV. Για ad-hoc λίστες χρησιμοποιήστε τον <a href="/assets">Εξοπλισμό</a> με φίλτρα.</p>
 {% endblock %}

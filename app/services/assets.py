@@ -103,6 +103,15 @@ class AssetRow:
     summary: MachineSummary
     parent_code: str | None
     haystack: str = field(repr=False, default="")
+    # Πρόσθετα τοπικά πεδία (δυναμική αναφορά, M3-T04)
+    ip: str = ""
+    mac: str = ""
+    switch_port: str = ""
+    acquired_year: int | None = None
+    funding: str = ""
+    warranty_until: date | None = None
+    tags: str = ""
+    notes: str = ""
 
     @property
     def is_local(self) -> bool:
@@ -205,6 +214,14 @@ def _row(asset: Asset) -> AssetRow:
         summary=summary,
         parent_code=asset.parent.code if asset.parent else None,
         haystack=haystack,
+        ip=asset.ip or "",
+        mac=asset.mac or "",
+        switch_port=asset.switch_port or "",
+        acquired_year=asset.acquired_year,
+        funding=asset.funding or "",
+        warranty_until=asset.warranty_until,
+        tags=asset.tags or "",
+        notes=asset.notes or "",
     )
 
 

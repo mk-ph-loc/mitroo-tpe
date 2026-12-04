@@ -1,6 +1,12 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T03 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T04 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M3-T04 — δυναμική αναφορά + αποθήκευση (FR-REP-02)
+- `AssetRow` απέκτησε ip, mac, switch_port, acquired_year, funding, warranty_until, tags, notes.
+- `app/services/custom_report.py`: `COLUMNS` (22 `ColumnDef`: key, header, width, get, kind), `DEFAULT_COLUMNS`, `parse_columns` (σειρά καταλόγου), `build(session, query, columns)` → `CustomResult` (rows, groups, criteria), `export_custom` (φύλλα «Αναφορά», «Ομάδες», «Κριτήρια»)· αποθηκευμένες: `SavedReport` (id, name, query string, url), `list_saved`, `save_report` (ίδιο όνομα → αντικατάσταση, ≤ `MAX_SAVED`=50, query ≤ 2000), `delete_saved` — στο `setting` `reports.saved`, audit `setting`.
+- Web: `CUSTOM = "custom"` στο `report_page`/`_export` (άρα `/reports/custom`, `.xlsx`, `.csv`), `POST /reports/custom/save`, `POST /reports/saved/{id}/delete`· σελίδα `reports/custom.html` (εμφάνιση έως 2.000 γραμμών, η εξαγωγή όλες)· «Αποθηκευμένες αναφορές» στο `/reports`. Παράμετροι URL = της λίστας + `col` (πολλαπλό) + `title` (για το όνομα στην εξαγωγή).
+- Τεστ: `tests/test_custom_report.py` (7). Σύνολο **516**.
 
 ## M3-T03 — R07 απαρχαιωμένα / πλάνο αναβάθμισης
 - `app/domain/obsolescence.py`: `Rules` (categories, obsolete_os — ετικέτες όπως το φίλτρο ΛΣ, min_ram_gb, min_disk_gb, cpu_patterns, max_age_years· `to_json`/`from_json` ανθεκτικό σε άκυρες τιμές), `assess(rules, summary, os_label, acquired_year, current_year)` → `Assessment(findings)` με `obsolete`, `replace` (cpu/age), `recommendation`, `applies_to`, `parse_list`.

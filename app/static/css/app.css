@@ -325,3 +325,6 @@ table.pivot th.vertical span { writing-mode: vertical-rl; transform: rotate(180d
 table.pivot td.zero { color: #b8bec8; }
 table.pivot tbody th { white-space: nowrap; }
 .params-grid > label { display: flex; flex-direction: column; gap: 0.2rem; font-weight: 600; }
+fieldset.columns-pick { border: 1px solid var(--border); border-radius: var(--radius); margin: 0.6rem 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+fieldset.columns-pick legend { font-weight: 600; }
+form.save-report { margin-bottom: 0.8rem; }

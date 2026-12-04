@@ -53,6 +53,7 @@ CATALOG: list[tuple[str, str, str | None, str]] = [
     ("R12", "Φύλλο ελέγχου απογραφής ανά χώρο", None, "v0.4"),
     ("R13", "Αναφορά καμπάνιας", None, "v0.4"),
     ("R14", "Ετήσια έκθεση εργαστηρίου", None, "v0.7"),
+    ("—", "Δυναμική αναφορά (φίλτρα, στήλες, ομαδοποίηση)", "/reports/custom", ""),
 ]
 BUILDERS: dict[str, Callable[[Session, ReportParams], GroupedReport]] = {
     "r01": report_by_location,
@@ -61,11 +62,15 @@ BUILDERS: dict[str, Callable[[Session, ReportParams], GroupedReport]] = {
     "r07": lambda db, params: report_obsolete(db, params, date.today().year),
 }
 PIVOT = "r04"
+CUSTOM = "custom"
+CUSTOM_DISPLAY_LIMIT = 2000
 
 
 @router.get("/reports", response_class=HTMLResponse)
-def reports_index(request: Request) -> Response:
-    return render(request, "reports/index.html", {"catalog": CATALOG})
+def reports_index(request: Request, db: Db) -> Response:
+    from app.services.custom_report import list_saved
+
+    return render(request, "reports/index.html", {"catalog": CATALOG, "saved": list_saved(db)})
 
 
 def _params(request: Request) -> ReportParams:
@@ -96,7 +101,19 @@ def _export(
     builder = BUILDERS.get(code)
     now = datetime.now(ZoneInfo(settings.app.timezone))
     stamp = now.strftime("%d/%m/%Y %H:%M")
-    if code == PIVOT:
+    if code == CUSTOM:
+        from app.services.custom_report import build, export_custom, parse_columns
+        from app.web.assets import parse_query
+
+        result = build(
+            db,
+            parse_query(request.query_params),
+            parse_columns(request.query_params.getlist("col")),
+        )
+        export = export_custom(
+            result, stamp, request.query_params.get("title") or "Δυναμική αναφορά"
+        )
+    elif code == PIVOT:
         try:
             pivot = pivot_location_category(db, _params(request), _snapshot_id(request))
         except LookupError:
@@ -143,6 +160,8 @@ def report_page(code: str, request: Request, db: Db) -> Response:
     qs = _query_string(request)
     if code == PIVOT:
         return _pivot_page(request, db, params, qs)
+    if code == CUSTOM:
+        return _custom_page(request, db)
     if builder is None:
         return render(
             request, "reports/index.html", {"catalog": CATALOG, "missing": code}, status_code=404
@@ -252,3 +271,78 @@ async def r07_rules_save(request: Request, db: Db) -> Response:
     db.commit()
     flash(request, "Οι κανόνες αποθηκεύτηκαν.")
     return RedirectResponse("/reports/r07", status_code=303)
+
+
+# ── Δυναμική αναφορά (FR-REP-02) ──
+
+
+def _custom_page(request: Request, db: Session) -> Response:
+    from app.services.assets import GROUPS, SORTS, filter_options
+    from app.services.custom_report import COLUMNS, build, parse_columns
+    from app.web.assets import parse_query, query_params
+
+    query = parse_query(request.query_params)
+    columns = parse_columns(request.query_params.getlist("col"))
+    result = build(db, query, columns)
+    params = query_params(query)
+    params.pop("page", None)
+    params.pop("per", None)
+    full = [*params.items(), *(("col", c.key) for c in columns)]
+    qs = urlencode(full)
+    return render(
+        request,
+        "reports/custom.html",
+        {
+            "result": result,
+            "query": query,
+            "params": params,
+            "selected": {c.key for c in columns},
+            "all_columns": COLUMNS.values(),
+            "options": filter_options(db),
+            "groups": GROUPS,
+            "sorts": SORTS,
+            "limit": CUSTOM_DISPLAY_LIMIT,
+            "query_string": qs,
+            "export_xlsx": "/reports/custom.xlsx" + (f"?{qs}" if qs else ""),
+            "export_csv": "/reports/custom.csv" + (f"?{qs}" if qs else ""),
+            "asset_url": asset_url,
+        },
+    )
+
+
+@router.post("/reports/custom/save")
+async def custom_save(request: Request, db: Db) -> Response:
+    from fastapi.responses import RedirectResponse
+
+    from app.services.custom_report import SavedReportError, save_report
+    from app.web.deps import flash
+
+    form = {k: v for k, v in (await request.form()).items() if isinstance(v, str)}
+    query = form.get("query", "")
+    try:
+        saved = save_report(db, form.get("name"), query)
+    except SavedReportError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+        return RedirectResponse("/reports/custom" + (f"?{query}" if query else ""), status_code=303)
+    db.commit()
+    flash(request, f"Αποθηκεύτηκε η αναφορά «{saved.name}».")
+    return RedirectResponse(saved.url, status_code=303)
+
+
+@router.post("/reports/saved/{report_id}/delete")
+async def custom_delete(report_id: int, request: Request, db: Db) -> Response:
+    from fastapi.responses import RedirectResponse
+
+    from app.services.custom_report import SavedReportError, delete_saved
+    from app.web.deps import flash
+
+    try:
+        delete_saved(db, report_id)
+    except SavedReportError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+    else:
+        db.commit()
+        flash(request, "Η αποθηκευμένη αναφορά διαγράφηκε.")
+    return RedirectResponse("/reports", status_code=303)

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Δυναμική αναφορά · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/reports">Αναφορές</a> › Δυναμική αναφορά</p>
+<div class="page-head">
+  <h1>Δυναμική αναφορά</h1>
+  <div class="toolbar no-print">
+    <button type="button" data-print>Εκτύπωση</button>
+    <a class="button secondary" href="{{ export_xlsx }}" download>XLSX</a>
+    <a class="button secondary" href="{{ export_csv }}" download>CSV</a>
+  </div>
+</div>
+
+<form method="get" action="/reports/custom" class="card no-print report-params">
+  <div class="filter-grid">
+    <label class="wide">Αναζήτηση <input type="search" name="q" value="{{ query.q }}"></label>
+    <label>Χώρος
+      <select name="location_id"><option value="">Όλοι</option>
+        {% for o in options.locations %}<option value="{{ o.value }}"{% if params.location_id == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Κατηγορία
+      <select name="category_id"><option value="">Όλες</option>
+        {% for o in options.categories %}<option value="{{ o.value }}"{% if params.category_id == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Κατάσταση
+      <select name="status"><option value="">Όλες</option>
+        {% for o in options.statuses %}<option value="{{ o.value }}"{% if query.status == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>ΛΣ
+      <select name="os"><option value="">Όλα</option>
+        {% for o in options.os %}<option value="{{ o.value }}"{% if query.os == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Μοντέλο <input name="model" value="{{ query.model }}" list="models">
+      <datalist id="models">{% for m in options.models %}<option value="{{ m }}">{% endfor %}</datalist>
+    </label>
+    <label>Ομαδοποίηση
+      <select name="group"><option value="">—</option>
+        {% for k, label in groups.items() %}<option value="{{ k }}"{% if query.group == k %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Ταξινόμηση
+      <select name="sort">
+        {% for k, label in sorts.items() %}<option value="{{ k }}"{% if query.sort == k %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <fieldset class="columns-pick">
+    <legend>Στήλες</legend>
+    {% for c in all_columns %}<label class="check"><input type="checkbox" name="col" value="{{ c.key }}"{% if c.key in selected %} checked{% endif %}> {{ c.header }}</label>{% endfor %}
+  </fieldset>
+  <div class="toolbar">
+    <label class="check"><input type="checkbox" name="desc" value="1"{% if query.desc %} checked{% endif %}> Φθίνουσα</label>
+    <label class="check"><input type="checkbox" name="local" value="1"{% if query.local_only %} checked{% endif %}> Μόνο τοπικά</label>
+    <label class="check"><input type="checkbox" name="sub" value="1"{% if query.with_subitems %} checked{% endif %}> Με υποστοιχεία</label>
+    <span class="spacer"></span>
+    <button type="submit">Εφαρμογή</button>
+    <a class="button secondary" href="/reports/custom">Καθαρισμός</a>
+  </div>
+</form>
+
+<form method="post" action="/reports/custom/save" class="inline-form no-print save-report">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="query" value="{{ query_string }}">
+  <label>Αποθήκευση ως <input name="name" maxlength="80" required placeholder="π.χ. Windows XP στο εργαστήριο"></label>
+  <button type="submit" class="secondary">Αποθήκευση</button>
+</form>
+
+{% if result.criteria %}<p class="criteria">{% for k, v in result.criteria %}<strong>{{ k }}:</strong> {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+<p><strong>{{ result.rows|length }}</strong> {{ "είδος" if result.rows|length == 1 else "είδη" }}{% if result.rows|length > limit %} — εμφανίζονται τα πρώτα {{ limit }} (η εξαγωγή τα περιέχει όλα){% endif %}.</p>
+
+{% if result.groups %}
+<section class="card">
+  <h2>Ανά {{ groups[query.group]|lower }}</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{ groups[query.group] }}</th><th class="num">Είδη</th><th class="num">Ποσότητα</th></tr></thead>
+    <tbody>{% for g in result.groups %}<tr><td>{{ g.label }}</td><td class="num">{{ g.count }}×</td><td class="num">{{ g.quantity }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% if result.rows %}
+<div class="table-wrap">
+  <table>
+    <thead><tr>{% for c in result.columns %}<th{% if c.kind == "int" %} class="num"{% endif %}>{{ c.header }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for r in result.rows[:limit] %}
+      <tr>{% for c in result.columns %}
+        {% if c.key == "code" %}<td class="nowrap"><a href="{{ asset_url(r.code) }}">{{ r.code }}</a></td>
+        {% elif c.kind == "date" %}<td class="nowrap">{{ c.get(r)|date }}</td>
+        {% else %}<td{% if c.kind == "int" %} class="num"{% endif %}>{{ c.get(r) }}</td>{% endif %}
+      {% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
