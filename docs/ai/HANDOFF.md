@@ -1,6 +1,12 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T07 ☑ (M2 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0 (release) · **Task:** release v0.2.0 ☑ (M2 ολοκληρώθηκε) · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## Release v0.2.0
+- `__version__ = "0.2.0"`, CHANGELOG `## [0.2.0] – 2026-12-04` (Migrations: `0002`). Πακέτο `mitroo-tpe-v0.2.0.zip` (116 αρχεία, 245 KB), smoke ✔.
+- **Δοκιμή ενημέρωσης σε container:** install v0.1.0 (με seed) → update v0.2.0: backup `pre-v0.2.0`, migration `0001 → 0002`, εκκίνηση ως `mitroo`, σύνδεση με τον κωδικό της 0.1.0, αλλαγή κατάστασης, upload PDF (`mitroo:mitroo 0640` στο `/var/lib/mitroo-tpe/files/attachments/…`), δελτίο, 233 ετικέτες (0,7 s) ✔.
+- Tag `v0.2.0` από τον χρήστη (`-PushTag`). Αν δεν έχει εγκατασταθεί ακόμη η 0.1.0, μπορεί να γίνει απευθείας εγκατάσταση της 0.2.0.
+- Επόμενη ανάπτυξη: `__version__ = "0.3.0.dev0"` (M3 — αναφορές).
 
 ## M2-T07 — ετικέτες QR A4 και σελίδα προορισμού QR (FR-AST-11, FR-AUTH-04)
 - `app/services/labels.py`: `LAYOUTS` (3x8, 3x7, 2x7, 4x10 — label, cols, rows, `qr_mm`), `get_layout`, `build_sheet(settings, assets, layout, skip)` → `LabelSheet` (`pages`, `count`, κενές θέσεις `None`), `assets_by_ids` (κρατά τη σειρά, ≤ `MAX_BULK`), `public_info` (μόνο code/description/category/location/status).
