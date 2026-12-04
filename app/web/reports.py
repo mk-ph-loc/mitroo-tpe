@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
@@ -22,10 +22,13 @@ from app.services.reports import (
     ReportParams,
     export_grouped,
     export_pivot,
+    load_rules,
     pivot_location_category,
     report_by_category,
     report_by_location,
     report_by_model,
+    report_obsolete,
+    save_rules,
 )
 from app.web.assets import asset_url
 from app.web.deps import get_db, get_settings_dep, render
@@ -42,7 +45,7 @@ CATALOG: list[tuple[str, str, str | None, str]] = [
     ("R04", "Πίνακας χώρος × κατηγορία", "/reports/r04", ""),
     ("R05", "Σύγκριση απογραφών", None, "v0.4"),
     ("R06", "Εκκρεμότητες Κτηματολογίου", None, "v0.4"),
-    ("R07", "Απαρχαιωμένα / πλάνο αναβάθμισης", None, "v0.3"),
+    ("R07", "Απαρχαιωμένα / πλάνο αναβάθμισης", "/reports/r07", ""),
     ("R08", "Προς απόσυρση / αποσυρμένα", None, "v0.7"),
     ("R09", "Βιβλίο Συμβάντων", None, "v0.6"),
     ("R10", "Λογισμικό ανά σταθμό", None, "v0.6"),
@@ -55,6 +58,7 @@ BUILDERS: dict[str, Callable[[Session, ReportParams], GroupedReport]] = {
     "r01": report_by_location,
     "r02": report_by_category,
     "r03": report_by_model,
+    "r07": lambda db, params: report_obsolete(db, params, date.today().year),
 }
 PIVOT = "r04"
 
@@ -157,6 +161,7 @@ def report_page(code: str, request: Request, db: Db) -> Response:
             "export_xlsx": f"/reports/{code}.xlsx" + (f"?{qs}" if qs else ""),
             "export_csv": f"/reports/{code}.csv" + (f"?{qs}" if qs else ""),
             "asset_url": asset_url,
+            "rules_url": "/reports/r07/rules" if code == "r07" else None,
         },
     )
 
@@ -196,3 +201,54 @@ def _pivot_page(request: Request, db: Session, params: ReportParams, qs: str) ->
             "export_csv": f"/reports/{PIVOT}.csv" + (f"?{qs}" if qs else ""),
         },
     )
+
+
+# ── Κανόνες R07 (ρυθμιζόμενοι) ──
+
+
+@router.get("/reports/r07/rules", response_class=HTMLResponse)
+def r07_rules_form(request: Request, db: Db) -> Response:
+    return render(request, "reports/r07_rules.html", {"rules": load_rules(db), "errors": {}})
+
+
+@router.post("/reports/r07/rules", response_class=HTMLResponse)
+async def r07_rules_save(request: Request, db: Db) -> Response:
+    from fastapi.responses import RedirectResponse
+
+    from app.domain.obsolescence import Rules, parse_list
+    from app.web.deps import flash
+
+    form = {k: v for k, v in (await request.form()).items() if isinstance(v, str)}
+    errors: dict[str, str] = {}
+    numbers: dict[str, float] = {}
+    for name, label in (
+        ("min_ram_gb", "RAM"),
+        ("min_disk_gb", "Δίσκος"),
+        ("max_age_years", "Ηλικία"),
+    ):
+        raw = form.get(name, "").replace(",", ".").strip()
+        try:
+            value = float(raw) if raw else 0.0
+        except ValueError:
+            value = -1
+        if value < 0 or value > 100000:
+            errors[name] = f"{label}: θετικός αριθμός."
+        numbers[name] = value
+    rules = Rules(
+        categories=parse_list(form.get("categories")),
+        obsolete_os=parse_list(form.get("obsolete_os")),
+        cpu_patterns=parse_list(form.get("cpu_patterns")),
+        min_ram_gb=numbers["min_ram_gb"],
+        min_disk_gb=numbers["min_disk_gb"],
+        max_age_years=int(numbers["max_age_years"]),
+    )
+    if errors:
+        return render(
+            request, "reports/r07_rules.html", {"rules": rules, "errors": errors}, status_code=422
+        )
+    if form.get("reset") == "1":
+        rules = Rules()
+    save_rules(db, rules)
+    db.commit()
+    flash(request, "Οι κανόνες αποθηκεύτηκαν.")
+    return RedirectResponse("/reports/r07", status_code=303)

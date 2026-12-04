@@ -6,6 +6,7 @@
   <h1>{{ report.code }} · {{ report.title }}</h1>
   <div class="toolbar no-print">
     <button type="button" data-print>Εκτύπωση</button>
+    {% if rules_url %}<a class="button secondary" href="{{ rules_url }}">Κανόνες</a>{% endif %}
     <a class="button secondary" href="{{ export_xlsx }}" download>XLSX</a>
     <a class="button secondary" href="{{ export_csv }}" download>CSV</a>
   </div>

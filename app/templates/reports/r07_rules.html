@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% macro num(name, label, step="1") -%}
+<div class="form-field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="number" min="0" step="{{ step }}" value="{{ rules[name]|replace('.0', '') }}"
+         {% if errors.get(name) %}aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>
+  {% if errors.get(name) %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}
+</div>
+{%- endmacro %}
+{% block title %}Κανόνες R07 · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/reports">Αναφορές</a> › <a href="/reports/r07">R07</a> › Κανόνες</p>
+<h1>Κανόνες απαρχαίωσης (R07)</h1>
+<p class="muted">Ένα μηχάνημα των παρακάτω κατηγοριών θεωρείται απαρχαιωμένο αν ισχύει <strong>οποιοσδήποτε</strong> κανόνας.
+  Παλιός επεξεργαστής ή ηλικία → πρόταση αντικατάστασης· ΛΣ/RAM/δίσκος → πρόταση αναβάθμισης.</p>
+{% if errors %}<p role="alert">Διορθώστε τα πεδία με σφάλμα.</p>{% endif %}
+<form method="post" action="/reports/r07/rules" class="edit-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <fieldset class="card">
+    <legend>Λίστες (μία τιμή ανά γραμμή)</legend>
+    <div class="form-grid">
+      <div class="form-field"><label for="f-categories">Κατηγορίες που ελέγχονται</label>
+        <textarea id="f-categories" name="categories" rows="6">{{ rules.categories|join("\n") }}</textarea></div>
+      <div class="form-field"><label for="f-obsolete_os">Απαρχαιωμένα ΛΣ (όπως στο φίλτρο ΛΣ)</label>
+        <textarea id="f-obsolete_os" name="obsolete_os" rows="6">{{ rules.obsolete_os|join("\n") }}</textarea></div>
+      <div class="form-field"><label for="f-cpu_patterns">Παλιοί επεξεργαστές (κείμενο που περιέχεται)</label>
+        <textarea id="f-cpu_patterns" name="cpu_patterns" rows="6">{{ rules.cpu_patterns|join("\n") }}</textarea></div>
+    </div>
+  </fieldset>
+  <fieldset class="card">
+    <legend>Όρια</legend>
+    <div class="form-grid">
+      {{ num("min_ram_gb", "Ελάχιστη RAM (GB)", "0.5") }}
+      {{ num("min_disk_gb", "Ελάχιστος δίσκος (GB)") }}
+      {{ num("max_age_years", "Μέγιστη ηλικία (έτη, 0 = χωρίς)") }}
+    </div>
+  </fieldset>
+  <div class="toolbar">
+    <button type="submit">Αποθήκευση</button>
+    <button type="submit" name="reset" value="1" class="secondary">Επαναφορά προεπιλογών</button>
+    <a class="button secondary" href="/reports/r07">Άκυρο</a>
+  </div>
+</form>
+{% endblock %}

@@ -14,8 +14,9 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Category, Location
+from app.db.models import Asset, Category, Location
 from app.domain.enums import AssetStatus
+from app.domain.obsolescence import Assessment, Rules, applies_to, assess
 from app.domain.text import sort_key
 from app.exporters.table import Cell, Column, ColumnKind, Export, Sheet
 from app.services.assets import NO_CATEGORY, NO_LOCATION, AssetQuery, AssetRow, all_rows
@@ -313,3 +314,102 @@ def export_pivot(pivot: Pivot, generated_at: str) -> Export:
         *pivot.criteria,
     ]
     return Export(main=Sheet(pivot.code, columns, rows), criteria=criteria)
+
+
+# ── R07: απαρχαιωμένα / πλάνο αναβάθμισης ──
+
+OBSOLESCENCE_KEY = "reports.r07.rules"
+SECTION_REPLACE = "Προς αντικατάσταση"
+SECTION_UPGRADE = "Προς αναβάθμιση"
+SECTION_UNKNOWN = "Χωρίς στοιχεία συστατικών"
+
+
+def load_rules(session: Session) -> Rules:
+    from app.db.models import Setting
+
+    row = session.get(Setting, OBSOLESCENCE_KEY)
+    return Rules.from_json(row.value_json if row else None)
+
+
+def save_rules(session: Session, rules: Rules) -> None:
+    """Αποθήκευση κανόνων R07 (+ audit_log). Δεν κάνει commit."""
+    from app.db.models import AuditLog, Setting
+
+    row = session.get(Setting, OBSOLESCENCE_KEY)
+    before = row.value_json if row else None
+    if row is None:
+        row = Setting(key=OBSOLESCENCE_KEY)
+        session.add(row)
+    row.value_json = rules.to_json()
+    session.add(
+        AuditLog(
+            entity="setting",
+            entity_id=OBSOLESCENCE_KEY,
+            action="update",
+            before_json=before,
+            after_json=rules.to_json(),
+        )
+    )
+    session.flush()
+
+
+def report_obsolete(session: Session, params: ReportParams, current_year: int) -> GroupedReport:
+    """R07: μηχανήματα των κατηγοριών των κανόνων — αντικατάσταση / αναβάθμιση / χωρίς στοιχεία."""
+    rules = load_rules(session)
+    rows = [r for r in _rows(session, params) if applies_to(rules, r.category)]
+    years = dict(
+        session.execute(
+            select(Asset.id, Asset.acquired_year).where(Asset.id.in_([r.id for r in rows]))
+        ).all()
+    )
+    assessments: dict[int, Assessment] = {
+        r.id: assess(rules, r.summary, r.os, years.get(r.id), current_year) for r in rows
+    }
+    sections = {
+        key: Section(key, key) for key in (SECTION_REPLACE, SECTION_UPGRADE, SECTION_UNKNOWN)
+    }
+    for r in rows:
+        a = assessments[r.id]
+        no_data = r.summary.os_family is None and r.summary.ram_gb is None and r.summary.cpu is None
+        if a.replace:
+            sections[SECTION_REPLACE].rows.append(r)
+        elif a.obsolete:
+            sections[SECTION_UPGRADE].rows.append(r)
+        elif no_data:
+            sections[SECTION_UNKNOWN].rows.append(r)
+    for section in sections.values():
+        section.rows.sort(key=lambda r: (r.location_sort, sort_key(r.code)))
+
+    def reasons(r: AssetRow) -> Cell:
+        return "; ".join(f.text for f in assessments[r.id].findings) or "—"
+
+    def advice(r: AssetRow) -> Cell:
+        return assessments[r.id].recommendation or "Καταγραφή συστατικών"
+
+    columns = [
+        _CODE,
+        _DESC,
+        _LOC,
+        _OS,
+        ReportColumn(
+            "RAM (GB)", 9, lambda r: r.summary.ram_gb if r.summary.ram_gb is not None else ""
+        ),
+        ReportColumn("Λόγοι", 40, reasons),
+        ReportColumn("Πρόταση", 34, advice),
+    ]
+    criteria = _criteria(session, params) + [
+        ("Κατηγορίες", ", ".join(rules.categories) or "όλες"),
+        ("Απαρχαιωμένα ΛΣ", ", ".join(rules.obsolete_os)),
+        ("Ελάχιστη RAM", f"{rules.min_ram_gb:g} GB"),
+        ("Ελάχιστος δίσκος", f"{rules.min_disk_gb:g} GB"),
+        ("Παλιοί επεξεργαστές", ", ".join(rules.cpu_patterns)),
+        ("Μέγιστη ηλικία", f"{rules.max_age_years} έτη" if rules.max_age_years else "—"),
+    ]
+    return GroupedReport(
+        "R07",
+        "Απαρχαιωμένα / πλάνο αναβάθμισης",
+        "Πρόταση",
+        columns,
+        [s for s in sections.values() if s.rows],
+        criteria,
+    )

@@ -1,6 +1,12 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.3.0.dev0 (τελευταία release 0.2.0) · **Task:** M3-T03 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M3-T03 — R07 απαρχαιωμένα / πλάνο αναβάθμισης
+- `app/domain/obsolescence.py`: `Rules` (categories, obsolete_os — ετικέτες όπως το φίλτρο ΛΣ, min_ram_gb, min_disk_gb, cpu_patterns, max_age_years· `to_json`/`from_json` ανθεκτικό σε άκυρες τιμές), `assess(rules, summary, os_label, acquired_year, current_year)` → `Assessment(findings)` με `obsolete`, `replace` (cpu/age), `recommendation`, `applies_to`, `parse_list`.
+- `services/reports.py`: `load_rules`/`save_rules` (`setting` key `reports.r07.rules`, audit `setting/update`), `report_obsolete(session, params, current_year)` (GroupedReport με ενότητες αντικατάσταση/αναβάθμιση/χωρίς στοιχεία, στήλες Λόγοι/Πρόταση, κριτήρια = κανόνες).
+- Web: `BUILDERS["r07"]` (έτος από `date.today()`), `GET/POST /reports/r07/rules` (422 με σφάλματα, «Επαναφορά προεπιλογών»), κουμπί «Κανόνες» στη σελίδα (`rules_url`).
+- Τεστ: `tests/test_obsolescence.py` (11). Σύνολο **509**. Δείγμα: 51 αντικατάσταση / 2 αναβάθμιση.
 
 ## M3-T02 — R03 ανά μοντέλο, R04 χώρος × κατηγορία
 - `reports.report_by_model` (GroupedReport, τίτλος ομάδας «N× model_key», σειρά κατά πλήθος) → `BUILDERS["r03"]`.
