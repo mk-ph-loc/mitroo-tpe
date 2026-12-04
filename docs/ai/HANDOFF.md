@@ -1,6 +1,12 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.2.0.dev0 (τελευταία release 0.1.0) · **Task:** M2-T03 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M2-T03 — νέο είδος, σύνδεση με ΚΤ, υποστοιχεία (FR-AST-08)
+- `app/services/asset_create.py`: `NewAsset` (description, location_id, kt_code|None, category_id|None, quantity, status, parent_code, note), `create_asset` (ΚΤ κανονικοποιημένος/μοναδικός, αλλιώς `next_local_code`· κατηγορία από `db_categorizer(session)` = κανόνες της βάσης· γονέας → χώρος του γονέα· event `created` + audit `create`), `link_kt` (μόνο σε τοπικά, κρατά `local_code`, event `kt_linked`), `set_parent` (ένα επίπεδο, όχι αυτό-αναφορά, όχι αν έχει δικά του υποστοιχεία· event `edited` πεδίο `parent` + `move_assets` αν άλλαξε χώρος), `CreateError(message, field)`.
+- `asset_edit`: η **περιγραφή** επεξεργάζεται μόνο σε τοπικά είδη (ξαναϋπολογίζει `model_key`)· `FIELD_LABELS` έχει `description`, `parent`.
+- Web: `GET/POST /assets/new` (**δηλωμένο πριν από το `/assets/{code}`**, `?parent=…&location_id=…` για προσυμπλήρωση, 422 με σφάλμα στο πεδίο), `POST /assets/{code}/link-kt`, `POST /assets/{code}/parent`. UI: «+ Νέο είδος» στη λίστα, στην καρτέλα «Σύνδεση με κωδικό ΚΤ» (τοπικά), «+ Υποστοιχείο», «Υποστοιχείο του». `describe_event` για `created`, `kt_linked`.
+- Τεστ: `tests/test_asset_create.py` (18). Σύνολο **441**.
 
 ## M2-T02 — μετακίνηση / κατάσταση, μεμονωμένα και μαζικά (FR-AST-06/07/09)
 - `app/services/asset_actions.py`: `load_assets` (έως `MAX_BULK`=1000, όλα υπαρκτά), `move_assets` (υποστοιχεία μαζί — δικό τους event, `with_subitems`), `change_status` (`disposed` → `retired_at`, αλλιώς καθαρίζεται), `parse_note` (≤300), `summary_message`. Ανά είδος: event `moved` `{"from":{location_id,location},"to":{…},"note"}` / `status` `{"from":{status},"to":{status},"note"}` και `audit_log` action `move`/`status`. **Δεν** αποθηκεύονται εκκρεμότητες (θα υπολογίζονται στο M4 από τη διαφορά με την οριστική απογραφή).

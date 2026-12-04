@@ -23,6 +23,13 @@ from app.services.asset_actions import (
     parse_note,
     summary_message,
 )
+from app.services.asset_create import (
+    CreateError,
+    NewAsset,
+    create_asset,
+    link_kt,
+    set_parent,
+)
 from app.services.asset_edit import (
     FIELDS,
     ConcurrentEditError,
@@ -233,6 +240,79 @@ def asset_list_csv(request: Request, db: Db, settings: Cfg) -> Response:
     return _export(request, db, settings, "csv")
 
 
+# ── Νέο είδος (FR-AST-08) — πριν από το /assets/{code} ──
+
+NEW_FIELDS = (
+    "kt_code",
+    "description",
+    "location_id",
+    "category_id",
+    "quantity",
+    "status",
+    "parent_code",
+    "note",
+)
+
+
+def _new_page(
+    request: Request, db: Session, values: dict[str, str], error: CreateError | None = None
+) -> Response:
+    return render(
+        request,
+        "assets/new.html",
+        {
+            "values": values,
+            "error": str(error) if error else None,
+            "error_field": error.field if error else None,
+            "locations": location_options(db),
+            "categories": category_options(db),
+            "statuses": status_options(),
+        },
+        status_code=422 if error else 200,
+    )
+
+
+@router.get("/assets/new", response_class=HTMLResponse)
+def asset_new_form(request: Request, db: Db, parent: str = "", location_id: str = "") -> Response:
+    """FR-AST-08: φόρμα νέου είδους (με ΚΤ ή τοπικό· `?parent=ΚΤ-…` για υποστοιχείο)."""
+    values = {
+        "status": "operational",
+        "quantity": "1",
+        "parent_code": parent,
+        "location_id": location_id,
+    }
+    return _new_page(request, db, values)
+
+
+@router.post("/assets/new", response_class=HTMLResponse)
+async def asset_new_submit(request: Request, db: Db) -> Response:
+    form = await _form(request)
+    values = {k: form.get(k, "") for k in NEW_FIELDS}
+    try:
+        quantity = int(values["quantity"] or "1")
+    except ValueError:
+        return _new_page(request, db, values, CreateError("Η ποσότητα είναι ακέραιος.", "quantity"))
+    data = NewAsset(
+        description=values["description"],
+        location_id=int(values["location_id"]) if values["location_id"].isdigit() else None,
+        kt_code=values["kt_code"] or None,
+        category_id=int(values["category_id"]) if values["category_id"].isdigit() else None,
+        quantity=quantity,
+        status=values["status"] or "operational",
+        parent_code=values["parent_code"] or None,
+        note=values["note"] or None,
+    )
+    try:
+        asset = create_asset(db, data)
+    except CreateError as exc:
+        db.rollback()
+        return _new_page(request, db, values, exc)
+    db.commit()
+    kind = "τοπικό είδος" if asset.kt_code is None else "είδος"
+    flash(request, f"Καταχωρίστηκε νέο {kind} {asset.code}.")
+    return RedirectResponse(asset_url(asset.code), status_code=303)
+
+
 @router.get("/assets/{code}", response_class=HTMLResponse)
 def asset_detail(code: str, request: Request, db: Db) -> Response:
     """FR-AST-04: καρτέλα είδους (ανάγνωση)."""
@@ -409,3 +489,39 @@ async def asset_bulk(request: Request, db: Db) -> Response:
         db.commit()
         flash(request, message)
     return RedirectResponse(back, status_code=303)
+
+
+@router.post("/assets/{code}/link-kt")
+async def asset_link_kt(code: str, request: Request, db: Db) -> Response:
+    """FR-AST-08: σύνδεση τοπικού είδους με κωδικό ΚΤ."""
+    detail = get_asset_detail(db, code)
+    if detail is None:
+        return render(request, "assets/not_found.html", {"code": code}, status_code=404)
+    form = await _form(request)
+    try:
+        asset = link_kt(db, detail.asset, form.get("kt_code", ""))
+    except CreateError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+        return RedirectResponse(asset_url(detail.asset.code), status_code=303)
+    db.commit()
+    flash(request, f"Το είδος συνδέθηκε με τον κωδικό {asset.kt_code}.")
+    return RedirectResponse(asset_url(asset.code), status_code=303)
+
+
+@router.post("/assets/{code}/parent")
+async def asset_set_parent(code: str, request: Request, db: Db) -> Response:
+    """Ορισμός/αφαίρεση γονικού είδους (υποστοιχείο)."""
+    detail = get_asset_detail(db, code)
+    if detail is None:
+        return render(request, "assets/not_found.html", {"code": code}, status_code=404)
+    form = await _form(request)
+    try:
+        set_parent(db, detail.asset, form.get("parent_code") or None)
+    except CreateError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+    else:
+        db.commit()
+        flash(request, "Ενημερώθηκε το γονικό είδος.")
+    return RedirectResponse(asset_url(detail.asset.code) + "#stoixeia", status_code=303)

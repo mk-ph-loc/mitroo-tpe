@@ -474,6 +474,13 @@ def describe_event(session: Session, event: Event) -> str:
     if event.type == "imported" and data.get("inventory_no"):
         return f"Απογραφή {data['inventory_no']}"
     note = f" ({data['note']})" if data.get("note") else ""
+    if event.type == "created":
+        parts = ["Νέο είδος" + (" (τοπικό)" if not data.get("kt_code") else "")]
+        if data.get("parent"):
+            parts.append(f"υποστοιχείο του {data['parent']}")
+        return " · ".join(parts) + note
+    if event.type == "kt_linked" and data.get("kt_code"):
+        return f"Σύνδεση με {data['kt_code']} (τοπικός {data.get('local_code') or '—'})"
     if event.type == "moved" and isinstance(data.get("to"), dict):
         before = (data.get("from") or {}).get("location") or "—"
         return f"Χώρος: {before} → {data['to'].get('location') or '—'}{note}"

@@ -43,7 +43,12 @@ FIELDS: tuple[FieldSpec, ...] = (
     FieldSpec("notes", "Σημειώσεις", lambda r: f.multiline_text(r, 5000)),
 )
 CATEGORY_FIELD = "category_id"
-FIELD_LABELS: dict[str, str] = {s.name: s.label for s in FIELDS} | {CATEGORY_FIELD: "Κατηγορία"}
+DESCRIPTION_FIELD = "description"  # επεξεργάσιμη μόνο σε τοπικά είδη (χωρίς ΚΤ)
+FIELD_LABELS: dict[str, str] = {s.name: s.label for s in FIELDS} | {
+    CATEGORY_FIELD: "Κατηγορία",
+    DESCRIPTION_FIELD: "Περιγραφή",
+    "parent": "Υποστοιχείο του",
+}
 
 
 class ConcurrentEditError(RuntimeError):
@@ -72,6 +77,8 @@ def form_values(asset: Asset) -> dict[str, str]:
             value.isoformat() if isinstance(value, date) else ("" if value is None else str(value))
         )
     values[CATEGORY_FIELD] = str(asset.category_id or "")
+    if asset.kt_code is None:
+        values[DESCRIPTION_FIELD] = asset.description
     return values
 
 
@@ -94,6 +101,16 @@ def validate(
             )
             if other is not None:
                 errors[spec.name] = f"Χρησιμοποιείται ήδη από το {other.code}."
+    if asset.kt_code is None and DESCRIPTION_FIELD in form:
+        try:
+            description = f.optional_text(form.get(DESCRIPTION_FIELD), 500)
+        except f.FieldError as exc:
+            errors[DESCRIPTION_FIELD] = str(exc)
+        else:
+            if description:
+                values[DESCRIPTION_FIELD] = description
+            else:
+                errors[DESCRIPTION_FIELD] = "Η περιγραφή είναι υποχρεωτική."
     raw_category = (form.get(CATEGORY_FIELD) or "").strip()
     if not raw_category:
         values[CATEGORY_FIELD] = None
@@ -117,13 +134,17 @@ def apply_edit(
             "Το είδος άλλαξε στο μεταξύ (από άλλη καρτέλα ή συσκευή). Ανοίξτε ξανά τη φόρμα."
         )
     changes: list[Change] = []
-    for name in [s.name for s in FIELDS] + [CATEGORY_FIELD]:
+    for name in [s.name for s in FIELDS] + [CATEGORY_FIELD, DESCRIPTION_FIELD]:
         if name not in values:
             continue
         before, after = getattr(asset, name), values[name]
         if before != after:
             changes.append(Change(name, FIELD_LABELS[name], before, after))
             setattr(asset, name, after)
+            if name == DESCRIPTION_FIELD:
+                from app.domain.model_key import model_key
+
+                asset.model_key = model_key(after, asset.serial)
     if not changes:
         return []
     before_json = {c.field: _jsonable(c.before) for c in changes}

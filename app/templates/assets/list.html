@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Εξοπλισμός · Μητρώο ΤΠΕ{% endblock %}
 {% block content %}
-<h1>Εξοπλισμός</h1>
+<div class="page-head">
+  <h1>Εξοπλισμός</h1>
+  <a class="button no-print" href="/assets/new">+ Νέο είδος</a>
+</div>
 
 <form id="filters" class="filters card no-print" method="get" action="/assets"
       hx-get="/assets" hx-target="#results" hx-swap="innerHTML" hx-indicator="#loading"

@@ -106,7 +106,13 @@
       </dl>
     </div>
   </div>
-  {% if a.parent or a.subitems %}
+  {% if not a.kt_code %}
+  <form method="post" action="{{ asset_url(a.code) }}/link-kt" class="inline-form no-print link-kt">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Σύνδεση με κωδικό ΚΤ <input name="kt_code" placeholder="ΚΤ-nnnnnn" autocomplete="off" required></label>
+    <button type="submit" class="secondary">Σύνδεση</button>
+  </form>
+  {% endif %}
   <h3>Υποστοιχεία</h3>
   {% if a.parent %}<p>Υποστοιχείο του <a href="{{ asset_url(a.parent.code) }}">{{ a.parent.code }}</a> · {{ a.parent.description }}</p>{% endif %}
   {% if a.subitems %}
@@ -114,7 +120,17 @@
     {% for s in a.subitems %}<li><a href="{{ asset_url(s.code) }}">{{ s.code }}</a> · {{ s.description }}</li>{% endfor %}
   </ul>
   {% endif %}
-  {% endif %}
+  {% if not a.parent and not a.subitems %}<p class="muted">Χωρίς υποστοιχεία.</p>{% endif %}
+  <div class="toolbar no-print">
+    {% if not a.parent %}<a class="button secondary" href="/assets/new?parent={{ a.code|urlencode }}">+ Υποστοιχείο</a>{% endif %}
+    {% if not a.subitems %}
+    <form method="post" action="{{ asset_url(a.code) }}/parent" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Υποστοιχείο του <input name="parent_code" value="{{ a.parent.code if a.parent else '' }}" placeholder="ΚΤ-… (κενό → κανένα)" autocomplete="off"></label>
+      <button type="submit" class="secondary">Αποθήκευση</button>
+    </form>
+    {% endif %}
+  </div>
 </section>
 
 <section id="systatika" class="card">

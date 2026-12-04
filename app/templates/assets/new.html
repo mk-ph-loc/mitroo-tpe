@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% macro err(name) -%}
+{% if error and error_field == name %}<p class="field-error" id="e-{{ name }}">{{ error }}</p>{% endif %}
+{%- endmacro %}
+{% macro invalid(name) -%}
+{% if error and error_field == name %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}
+{%- endmacro %}
+{% block title %}Νέο είδος · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/assets">Εξοπλισμός</a> › Νέο είδος</p>
+<h1>Νέο είδος</h1>
+<p class="muted">Με κωδικό ΚΤ, για νέα παραλαβή που καταχωρίστηκε ήδη στο Κτηματολόγιο· χωρίς κωδικό ΚΤ γίνεται
+  <strong>τοπικό</strong> (ΤΟΠ-nnnn) και μπορεί να συνδεθεί με κωδικό ΚΤ αργότερα.</p>
+{% if error and not error_field %}<p role="alert">{{ error }}</p>{% elif error %}<p role="alert">Διορθώστε το πεδίο με σφάλμα.</p>{% endif %}
+
+<form method="post" action="/assets/new" class="edit-form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <fieldset class="card">
+    <legend>Στοιχεία</legend>
+    <div class="form-field">
+      <label for="f-description">Περιγραφή *</label>
+      <input id="f-description" name="description" value="{{ values.description }}" maxlength="500" required
+             placeholder="π.χ. DELL OPTIPLEX 3000 MINI PC"{{ invalid('description') }}>
+      {{ err('description') }}
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="f-kt_code">Κωδικός ΚΤ (κενό → τοπικό)</label>
+        <input id="f-kt_code" name="kt_code" value="{{ values.kt_code }}" placeholder="ΚΤ-nnnnnn" autocomplete="off"{{ invalid('kt_code') }}>
+        {{ err('kt_code') }}
+      </div>
+      <div class="form-field">
+        <label for="f-location_id">Χώρος *</label>
+        <select id="f-location_id" name="location_id"{{ invalid('location_id') }}>
+          <option value="">—</option>
+          {% for o in locations %}<option value="{{ o.value }}"{% if values.location_id == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+        </select>
+        {{ err('location_id') }}
+      </div>
+      <div class="form-field">
+        <label for="f-category_id">Κατηγορία (κενό → αυτόματα)</label>
+        <select id="f-category_id" name="category_id"{{ invalid('category_id') }}>
+          <option value="">αυτόματα από την περιγραφή</option>
+          {% for value, label in categories %}<option value="{{ value }}"{% if values.category_id == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        {{ err('category_id') }}
+      </div>
+      <div class="form-field">
+        <label for="f-status">Κατάσταση</label>
+        <select id="f-status" name="status">
+          {% for o in statuses %}<option value="{{ o.value }}"{% if values.status == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="f-quantity">Ποσότητα</label>
+        <input id="f-quantity" name="quantity" type="number" min="1" step="1" value="{{ values.quantity }}"{{ invalid('quantity') }}>
+        {{ err('quantity') }}
+      </div>
+      <div class="form-field">
+        <label for="f-parent_code">Υποστοιχείο του (προαιρετικό)</label>
+        <input id="f-parent_code" name="parent_code" value="{{ values.parent_code }}" placeholder="ΚΤ-… του μηχανήματος" autocomplete="off"{{ invalid('parent_code') }}>
+        {{ err('parent_code') }}
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="f-note">Σημείωση για το ιστορικό</label>
+      <input id="f-note" name="note" value="{{ values.note }}" maxlength="300" placeholder="π.χ. δωρεά Συλλόγου Γονέων">
+    </div>
+  </fieldset>
+  <div class="toolbar">
+    <button type="submit">Καταχώριση</button>
+    <a class="button secondary" href="/assets">Άκυρο</a>
+  </div>
+  <p class="muted">Σειριακός, δίκτυο και σημειώσεις συμπληρώνονται μετά, από την «Επεξεργασία».</p>
+</form>
+{% endblock %}

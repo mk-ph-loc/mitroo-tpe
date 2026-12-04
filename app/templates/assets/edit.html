@@ -13,7 +13,7 @@
 {% block content %}
 <p class="breadcrumb"><a href="/assets">Εξοπλισμός</a> › <a href="{{ asset_url(a.code) }}">{{ a.code }}</a> › Επεξεργασία</p>
 <h1>Επεξεργασία · <span class="mono">{{ a.code }}</span></h1>
-<p class="muted">{{ a.description }} — τα επίσημα στοιχεία (κωδικός, περιγραφή, ποσότητα) δεν αλλάζουν εδώ.
+<p class="muted">{{ a.description }} — {% if a.kt_code %}τα επίσημα στοιχεία (κωδικός, περιγραφή, ποσότητα) δεν αλλάζουν εδώ.{% else %}τοπικό είδος: η περιγραφή αλλάζει εδώ.{% endif %}
   Χώρος και κατάσταση αλλάζουν από τις αντίστοιχες ενέργειες.</p>
 {% if alert %}<p role="alert">{{ alert }}</p>{% endif %}
 
@@ -23,6 +23,14 @@
 
   <fieldset class="card">
     <legend>Αναγνώριση</legend>
+    {% if a.kt_code is none %}
+    <div class="form-field{% if errors.get('description') %} has-error{% endif %}">
+      <label for="f-description">Περιγραφή (τοπικό είδος)</label>
+      <input id="f-description" name="description" value="{{ values.get('description', '') }}" maxlength="500" required
+             {% if errors.get('description') %}aria-invalid="true" aria-describedby="e-description"{% endif %}>
+      {% if errors.get('description') %}<p class="field-error" id="e-description">{{ errors['description'] }}</p>{% endif %}
+    </div>
+    {% endif %}
     <div class="form-grid">
       {{ input("serial", attrs='autocomplete="off" maxlength="100"') }}
       <div class="form-field{% if errors.get('category_id') %} has-error{% endif %}">
