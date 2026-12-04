@@ -1,6 +1,18 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.5.0.dev0 (τελευταία release 0.4.0) · **Task:** M5-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.5.0.dev0 (τελευταία release 0.4.0) · **Task:** M5-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M5-T02 — σχεδιαγράμματα χώρων/κτιρίου (FR-LOC-02, ADR-0014)
+- **Migration `0006`**: πίνακας `floor_plan` (location_id UQ NULL — NULL = γενικό κτιρίου, original_name, stored_name UQ, content_type, size_bytes, sha256, width/height > 0, created_at). Το αρχικό σχέδιο `location.plan_attachment_id` **εγκαταλείφθηκε** (ο `attachment` έχει `asset_id NOT NULL`)· ενημερώθηκε το docs/03. `Location.plan` με `cascade="all, delete-orphan"` — χωρίς αυτό το ORM θα έκανε NULL το location_id στη διαγραφή χώρου (= θα «γινόταν» σχέδιο κτιρίου).
+- `app/domain/plans.py` (μόνο stdlib): `prepare_plan(data)` → `PreparedPlan(content, content_type, extension, width, height, is_svg)`· PNG/JPEG με τον καθαρισμό του ADR-0013 + `png_size`/`jpeg_size` (SOFn)· `sanitize_svg` (BOM/κενά πριν τη δήλωση, απόρριψη ENTITY και DOCTYPE με `[`, απλός DOCTYPE αφαιρείται, λευκή λίστα `ALLOWED_ELEMENTS`/`ALLOWED_ATTRIBUTES`, `href` μόνο `#` σε `HREF_ELEMENTS`, `safe_css`, viewBox από width/height), σταθερό σε δεύτερο πέρασμα. `looks_like_svg`.
+- `app/services/plans.py`: `get_plan(session, location|None)`, `get_plan_by_id`, `save_plan(...)` → `(plan, old_path)` (αντικατάσταση: delete+flush πριν από το insert λόγω UQ· ίδιο sha256 → `UploadError`), `delete_plan` → path, `file_path` (`paths.files/plans/<ab>/<uuid><ext>`, 0640), `max_bytes`. Audit `floor_plan` create/update/delete. Τα αρχεία σβήνονται **μετά** το commit (`attachments.discard_file`).
+- Web (στον router `locations`): `POST /locations/building-plan` και `/locations/building-plan/delete` (**δηλωμένα πριν** από το `/locations/{location_id}`), `POST /locations/{id}/plan`, `…/plan/delete`, `GET /plans/{id}` (`?download=1`· για SVG CSP `PLAN_SVG_CSP` = `default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox` — το middleware κάνει `setdefault`, άρα κερδίζει το δικό μας). Η διαγραφή χώρου σβήνει και το αρχείο του σχεδίου. Templates: ενότητα `#sxediagramma` στη σελίδα χώρου (`<img>` με `?v=<sha>`), γενικό σχέδιο και στήλη «Σχέδιο ✓» στο `/locations`. CSS `.floor-plan`.
+- Τεστ: `tests/test_plans.py` (16· καθαρισμός με κακόβουλο SVG, XXE/billion laughs, CSS, τύποι, service, migration, web/CSP/login/CSRF). Σύνολο **700**.
+- Η κάτοψη του εργαστηρίου (SVG, Θ1–Θ9, Θ1 = LTSP server) **δεν μπαίνει στο git** — βρίσκεται στα έγγραφα του Claude Project (`katopsi-ergastiriou.svg`) και ανεβαίνει από το UI. Δοκιμάστηκε: ο καθαρισμός την αφήνει οπτικά ίδια (0 διαφορετικά pixel).
+- Καμία νέα εξάρτηση.
+
+## Επόμενο: M5-T03
+- `static/js/plan-editor.js` (χωρίς inline JS — ADR-0011): σύρσιμο θέσεων (και ειδών χωρίς θέση) πάνω στο `<img>` του σχεδίου, αποθήκευση `seat.plan_x/plan_y` (και `asset.plan_x/plan_y`) σε σχετικές συντεταγμένες 0–1· χωρίς JS: φόρμα με αριθμούς. Προειδοποίηση όταν άλλαξε η αναλογία πλευρών μετά από αντικατάσταση σχεδίου.
 
 ## M5-T01 — CRUD χώρων και θέσεων εργαστηρίου (FR-LOC-01/04)
 - **Migration `0005`**: πίνακας `seat` (location_id CASCADE, label ≤20, sort, plan_x/plan_y για το M5-T03, notes· UQ location+label) και `asset.seat_id` (SET NULL)· το `asset` ξαναχτίζεται σε batch mode (τεστ ότι κρατά δεδομένα και το CHECK κωδικού). `location.plan_attachment_id` μένει για το M5-T02.

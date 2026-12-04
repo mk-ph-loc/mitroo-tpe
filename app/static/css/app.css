@@ -270,6 +270,8 @@ form.add-component { margin-top: 0.8rem; }
 /* ── Συνημμένα (M2-T05) ── */
 .gallery { list-style: none; padding: 0; margin: 0 0 0.8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.8rem; }
 .gallery li { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.88em; }
+.floor-plan { margin: 0 0 0.8rem; }
+.floor-plan img { display: block; max-width: 100%; height: auto; max-height: 75vh; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
 .gallery img { width: 100%; height: 8rem; object-fit: cover; border: 1px solid var(--border); border-radius: var(--radius); background: #eef1f5; }
 .documents { padding-left: 1.2rem; }
 form.upload { margin-top: 0.6rem; }

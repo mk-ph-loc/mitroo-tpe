@@ -1,7 +1,7 @@
 """SQLAlchemy models πυρήνα (docs/03 §3). Μετά το M1 αυτός ο κώδικας είναι η αυθεντική πηγή.
 
-Αναβάλλονται μαζί με τους πίνακές τους: `asset.seat_id` (M5), `asset.receipt_id` (M7),
-`location.plan_attachment_id` (M5).
+Αναβάλλεται μαζί με τον πίνακά του: `asset.receipt_id` (M7). Το σχεδιάγραμμα χώρου ζει στον
+πίνακα `floor_plan` (M5-T02, ADR-0014) αντί για το αρχικό `location.plan_attachment_id`.
 """
 
 from __future__ import annotations
@@ -68,6 +68,10 @@ class Location(Base):
     assets: Mapped[list[Asset]] = relationship(back_populates="location")
     seats: Mapped[list[Seat]] = relationship(
         back_populates="location", cascade="all, delete-orphan", order_by="Seat.sort"
+    )
+    # Χωρίς cascade το ORM θα έκανε NULL το location_id (= σχέδιο κτιρίου) στη διαγραφή χώρου.
+    plan: Mapped[FloorPlan | None] = relationship(
+        back_populates="location", uselist=False, cascade="all, delete-orphan"
     )
 
 
@@ -407,3 +411,33 @@ class Seat(Base):
 
     location: Mapped[Location] = relationship(back_populates="seats")
     assets: Mapped[list[Asset]] = relationship(back_populates="seat")
+
+
+class FloorPlan(Base):
+    """Σχεδιάγραμμα χώρου ή γενικό κτιρίου (FR-LOC-02, M5-T02, ADR-0014, migration `0006`).
+
+    Ένα ανά χώρο (`location_id` μοναδικό)· `location_id` NULL = γενικό σχεδιάγραμμα κτιρίου
+    (ένα, το εξασφαλίζει το service). Αρχείο στο `paths.files/plans/<ab>/<stored_name>`.
+    `width`/`height`: pixel ή μονάδες viewBox — για την αναλογία πλευρών.
+    """
+
+    __tablename__ = "floor_plan"
+    __table_args__ = (
+        CheckConstraint("size_bytes > 0", name="size_positive"),
+        CheckConstraint("width > 0 AND height > 0", name="dimensions_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("location.id", ondelete="CASCADE"), unique=True
+    )
+    original_name: Mapped[str] = mapped_column(String(200))
+    stored_name: Mapped[str] = mapped_column(String(80), unique=True)
+    content_type: Mapped[str] = mapped_column(String(50))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(String(64))
+    width: Mapped[float] = mapped_column(Float)
+    height: Mapped[float] = mapped_column(Float)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    location: Mapped[Location | None] = relationship(back_populates="plan")

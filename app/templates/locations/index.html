@@ -5,7 +5,7 @@
 <p class="muted">Το «Όνομα (Κτηματολόγιο)» πρέπει να είναι ίδιο με το inventory.sch.gr — με αυτό συγκρίνονται οι απογραφές.</p>
 <div class="table-wrap">
   <table>
-    <thead><tr><th>Χώρος</th><th>Φιλικό όνομα</th><th>Κτίριο / όροφος</th><th>Υπεύθυνος</th><th class="num">Είδη</th><th class="num">Θέσεις</th></tr></thead>
+    <thead><tr><th>Χώρος</th><th>Φιλικό όνομα</th><th>Κτίριο / όροφος</th><th>Υπεύθυνος</th><th class="num">Είδη</th><th class="num">Θέσεις</th><th>Σχέδιο</th></tr></thead>
     <tbody>
       {% for r in rows %}{% set l = r.location %}
       <tr{% if not l.active %} class="muted"{% endif %}>
@@ -15,11 +15,31 @@
         <td>{{ l.responsible or '' }}</td>
         <td class="num"><a href="/assets?location_id={{ l.id }}">{{ r.assets }}</a></td>
         <td class="num">{{ r.seats or '' }}</td>
+        <td>{% if l.plan %}<a href="/locations/{{ l.id }}#sxediagramma">✓</a>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
+<section class="card" id="sxediagramma">
+  <h2>Γενικό σχεδιάγραμμα κτιρίου</h2>
+  {% if building_plan %}{% set plan = building_plan %}
+  <figure class="floor-plan">
+    <a href="/plans/{{ plan.id }}"><img src="/plans/{{ plan.id }}?v={{ plan.sha256[:12] }}" alt="Γενικό σχεδιάγραμμα κτιρίου"></a>
+    <figcaption class="muted">{{ plan.original_name }} · {{ (plan.size_bytes / 1024)|round(0)|int }} KB</figcaption>
+  </figure>
+  <form method="post" action="/locations/building-plan/delete" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="secondary">Διαγραφή σχεδιαγράμματος</button>
+  </form>
+  {% else %}<p class="muted">Δεν υπάρχει γενικό σχεδιάγραμμα.</p>{% endif %}
+  <form method="post" action="/locations/building-plan" enctype="multipart/form-data" class="inline-fields">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="bplan-file">{{ 'Αντικατάσταση' if building_plan else 'Ανέβασμα' }} (PNG, JPEG ή SVG)</label>
+    <input id="bplan-file" type="file" name="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" required>
+    <button type="submit">Αποθήκευση</button>
+  </form>
+</section>
 <details class="card"{% if errors %} open{% endif %}>
   <summary><strong>+ Νέος χώρος</strong></summary>
   <form method="post" action="/locations" class="edit-form">

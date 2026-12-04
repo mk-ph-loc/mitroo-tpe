@@ -1,19 +1,27 @@
-"""Χώροι & θέσεις εργαστηρίου (M5-T01, FR-LOC-01/04) — μενού «Χώροι»."""
+"""Χώροι, θέσεις εργαστηρίου, σχεδιαγράμματα (M5-T01/T02, FR-LOC-01/02/04) — μενού «Χώροι»."""
 
 from __future__ import annotations
 
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
+from starlette.datastructures import UploadFile
 
+from app.config import Settings
 from app.db.models import Asset, Location
+from app.domain.uploads import UploadError
 from app.services import locations as ls
-from app.web.deps import flash, get_db, render
+from app.services import plans
+from app.services.attachments import discard_file
+from app.web.deps import flash, get_db, get_settings_dep, render
 
 router = APIRouter()
 Db = Annotated[Session, Depends(get_db)]
+Cfg = Annotated[Settings, Depends(get_settings_dep)]
+# Το SVG ανοίγει και απευθείας (όχι μόνο μέσα σε <img>): καμία εκτέλεση, κανένας πόρος.
+PLAN_SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
 
 
 def _form(form: Any) -> dict[str, str]:
@@ -29,7 +37,13 @@ def locations_index(request: Request, db: Db) -> Response:
     return render(
         request,
         "locations/index.html",
-        {"rows": ls.list_locations(db), "values": {}, "errors": {}, "labels": ls.LABELS},
+        {
+            "rows": ls.list_locations(db),
+            "values": {},
+            "errors": {},
+            "labels": ls.LABELS,
+            "building_plan": plans.get_plan(db, None),
+        },
     )
 
 
@@ -49,6 +63,7 @@ async def locations_create(request: Request, db: Db) -> Response:
                 "values": values,
                 "errors": {exc.field or "official_name": str(exc)},
                 "labels": ls.LABELS,
+                "building_plan": plans.get_plan(db, None),
             },
             422,
         )
@@ -77,8 +92,90 @@ def _detail(
             "errors": errors or {},
             "labels": ls.LABELS,
             "in_use": ls.is_in_use(db, location),
+            "plan": location.plan,
         },
         status,
+    )
+
+
+# ── Σχεδιαγράμματα (M5-T02, FR-LOC-02) ──
+
+
+async def _upload_plan(
+    request: Request, db: Session, settings: Settings, location: Location | None
+) -> str | None:
+    """Αποθηκεύει το `file` της φόρμας· επιστρέφει μήνυμα σφάλματος ή None."""
+    limit = plans.max_bytes(settings)
+    length = request.headers.get("content-length", "")
+    if length.isdigit() and int(length) > limit + 1024 * 1024:
+        return f"Το αρχείο ξεπερνά τα {settings.uploads.max_mb} MB."
+    form = await request.form(max_files=1)
+    upload = form.get("file")
+    if not isinstance(upload, UploadFile) or not upload.filename:
+        return "Επιλέξτε αρχείο σχεδιαγράμματος."
+    data = await upload.read(limit + 1)
+    try:
+        plan, old_path = plans.save_plan(db, settings, location, upload.filename, data)
+    except UploadError as exc:
+        db.rollback()
+        return str(exc)
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        discard_file(plans.file_path(settings, plan))
+        raise
+    if old_path is not None:
+        discard_file(old_path)
+    flash(request, f"Το σχεδιάγραμμα «{plan.original_name}» αποθηκεύτηκε.")
+    return None
+
+
+def _remove_plan(
+    request: Request, db: Session, settings: Settings, location: Location | None
+) -> None:
+    try:
+        path = plans.delete_plan(db, settings, location)
+    except UploadError as exc:
+        db.rollback()
+        flash(request, str(exc), "error")
+        return
+    db.commit()
+    discard_file(path)
+    flash(request, "Το σχεδιάγραμμα διαγράφηκε.")
+
+
+@router.post("/locations/building-plan")
+async def building_plan_upload(request: Request, db: Db, settings: Cfg) -> Response:
+    """Γενικό σχεδιάγραμμα κτιρίου (ένα)."""
+    error = await _upload_plan(request, db, settings, None)
+    if error:
+        flash(request, error, "error")
+    return RedirectResponse("/locations#sxediagramma", status_code=303)
+
+
+@router.post("/locations/building-plan/delete")
+def building_plan_delete(request: Request, db: Db, settings: Cfg) -> Response:
+    _remove_plan(request, db, settings, None)
+    return RedirectResponse("/locations#sxediagramma", status_code=303)
+
+
+@router.get("/plans/{plan_id}")
+def plan_file(plan_id: int, db: Db, settings: Cfg, download: int = 0) -> Response:
+    """Το αρχείο του σχεδιαγράμματος (μόνο με σύνδεση· ακέραιο id, όχι διαδρομή)."""
+    plan = plans.get_plan_by_id(db, plan_id)
+    path = plans.file_path(settings, plan) if plan else None
+    if plan is None or path is None or not path.is_file():
+        return Response("Δεν βρέθηκε", status_code=404, media_type="text/plain; charset=utf-8")
+    headers = {"Cache-Control": "private, max-age=3600"}
+    if plan.content_type == "image/svg+xml":
+        headers["Content-Security-Policy"] = PLAN_SVG_CSP
+    return FileResponse(
+        path,
+        media_type=plan.content_type,
+        filename=plan.original_name,
+        content_disposition_type="attachment" if download else "inline",
+        headers=headers,
     )
 
 
@@ -109,14 +206,17 @@ async def location_update(location_id: int, request: Request, db: Db) -> Respons
 
 
 @router.post("/locations/{location_id}/delete")
-def location_delete(location_id: int, request: Request, db: Db) -> Response:
+def location_delete(location_id: int, request: Request, db: Db, settings: Cfg) -> Response:
     location = ls.get_location(db, location_id)
     if location is None:
         return _not_found(request)
     try:
         name = location.official_name
+        plan_path = plans.file_path(settings, location.plan) if location.plan else None
         ls.delete_location(db, location)
         db.commit()
+        if plan_path is not None:
+            discard_file(plan_path)
     except ls.LocationError as exc:
         db.rollback()
         flash(request, str(exc), "error")
@@ -195,3 +295,25 @@ async def seat_assign(location_id: int, request: Request, db: Db) -> Response:
         db.rollback()
         flash(request, str(exc), "error")
     return _back(location_id, "anathesi")
+
+
+@router.post("/locations/{location_id}/plan")
+async def location_plan_upload(
+    location_id: int, request: Request, db: Db, settings: Cfg
+) -> Response:
+    location = ls.get_location(db, location_id)
+    if location is None:
+        return _not_found(request)
+    error = await _upload_plan(request, db, settings, location)
+    if error:
+        flash(request, error, "error")
+    return _back(location_id, "sxediagramma")
+
+
+@router.post("/locations/{location_id}/plan/delete")
+def location_plan_delete(location_id: int, request: Request, db: Db, settings: Cfg) -> Response:
+    location = ls.get_location(db, location_id)
+    if location is None:
+        return _not_found(request)
+    _remove_plan(request, db, settings, location)
+    return _back(location_id, "sxediagramma")

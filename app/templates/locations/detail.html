@@ -26,6 +26,28 @@
   {% endif %}
 </details>
 
+<section class="card" id="sxediagramma">
+  <h2>Σχεδιάγραμμα</h2>
+  {% if plan %}
+  <figure class="floor-plan">
+    <a href="/plans/{{ plan.id }}"><img src="/plans/{{ plan.id }}?v={{ plan.sha256[:12] }}" alt="Σχεδιάγραμμα: {{ loc.display_name or loc.official_name }}"></a>
+    <figcaption class="muted">{{ plan.original_name }} · {{ (plan.size_bytes / 1024)|round(0)|int }} KB · {{ plan.width|round(0)|int }} × {{ plan.height|round(0)|int }}</figcaption>
+  </figure>
+  <p class="toolbar"><a class="button secondary" href="/plans/{{ plan.id }}?download=1">Λήψη</a></p>
+  <form method="post" action="/locations/{{ loc.id }}/plan/delete" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="secondary">Διαγραφή σχεδιαγράμματος</button>
+  </form>
+  {% else %}<p class="muted">Δεν υπάρχει σχεδιάγραμμα.</p>{% endif %}
+  <form method="post" action="/locations/{{ loc.id }}/plan" enctype="multipart/form-data" class="inline-fields">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="plan-file">{{ 'Αντικατάσταση' if plan else 'Ανέβασμα' }} (PNG, JPEG ή SVG)</label>
+    <input id="plan-file" type="file" name="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" required>
+    <button type="submit">Αποθήκευση</button>
+  </form>
+  <p class="muted">Το SVG καθαρίζεται (χωρίς scripts, συνδέσμους, εξωτερικούς πόρους) και οι φωτογραφίες χωρίς μεταδεδομένα.</p>
+</section>
+
 <section class="card" id="theseis">
   <h2>Θέσεις ({{ loc.seats|length }})</h2>
   {% if loc.seats %}
