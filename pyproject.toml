@@ -38,7 +38,7 @@ addopts = "-ra"
 [tool.mypy]
 python_version = "3.11"
 strict = true
-packages = ["app.domain", "app.services", "app.exporters"]
+packages = ["app.domain", "app.services", "app.exporters", "app.importers"]
 
 [[tool.mypy.overrides]]
 # Βιβλιοθήκες χωρίς τύπους (χωρίς πρόσθετα πακέτα stubs).

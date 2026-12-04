@@ -1,6 +1,11 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.4.0.dev0 (τελευταία release 0.3.0) · **Task:** M4-T03 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M4-T03 — importer CSV/XLSX (FR-INV-02)
+- `app/importers/tabular.py`: `Table(headers, rows)`, `read_csv` (utf-8-sig → cp1253, Sniffer `;,\t`), `read_xlsx` (read_only, data_only, ακέραια float → «1»), `read_table(filename, data)`, `FIELDS` (συνώνυμα — συγκρίνονται με `search_key` και στις δύο πλευρές· **προσοχή στο τελικό ς → σ**), `FIELD_LABELS`, `REQUIRED` (code, description, location), `guess_mapping`, `parse_mapping(form, width)` (`map_<πεδίο>`), `parse_table(table, mapping, inventory_no, date, school)` → `ParsedInventory` (ίδιο με τον PDF importer· προβλήματα ανά γραμμή στο `quality.unparsed_lines`· `codes_in_text` = γραμμές με κωδικό).
+- mypy strict και στο `app.importers`.
+- Τεστ: `tests/test_importer_tabular.py` (9, μαζί με round-trip της εξαγωγής XLSX/CSV της εφαρμογής: 237 γραμμές). Σύνολο **569**.
 
 ## M4-T02 — importer PDF Κτηματολογίου (FR-INV-02)
 - `app/importers/pdf_ktimatologio.py`: `parse_layout(text)` → `ParsedInventory` (inventory_no, inventory_date, school = πρώτη γραμμή «… στις …» πριν από χώρο/είδη, items: `ParsedItem` code/description/quantity/location/**status_text/comment_text** (στήλες μετά την ποσότητα, χωρισμένες με ≥2 κενά)/components/subitems (`#ΚΤ-…,`)/extra, `serial_candidate`, `description_full`· `quality`: codes_in_text (μοναδικοί `ΚΤ-\d{6}`), codes_parsed, unparsed_lines, per_location, without_location, `complete`, `lines()`), `to_seed()` (δομή του seed + status_text/comment_text), `pdf_to_layout(bytes)` (pdftotext σε προσωρινό φάκελο, timeout 60 s), `parse_pdf`, `ParseError`.
