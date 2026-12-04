@@ -1,23 +1,31 @@
-"""Τεχνικά: βλάβες/αιτήματα (M6-T01, FR-TEC-01) — μενού «Τεχνικά»."""
+"""Τεχνικά — μενού «Τεχνικά»: βλάβες/αιτήματα (M6-T01, FR-TEC-01), Βιβλίο Συμβάντων (M6-T02,
+FR-TEC-02, R09)."""
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from datetime import datetime, timedelta
+from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy.orm import Session
 
+from app.config import Settings
 from app.db.models import Ticket
 from app.domain.enums import AssetStatus, TicketHandler, TicketPriority, TicketStatus
 from app.domain.tickets import TRANSITIONS, action_label, cost_input
+from app.exporters.csv_export import to_csv
+from app.exporters.xlsx import to_xlsx
+from app.services import event_log as el
 from app.services import tickets as ts
 from app.services.assets import location_options
 from app.web.assets import asset_url
-from app.web.deps import flash, get_db, render
+from app.web.deps import flash, get_db, get_settings_dep, render
 
 router = APIRouter()
 Db = Annotated[Session, Depends(get_db)]
+Cfg = Annotated[Settings, Depends(get_settings_dep)]
 
 # Προτεινόμενη κατάσταση είδους ανά μετάβαση (ο χρήστης μπορεί να την αλλάξει ή να τη σβήσει).
 SUGGESTED_ASSET_STATUS = {
@@ -218,3 +226,72 @@ async def ticket_note(ticket_id: int, request: Request, db: Db) -> Response:
         db.rollback()
         flash(request, str(exc), "error")
     return RedirectResponse(f"/tech/tickets/{ticket_id}#xronologio", status_code=303)
+
+
+# ── Βιβλίο Συμβάντων (M6-T02, FR-TEC-02, R09) ──
+
+
+def _log(request: Request, db: Session, settings: Settings) -> tuple[el.EventLog, datetime]:
+    tz = settings.app.timezone
+    now = datetime.now(ZoneInfo(tz))
+    filters = el.LogFilters.from_query(request.query_params, now.date())
+    return el.build_log(db, filters, tz), now
+
+
+@router.get("/tech/log")
+def event_log_page(request: Request, db: Db, settings: Cfg) -> Response:
+    log, now = _log(request, db, settings)
+    tz = settings.app.timezone
+    today = now.date()
+    return render(
+        request,
+        "tech/log.html",
+        {
+            "log": log,
+            "f": log.filters,
+            "kinds": el.KINDS,
+            "locations": location_options(db),
+            "school": settings.school,
+            "printed": now.strftime("%d/%m/%Y %H:%M"),
+            "day_of": lambda e: el.local_day(e, tz),
+            "presets": [
+                ("Σχολικό έτος", f"from={el.school_year_start(today).isoformat()}&to="),
+                ("Τελευταίες 30 ημέρες", f"from={(today - timedelta(days=29)).isoformat()}&to="),
+                ("Όλα", "from=&to="),
+            ],
+            "asset_url": asset_url,
+        },
+        422 if log.filters.errors else 200,
+    )
+
+
+def _log_export(
+    request: Request, db: Session, settings: Settings, fmt: Literal["xlsx", "csv"]
+) -> Response:
+    log, now = _log(request, db, settings)
+    export = el.export_log(log, now.strftime("%d/%m/%Y %H:%M"), settings.app.timezone)
+    content = to_xlsx(export) if fmt == "xlsx" else to_csv(export)
+    media = (
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        if fmt == "xlsx"
+        else "text/csv; charset=utf-8"
+    )
+    filename = f"mitroo-tpe_vivlio-symvanton_{now:%Y-%m-%d_%H%M}.{fmt}"
+    return Response(
+        content,
+        media_type=media,
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get("/tech/log.xlsx")
+def event_log_xlsx(request: Request, db: Db, settings: Cfg) -> Response:
+    return _log_export(request, db, settings, "xlsx")
+
+
+@router.get("/tech/log.csv")
+def event_log_csv(request: Request, db: Db, settings: Cfg) -> Response:
+    return _log_export(request, db, settings, "csv")

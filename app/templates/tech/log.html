@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}R09 Βιβλίο Συμβάντων · Τεχνικά · Μητρώο ΤΠΕ{% endblock %}
+{% macro err(name) %}{% if name in f.errors %}<p class="field-error" id="e-{{ name }}">{{ f.errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro inv(name) %}{% if name in f.errors %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}{% endmacro %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="/tech">Τεχνικά</a> › Βιβλίο Συμβάντων</p>
+<div class="page-head no-print">
+  <h1>Βιβλίο Συμβάντων</h1>
+  <p class="toolbar">
+    <a class="button secondary" href="/tech/tickets">Βλάβες</a>
+    {% if log.entries %}
+    <a class="button secondary" href="/tech/log.xlsx?{{ f.query_string() }}">XLSX</a>
+    <a class="button secondary" href="/tech/log.csv?{{ f.query_string() }}">CSV</a>
+    <button type="button" class="secondary" data-print>Εκτύπωση</button>
+    {% endif %}
+  </p>
+</div>
+
+<form method="get" action="/tech/log" class="card filters no-print">
+  <div class="filter-grid">
+    <label>Από
+      <input type="date" name="from" value="{{ f.date_from.isoformat() if f.date_from else '' }}"{{ inv('from') }}>{{ err('from') }}</label>
+    <label>Έως
+      <input type="date" name="to" value="{{ f.date_to.isoformat() if f.date_to else '' }}"{{ inv('to') }}>{{ err('to') }}</label>
+    <label>Χώρος
+      <select name="loc"><option value="">Όλοι</option>
+        {% for o in locations %}<option value="{{ o.value }}"{% if o.value == (f.location_id|string) %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select></label>
+    <label>Σειρά
+      <select name="order">
+        <option value="asc"{% if not f.newest_first %} selected{% endif %}>Παλαιότερα πρώτα</option>
+        <option value="desc"{% if f.newest_first %} selected{% endif %}>Νεότερα πρώτα</option>
+      </select></label>
+    <label class="wide">Αναζήτηση
+      <input name="q" value="{{ f.q }}" placeholder="κωδικός, #βλάβης, αρ. αιτήματος, κείμενο"></label>
+  </div>
+  <fieldset>
+    <legend>Τύποι συμβάντων</legend>
+    {% for key, label in kinds.items() %}<label class="check"><input type="checkbox" name="kind" value="{{ key }}"{% if key in f.kinds %} checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+  <p class="toolbar"><button type="submit">Εφαρμογή</button> <a class="button secondary" href="/tech/log">Καθαρισμός</a></p>
+  <p class="muted">Γρήγορα: {% for label, qs in presets %}<a href="/tech/log?{{ qs }}{% if f.location_id %}&amp;loc={{ f.location_id }}{% endif %}">{{ label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</form>
+
+<header class="print-only log-head">
+  <div class="school"><strong>{{ school.name or "………………………………………………" }}</strong></div>
+  <h1>Βιβλίο Συμβάντων εξοπλισμού ΤΠΕ</h1>
+  <p>{% for label, value in log.criteria() %}{{ label }}: <strong>{{ value }}</strong>{% if not loop.last %} · {% endif %}{% endfor %} · Εκτύπωση {{ printed }}</p>
+</header>
+
+<p class="muted no-print">Περίοδος {{ f.period_label() }} · {{ log.entries|length }} συμβάντα{% if log.counts %} ({% for k, n in log.counts.items() %}{{ kinds[k]|lower }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}.</p>
+
+{% if log.entries %}
+<div class="table-wrap">
+  <table class="log-table">
+    <thead><tr><th>Ώρα</th><th>Συμβάν</th><th>Αφορά</th><th>Χώρος</th><th>Λεπτομέρειες</th><th>Προέλευση</th></tr></thead>
+    <tbody>
+      {% set ns = namespace(day=None) %}
+      {% for e in log.shown %}{% set d = day_of(e) %}
+      {% if d != ns.day %}{% set ns.day = d %}
+      <tr class="log-day"><th colspan="6">{{ d|date }}</th></tr>
+      {% endif %}
+      <tr class="k-{{ e.kind }}">
+        <td class="nowrap">{{ e.ts|datetime|replace(d|date ~ " ", "") }}</td>
+        <td>{% if e.ticket %}<a href="/tech/tickets/{{ e.ticket.id }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}</td>
+        <td>{% if e.asset %}<a class="mono nowrap" href="{{ asset_url(e.asset.code) }}">{{ e.asset.code }}</a> {{ e.asset.description }}{% else %}<span class="muted">{{ e.what }}</span>{% endif %}</td>
+        <td>{{ e.location_name }}</td>
+        <td>{{ e.detail }}</td>
+        <td>{{ e.origin }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if log.truncated %}<p class="muted">Εμφανίζονται τα πρώτα {{ log.shown|length }} από {{ log.entries|length }} συμβάντα — στενέψτε την περίοδο ή κατεβάστε το XLSX με όλα.</p>{% endif %}
+<footer class="print-only log-sign">Ο/Η υπεύθυνος/η εργαστηρίου: ……………………………… · Ημερομηνία: ……/……/………… · Υπογραφή: ………………………</footer>
+{% else %}
+<p>Κανένα συμβάν με αυτά τα κριτήρια.</p>
+{% endif %}
+{% endblock %}

@@ -401,3 +401,8 @@ ol.timeline { list-style: none; padding-left: 0; margin: 0 0 0.8rem; }
 ol.timeline li { padding: 0.3rem 0 0.3rem 0.8rem; border-left: 3px solid var(--border); }
 .ticket-actions form label, #xronologio form label { display: block; margin-bottom: 0.2rem; }
 .ticket-actions form textarea, .ticket-actions form input, #xronologio form textarea { width: 100%; max-width: 40rem; }
+
+/* ── Βιβλίο Συμβάντων (M6-T02, R09) ── */
+.log-table tr.log-day th { background: var(--bg); text-align: left; font-weight: 600; }
+.log-table tr.k-ticket td:nth-child(2) { font-weight: 600; }
+.log-table td:nth-child(5) { min-width: 16rem; }

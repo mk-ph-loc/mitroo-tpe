@@ -43,7 +43,10 @@ def _fill(ws: Worksheet, sheet: Sheet) -> None:
                 _set_text(cell, value)
             else:
                 cell.value = value
-            if column.kind == "date" and isinstance(value, datetime | date):
+            if column.kind == "date" and isinstance(value, datetime):
+                has_time = (value.hour, value.minute) != (0, 0)
+                cell.number_format = "DD/MM/YYYY HH:MM" if has_time else "DD/MM/YYYY"
+            elif column.kind == "date" and isinstance(value, date):
                 cell.number_format = "DD/MM/YYYY"
     for c, column in enumerate(sheet.columns, start=1):
         ws.column_dimensions[get_column_letter(c)].width = column.width

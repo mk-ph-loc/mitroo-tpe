@@ -1,6 +1,6 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T02 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
 
 ## M6-T01 — βλάβες/αιτήματα (FR-TEC-01)
 - **Migration `0007`**: `ticket` (asset_id/seat_id/location_id όλα NULL + SET NULL, title ≤200, description, status, priority, handler — CHECK από τα enums, external_ref ≤100, opened_at, resolved_at, **cost_cents** ≥0, resolution, updated_at· index status+opened_at) και `ticket_note` (ticket_id CASCADE, ts, text, status_from/status_to). docs/03 ενημερώθηκε (`cost` → `cost_cents`).
@@ -12,8 +12,21 @@
 - Ενσωματώσεις: καρτέλα είδους — ενότητα «Βλάβες (n)» + «Νέα βλάβη»· δελτίο A4 — πίνακας βλαβών (έως 10)· ιστορικό — `describe_event` για `ticket`· σελίδα χώρου — «Ενεργές βλάβες», «+ Βλάβη χώρου», «+ Βλάβη θέσης Θn» στη γραμμή θέσης· αρχική — «Ενεργές βλάβες: n»· `locations.is_in_use` μετρά και βλάβες (χώρος με βλάβες δεν διαγράφεται).
 - Τεστ: `tests/test_tickets.py` (23). Σύνολο **744**. Καμία νέα εξάρτηση. Οπτικός έλεγχος σε headless Chrome (καρτέλα βλάβης, λίστα).
 
-## Επόμενο: M6-T02
-- Βιβλίο Συμβάντων (FR-TEC-02, R09): χρονολογική προβολή όλων των γεγονότων/βλαβών (events + ticket_note) με φίλτρα περιόδου/χώρου/τύπου και εκτύπωση. Υποψήφιο: `/tech/log` στον router `tech`, R09 ενεργό στον κατάλογο αναφορών.
+## M6-T02 — Βιβλίο Συμβάντων (FR-TEC-02, R09)
+- **Χωρίς migration.** `app/services/event_log.py`: `KINDS` (ticket, moved, status, created, edited, campaign, import, other — ετικέτες), `DEFAULT_KINDS` (όλα εκτός `import` — εκατοντάδες γραμμές ανά οριστικοποίηση), `event_kind(event)` (τύπος `ticket` → `None`· `origin=import` → import· found/missing → campaign· kt_linked/note → edited· loan/disposed → other), `school_year_start(today)` (1/9).
+- `LogFilters(date_from, date_to, location_id, kinds, q, newest_first, errors)` + `from_query(params, today)`: χωρίς `from` → αρχή σχολικού έτους, `from=` κενό → χωρίς όριο· άκυρη ημερομηνία ή λήξη πριν από έναρξη → `errors[from|to]` (η σελίδα δίνει 422 με `aria-invalid`)· `bounds(tz)` = [00:00 τοπικά του `from`, 00:00 της επόμενης από το `to`) σε UTC· `query_string()` (για XLSX/CSV), `period_label()`.
+- `build_log(session, filters, tz)` → `EventLog(filters, entries, counts, location)` (+ `shown` ≤ `DISPLAY_LIMIT`=2000, `truncated`, `criteria()`). `LogEntry(ts, kind, title, detail, asset, ticket, location, seat, origin, location_ids)` (+ `code`, `what`, `location_name`, `kind_label`).
+  - Events: **τα `ticket` events παραλείπονται** (η βλάβη έρχεται από `ticket`/`ticket_note` — αλλιώς διπλές γραμμές). Τίτλος = ετικέτα τύπου, λεπτομέρειες = `assets.describe_event`, προέλευση = ετικέτα origin.
+  - **Χώρος τη στιγμή του γεγονότος**: `_moves` φέρνει όλες τις μετακινήσεις των ειδών (όχι μόνο της περιόδου) και `_location_at` = «από» της πρώτης μετακίνησης μετά το γεγονός, αλλιώς ο τρέχων. Μετακίνηση: χώρος = νέος, το φίλτρο χώρου την πιάνει και στον παλιό. Η θέση (seat) δείχνεται μόνο όταν ο χώρος είναι ο σημερινός (δεν υπάρχει ιστορικό θέσεων).
+  - Βλάβες: γραμμή «Βλάβη #n — άνοιγμα» (τίτλος, περιγραφή, αρ. αιτήματος) + μία ανά `ticket_note` («Βλάβη #n — Ανοιχτή → Επιλύθηκε» ή «— σημείωση»· στην επίλυση και το κόστος). Χώρος = της βλάβης, προέλευση = φορέας.
+  - Αναζήτηση χωρίς τόνους σε κωδικό, περιγραφή, αρ. αιτήματος, τίτλο, λεπτομέρειες, χώρο.
+- `export_log(log, generated_at, tz)` → φύλλα «Βιβλίο Συμβάντων» (Ημερομηνία με ώρα, Τύπος, Συμβάν, Κωδικός, Αφορά, Χώρος, Λεπτομέρειες, Προέλευση / φορέας), «Ανά τύπο», «Κριτήρια». `exporters/xlsx.py`: στήλη `date` με datetime που έχει ώρα → `DD/MM/YYYY HH:MM`.
+- Web (router `tech`): `GET /tech/log`, `/tech/log.xlsx`, `/tech/log.csv` (ίδια φίλτρα: `from`, `to`, `loc`, `kind` πολλαπλό, `q`, `order=desc`). Template `tech/log.html`: φίλτρα + γρήγορες περίοδοι (σχολικό έτος, 30 ημέρες, όλα — κρατούν τον χώρο), σύνοψη ανά τύπο, πίνακας με γραμμή-κεφαλίδα ανά ημέρα (`tr.log-day`), κεφαλίδα εκτύπωσης (σχολείο, κριτήρια) και γραμμή υπογραφής (`.log-sign`, μόνο στην εκτύπωση). Κουμπί «Βιβλίο Συμβάντων» στη λίστα βλαβών· R09 → `/tech/log` στον κατάλογο.
+- Οπτικός έλεγχος σε headless Chrome (σελίδα + PDF A4), κανένα σφάλμα console.
+- Τεστ: `tests/test_event_log.py` (4). Σύνολο **750**. Καμία νέα εξάρτηση.
+
+## Επόμενο: M6-T03
+- Πρόγραμμα συντήρησης (FR-TEC-03, Π12): επαναλαμβανόμενες εργασίες με επόμενη ημερομηνία, ολοκλήρωση + σημείωση, υπενθυμίσεις στην αρχική. Οι ολοκληρώσεις να μπουν στο Βιβλίο Συμβάντων ως νέο `KINDS["maintenance"]`.
 - Π05 «Αίτημα τεχνικής υποστήριξης» (ticket + asset) έρχεται με τη μηχανή DOCX (M7-T04).
 
 ## Release v0.5.0

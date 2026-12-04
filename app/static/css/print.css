@@ -69,3 +69,11 @@ table.pivot th.vertical { height: 32mm; }
 .floor-map-sheet { page: floormap; break-after: page; page-break-after: always; }
 svg.floor-map { max-height: 170mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .floor-map-table { margin-top: 0; }
+
+/* Βιβλίο Συμβάντων (R09): κεφαλίδα ημέρας μαζί με την πρώτη γραμμή της. */
+.log-head h1 { margin: 1mm 0; }
+.log-head p { margin: 0 0 3mm; font-size: 9.5pt; }
+.log-table { font-size: 9pt; }
+.log-table tr.log-day th { text-align: left; break-after: avoid; page-break-after: avoid; }
+.log-table a { text-decoration: none; }
+.log-sign { margin-top: 8mm; break-inside: avoid; page-break-inside: avoid; }
