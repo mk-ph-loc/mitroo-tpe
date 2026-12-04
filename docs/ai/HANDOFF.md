@@ -1,6 +1,20 @@
 # HANDOFF — τελευταία συνομιλία
 
-**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** Release v0.5.0 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+**Ημ/νία:** 2026-12-04 · **Έκδοση:** 0.6.0.dev0 (τελευταία release 0.5.0) · **Task:** M6-T01 ☑ · M1-T10 ◐ (εκκρεμεί η πρώτη εκτέλεση στο πραγματικό CT από τον χρήστη)
+
+## M6-T01 — βλάβες/αιτήματα (FR-TEC-01)
+- **Migration `0007`**: `ticket` (asset_id/seat_id/location_id όλα NULL + SET NULL, title ≤200, description, status, priority, handler — CHECK από τα enums, external_ref ≤100, opened_at, resolved_at, **cost_cents** ≥0, resolution, updated_at· index status+opened_at) και `ticket_note` (ticket_id CASCADE, ts, text, status_from/status_to). docs/03 ενημερώθηκε (`cost` → `cost_cents`).
+- Enums `TicketStatus` (open, in_progress, resolved, cancelled), `TicketPriority` (low…urgent), `TicketHandler` (self, keplinet, helpdesk, vendor, municipality) με ετικέτες· Jinja globals `ticket_status_label/priority/handler`, φίλτρο `money`.
+- `app/domain/tickets.py`: `TRANSITIONS` (open → in_progress|resolved|cancelled, in_progress → open|resolved|cancelled, resolved/cancelled → open), `can_transition`, `action_label`, `ACTIVE`/`CLOSED`, `parse_cost` («45,50», «1.234,56», «12.50», «€ 30» → λεπτά· όριο 1.000.000 €), `format_cost` («1.234,56 €»), `cost_input`.
+- `app/services/tickets.py`: `Target(asset, seat, location)` + `label`· `resolve_target(asset_code|seat_id|location_id)` (από είδος κρατά και χώρο/θέση εκείνης της στιγμής)· `parse_fields` → `TicketError(message, field)`· `create_ticket` (audit `ticket/create`, event `ticket` `{ticket, action: opened, title}` στο είδος, προαιρετικά `asset_status` μέσω `asset_actions.change_status` με σημείωση «Βλάβη #n»)· `update_ticket` → ετικέτες αλλαγμένων (audit μόνο αυτών)· `change_status(ticket, new, form)` (σημείωση `ticket_note` με from/to, επίλυση: resolution + cost, `resolved_at` σε resolved/cancelled, καθαρίζει σε επανάνοιγμα· event `ticket` `{action: status, from, to}`· προαιρετικά `asset_status`)· `add_note`· `TicketFilters(statuses, location_id, handler, q)` + `from_query` (`scope` = active|all|<status>)· `list_tickets` (ενεργές πρώτα, κατά προτεραιότητα· q αριθμός = #id ή αρ. αιτήματος, αλλιώς κείμενο χωρίς τόνους)· `status_counts`, `open_count`, `asset_tickets`, `location_open_tickets`, `total_cost`.
+- **Η κατάσταση του είδους αλλάζει μόνο αν το επιλέξει ο χρήστης** (προτείνεται «Με βλάβη» στο άνοιγμα από είδος και «Λειτουργικό» στην επίλυση) — έτσι δεν δημιουργούνται κατά λάθος εκκρεμότητες Κτηματολογίου.
+- Web `app/web/tech.py` (μενού «Τεχνικά» ενεργό): `/tech` → `/tech/tickets`· `/tech/tickets` (λίστα + φίλτρα + μετρητές)· `GET/POST /tech/tickets/new` (`?asset=`, `?seat=`, `?location=`· 422 με σφάλμα πεδίου, 404 για άγνωστο στόχο)· `GET/POST /tech/tickets/{id}` (καρτέλα, επεξεργασία)· `POST …/status` (`new` + note/resolution/cost/asset_status) → `#xronologio`· `POST …/notes`. Templates `tech/tickets|ticket_new|ticket_detail|_fields|_macros|not_found.html`. Οι ενέργειες είναι `<details>` με φόρμα (χωρίς JS).
+- Ενσωματώσεις: καρτέλα είδους — ενότητα «Βλάβες (n)» + «Νέα βλάβη»· δελτίο A4 — πίνακας βλαβών (έως 10)· ιστορικό — `describe_event` για `ticket`· σελίδα χώρου — «Ενεργές βλάβες», «+ Βλάβη χώρου», «+ Βλάβη θέσης Θn» στη γραμμή θέσης· αρχική — «Ενεργές βλάβες: n»· `locations.is_in_use` μετρά και βλάβες (χώρος με βλάβες δεν διαγράφεται).
+- Τεστ: `tests/test_tickets.py` (23). Σύνολο **744**. Καμία νέα εξάρτηση. Οπτικός έλεγχος σε headless Chrome (καρτέλα βλάβης, λίστα).
+
+## Επόμενο: M6-T02
+- Βιβλίο Συμβάντων (FR-TEC-02, R09): χρονολογική προβολή όλων των γεγονότων/βλαβών (events + ticket_note) με φίλτρα περιόδου/χώρου/τύπου και εκτύπωση. Υποψήφιο: `/tech/log` στον router `tech`, R09 ενεργό στον κατάλογο αναφορών.
+- Π05 «Αίτημα τεχνικής υποστήριξης» (ticket + asset) έρχεται με τη μηχανή DOCX (M7-T04).
 
 ## Release v0.5.0
 - `__version__ = "0.5.0"`, CHANGELOG `## [0.5.0] – 2026-12-04` (σχήμα `0004 → 0006`). Πακέτο `mitroo-tpe-v0.5.0.zip` (168 αρχεία, 382 KB) με smoke ✔ (commit `chore(release): v0.5.0`).
@@ -8,10 +22,6 @@
 - Σημ. δοκιμών Playwright: σε παράθυρο 1280×720 τα «Εκτός σχεδίου» είναι κάτω από την ορατή περιοχή — το ποντίκι δεν φτάνει εκεί (όχι σφάλμα της εφαρμογής)· χρησιμοποιήστε ύψος ≥ 1000.
 - **Tag `v0.5.0` από τον χρήστη** (`.\deploy-mitroo-tpe.ps1 .\mitroo-tpe-v0.5.0.zip -PushTag`). Στο GitHub δεν υπάρχουν tags ακόμη — αν ο χρήστης σπρώχνει μόνο στο Gitea, για τη δοκιμή αναβάθμισης χτίζεται το παλιό πακέτο από το commit `chore(release): vX.Y.Z` (`git worktree add`).
 - Επόμενη ανάπτυξη: `0.6.0.dev0` (M6 — τεχνική διαχείριση).
-
-## Επόμενο: M6-T01
-- Βλάβες + σημειώσεις (FR-TEC-01: άνοιγμα από καρτέλα είδους ή θέση, κατάσταση Ανοιχτό → Σε εξέλιξη → Επιλύθηκε, φορέας ΚΕΠΛΗΝΕΤ/Helpdesk/προμηθευτής/Δήμος, αρ. αιτήματος, ενέργειες, κόστος). Η καρτέλα είδους έχει ήδη θέση «Βλάβες» (κενή) και ο πίνακας αρχικής κείμενο-θέση «Βλάβες/συντήρηση» — να μπουν αριθμοί.
-- Στο πραγματικό CT (όταν γίνει η εγκατάσταση): κάτοψη εργαστηρίου από το Project (`katopsi-ergastiriou.svg`), θέσεις Θ1–Θ9, τοποθέτηση, δοκιμαστική εκτύπωση χάρτη.
 
 ## M5-T04 — χάρτης θέσεων + εκτύπωση (FR-LOC-05)
 - `plan_positions.floor_map(session, location)` → `FloorMap(location, plan, width, height, pins, seats, unseated)` (+ `radius` = 1,6% της μεγαλύτερης πλευράς, `font`, `code_font`, `unplaced`). `MapPin(marker, cx, cy, codes, more)` σε **απόλυτες μονάδες του σχεδίου** (viewBox)· κωδικοί μόνο για θέσεις, έως `MAX_PIN_CODES`=3 + «+n». `MapRow(marker, assets)`. Το σχέδιο διαβάζεται με `plans.get_plan` (όχι `location.plan` — μένει παλιό στην ίδια συνεδρία μετά από `save_plan`).

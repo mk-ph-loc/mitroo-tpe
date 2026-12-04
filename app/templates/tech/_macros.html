@@ -1,0 +1,13 @@
+{# Κοινά για τις σελίδες βλαβών #}
+{% set ticket_badge = {"open": "danger", "in_progress": "warn", "resolved": "ok", "cancelled": ""} %}
+{% set priority_badge = {"urgent": "danger", "high": "warn", "normal": "", "low": ""} %}
+{% macro target_cell(t, asset_url) -%}
+{%- if t.asset -%}<a class="mono" href="{{ asset_url(t.asset.code) }}">{{ t.asset.code }}</a> {{ t.asset.description }}
+{%- elif t.seat -%}Θέση <strong>{{ t.seat.label }}</strong>
+{%- elif t.location -%}<span class="muted">Ολόκληρος ο χώρος</span>
+{%- else -%}<span class="muted">Γενικό</span>{%- endif -%}
+{%- endmacro %}
+{% macro where_cell(t) -%}
+{%- if t.location -%}<a href="/locations/{{ t.location.id }}">{{ t.location.display_name or t.location.official_name }}</a>{% if t.seat %} · {{ t.seat.label }}{% endif %}
+{%- else -%}<span class="muted">—</span>{%- endif -%}
+{%- endmacro %}

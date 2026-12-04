@@ -1,0 +1,36 @@
+{# Πεδία βλάβης· απαιτεί values (dict ή None), t (Ticket ή None), errors, labels, priorities, handlers, cost_value #}
+{% macro val(name) -%}{%- if values is not none and name in values -%}{{ values[name] }}{%- elif t and name == 'cost' -%}{{ cost_value }}{%- elif t -%}{{ t[name] if t[name] is not none else '' }}{%- endif -%}{%- endmacro %}
+{% macro err(name) %}{% if name in errors %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro inv(name) %}{% if name in errors %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}{% endmacro %}
+<div class="form-grid">
+  <div class="form-field wide">
+    <label for="t-title">{{ labels.title }} *</label>
+    <input id="t-title" name="title" value="{{ val('title') }}" maxlength="200" required placeholder="π.χ. Δεν ανάβει η οθόνη"{{ inv('title') }}>
+    {{ err('title') }}
+  </div>
+  <div class="form-field wide">
+    <label for="t-description">{{ labels.description }}</label>
+    <textarea id="t-description" name="description" rows="4"{{ inv('description') }}>{{ val('description') }}</textarea>
+    {{ err('description') }}
+  </div>
+  <div class="form-field">
+    <label for="t-priority">{{ labels.priority }}</label>
+    {% set cur = val('priority') or 'normal' %}
+    <select id="t-priority" name="priority">{% for v, l in priorities %}<option value="{{ v }}"{% if v == cur %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  </div>
+  <div class="form-field">
+    <label for="t-handler">{{ labels.handler }}</label>
+    {% set cur = val('handler') or 'self' %}
+    <select id="t-handler" name="handler">{% for v, l in handlers %}<option value="{{ v }}"{% if v == cur %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  </div>
+  <div class="form-field">
+    <label for="t-external_ref">{{ labels.external_ref }}</label>
+    <input id="t-external_ref" name="external_ref" value="{{ val('external_ref') }}" maxlength="100" placeholder="π.χ. αρ. αιτήματος Helpdesk"{{ inv('external_ref') }}>
+    {{ err('external_ref') }}
+  </div>
+  <div class="form-field">
+    <label for="t-cost">{{ labels.cost }} (€)</label>
+    <input id="t-cost" name="cost" value="{{ val('cost') }}" inputmode="decimal" maxlength="20" placeholder="π.χ. 45,50"{{ inv('cost') }}>
+    {{ err('cost') }}
+  </div>
+</div>

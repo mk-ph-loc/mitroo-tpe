@@ -500,6 +500,15 @@ def describe_event(session: Session, event: Event) -> str:
         if data.get("parent"):
             parts.append(f"υποστοιχείο του {data['parent']}")
         return " · ".join(parts) + note
+    if event.type == "ticket" and data.get("ticket"):
+        from app.domain.enums import TicketStatus
+
+        labels = {s.value: s.label for s in TicketStatus}
+        text = f"Βλάβη #{data['ticket']} «{data.get('title', '')}»"
+        if data.get("action") == "opened":
+            return text + " — άνοιγμα"
+        old_label = labels.get(data.get("from") or "", "—")
+        return text + f" — {old_label} → {labels.get(data.get('to') or '', '—')}"
     if event.type == "kt_linked" and data.get("kt_code"):
         return f"Σύνδεση με {data['kt_code']} (τοπικός {data.get('local_code') or '—'})"
     if event.type == "moved" and isinstance(data.get("to"), dict):

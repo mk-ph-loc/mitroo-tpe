@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "tech/_macros.html" import target_cell, where_cell with context %}
+{% import "tech/_macros.html" as mx %}
+{% block title %}Βλάβες · Τεχνικά · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Βλάβες και αιτήματα</h1>
+  <p class="toolbar"><a class="button" href="/tech/tickets/new">+ Νέα βλάβη</a></p>
+</div>
+<p class="muted">Ανοιχτές {{ counts.open }} · σε εξέλιξη {{ counts.in_progress }} · επιλύθηκαν {{ counts.resolved }} · ακυρώθηκαν {{ counts.cancelled }}</p>
+
+<form method="get" action="/tech/tickets" class="card filters no-print">
+  <div class="filter-grid">
+    <label>Κατάσταση
+      <select name="scope">
+        <option value="active"{% if filters.scope == 'active' %} selected{% endif %}>Ενεργές (ανοιχτές + σε εξέλιξη)</option>
+        {% for v, l in statuses %}<option value="{{ v }}"{% if filters.scope == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+        <option value="all"{% if filters.scope == 'all' %} selected{% endif %}>Όλες</option>
+      </select></label>
+    <label>Χώρος
+      <select name="location_id"><option value="">Όλοι</option>
+        {% for o in locations %}<option value="{{ o.value }}"{% if o.value == (filters.location_id|string) %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select></label>
+    <label>Φορέας
+      <select name="handler"><option value="">Όλοι</option>
+        {% for v, l in handlers %}<option value="{{ v }}"{% if filters.handler == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select></label>
+    <label>Αναζήτηση
+      <input name="q" value="{{ filters.q }}" placeholder="#, αρ. αιτήματος, κωδικός, κείμενο"></label>
+  </div>
+  <p class="toolbar"><button type="submit">Εφαρμογή</button> <a class="button secondary" href="/tech/tickets">Καθαρισμός</a></p>
+</form>
+
+{% if rows %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th class="num">#</th><th>Τίτλος</th><th>Αφορά</th><th>Χώρος</th><th>Κατάσταση</th><th>Προτεραιότητα</th><th>Φορέας</th><th>Άνοιγμα</th><th class="num">Κόστος</th></tr></thead>
+    <tbody>
+      {% for t in rows %}
+      <tr>
+        <td class="num"><a href="/tech/tickets/{{ t.id }}">#{{ t.id }}</a></td>
+        <td><a href="/tech/tickets/{{ t.id }}">{{ t.title }}</a>{% if t.external_ref %} <span class="muted">({{ t.external_ref }})</span>{% endif %}</td>
+        <td>{{ target_cell(t, asset_url) }}</td>
+        <td>{{ where_cell(t) }}</td>
+        <td><span class="badge {{ mx.ticket_badge[t.status] }}">{{ ticket_status_label(t.status) }}</span></td>
+        <td>{% if t.priority in ('high', 'urgent') %}<span class="badge {{ mx.priority_badge[t.priority] }}">{{ ticket_priority_label(t.priority) }}</span>{% else %}{{ ticket_priority_label(t.priority) }}{% endif %}</td>
+        <td>{{ ticket_handler_label(t.handler) }}</td>
+        <td class="nowrap">{{ t.opened_at|date }}</td>
+        <td class="num nowrap">{{ t.cost_cents|money }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted">{{ rows|length }} βλάβες{% if total_cost and total_cost != '0,00 €' %} · συνολικό κόστος {{ total_cost }}{% endif %}.</p>
+{% else %}<p class="muted">Καμία βλάβη με αυτά τα κριτήρια.</p>{% endif %}
+{% endblock %}

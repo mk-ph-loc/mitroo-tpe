@@ -55,7 +55,7 @@
     <p>Τελευταία οριστική: <strong>{{ board.snapshot.inventory_no }} / {{ board.snapshot.inventory_date|date }}</strong>.</p>
     {% else %}<p class="muted">Δεν έχει εισαχθεί απογραφή.</p>{% endif %}
     <p>Εκκρεμότητες Κτηματολογίου: <a href="/inventory/pending"><strong>{{ board.pending_open }}</strong></a></p>
-    <p class="muted">Βλάβες/συντήρηση: v0.6.</p>
+    <p>Ενεργές βλάβες: <a href="/tech/tickets"><strong>{{ board.tickets_open }}</strong></a></p>
     <h2>Αντίγραφα ασφαλείας</h2>
     {% if board.backup.latest %}
     <p>Τελευταίο: {{ board.backup.latest.created|datetime }} ({{ board.backup.age_text }}) · σύνολο {{ board.backup.count }}.</p>

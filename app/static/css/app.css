@@ -390,3 +390,14 @@ ul.recent li { margin-bottom: 0.3rem; }
 .check-table tr.blank td { height: 7mm; }
 .up { color: #2e7d32; font-size: 0.85em; }
 .down { color: #c62828; font-size: 0.85em; }
+
+/* ── Βλάβες (M6-T01) ── */
+.ticket-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start; }
+.ticket-actions details { flex: 0 1 auto; }
+.ticket-actions details[open] { flex: 1 1 100%; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0.8rem; }
+.ticket-actions summary { list-style: none; cursor: pointer; }
+.ticket-actions summary::-webkit-details-marker { display: none; }
+ol.timeline { list-style: none; padding-left: 0; margin: 0 0 0.8rem; }
+ol.timeline li { padding: 0.3rem 0 0.3rem 0.8rem; border-left: 3px solid var(--border); }
+.ticket-actions form label, #xronologio form label { display: block; margin-bottom: 0.2rem; }
+.ticket-actions form textarea, .ticket-actions form input, #xronologio form textarea { width: 100%; max-width: 40rem; }

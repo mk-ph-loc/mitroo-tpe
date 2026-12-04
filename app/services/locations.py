@@ -14,7 +14,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.db.models import Asset, AuditLog, CampaignCheck, Event, Location, Seat
+from app.db.models import Asset, AuditLog, CampaignCheck, Event, Location, Seat, Ticket
 from app.domain.enums import AssetStatus, EventOrigin, EventType
 from app.domain.text import clean, sort_key
 
@@ -164,7 +164,10 @@ def is_in_use(session: Session, location: Location) -> bool:
             | (CampaignCheck.found_location_id == location.id)
         )
     )
-    return bool(session.scalar(used))
+    if session.scalar(used):
+        return True
+    tickets = select(func.count()).select_from(Ticket).where(Ticket.location_id == location.id)
+    return bool(session.scalar(tickets))
 
 
 def delete_location(session: Session, location: Location) -> None:

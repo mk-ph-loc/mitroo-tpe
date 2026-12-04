@@ -112,6 +112,32 @@ class PendingKind(_Labeled):
     MISSING = "missing"
 
 
+class TicketStatus(_Labeled):
+    """Κατάσταση βλάβης/αιτήματος (FR-TEC-01)· η σειρά είναι η σειρά εμφάνισης."""
+
+    OPEN = "open"
+    IN_PROGRESS = "in_progress"
+    RESOLVED = "resolved"
+    CANCELLED = "cancelled"
+
+
+class TicketPriority(_Labeled):
+    LOW = "low"
+    NORMAL = "normal"
+    HIGH = "high"
+    URGENT = "urgent"
+
+
+class TicketHandler(_Labeled):
+    """Ποιος χειρίζεται τη βλάβη (FR-TEC-01)."""
+
+    SELF = "self"
+    KEPLINET = "keplinet"
+    HELPDESK = "helpdesk"
+    VENDOR = "vendor"
+    MUNICIPALITY = "municipality"
+
+
 # Ζεύγη (μέλος, ετικέτα). Όχι dict με κλειδί το μέλος: τα StrEnum με ίδια τιμή σε διαφορετικές
 # κλάσεις (π.χ. EventType.STATUS και PendingKind.STATUS) θα συγκρούονταν.
 _LABEL_PAIRS: tuple[tuple[StrEnum, str], ...] = (
@@ -169,6 +195,19 @@ _LABEL_PAIRS: tuple[tuple[StrEnum, str], ...] = (
     (PendingKind.LOCAL, "Τοπικά είδη"),
     (PendingKind.DISPOSED, "Αποσυρμένα"),
     (PendingKind.MISSING, "Δεν βρέθηκαν"),
+    (TicketStatus.OPEN, "Ανοιχτή"),
+    (TicketStatus.IN_PROGRESS, "Σε εξέλιξη"),
+    (TicketStatus.RESOLVED, "Επιλύθηκε"),
+    (TicketStatus.CANCELLED, "Ακυρώθηκε"),
+    (TicketPriority.LOW, "Χαμηλή"),
+    (TicketPriority.NORMAL, "Κανονική"),
+    (TicketPriority.HIGH, "Υψηλή"),
+    (TicketPriority.URGENT, "Επείγουσα"),
+    (TicketHandler.SELF, "Υπεύθυνος εργαστηρίου"),
+    (TicketHandler.KEPLINET, "ΚΕΠΛΗΝΕΤ"),
+    (TicketHandler.HELPDESK, "Helpdesk ΠΣΔ"),
+    (TicketHandler.VENDOR, "Προμηθευτής / συνεργείο"),
+    (TicketHandler.MUNICIPALITY, "Δήμος"),
 )
 _LABELS: dict[tuple[type, str], str] = {(type(k), k.value): v for k, v in _LABEL_PAIRS}
 

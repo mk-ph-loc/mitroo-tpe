@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "tech/_macros.html" import target_cell, where_cell with context %}
+{% import "tech/_macros.html" as mx %}
+{% block title %}Βλάβη #{{ t.id }} · Τεχνικά · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/tech/tickets">Βλάβες</a> › #{{ t.id }}</p>
+<div class="page-head">
+  <h1>#{{ t.id }} {{ t.title }}</h1>
+  <p class="toolbar"><span class="badge {{ mx.ticket_badge[t.status] }}">{{ ticket_status_label(t.status) }}</span></p>
+</div>
+
+<section class="card">
+  <dl class="fields two-col">
+    <div class="field"><dt>Αφορά</dt><dd>{{ target_cell(t, asset_url) }}{% if t.asset %} <span class="muted">({{ status_label(t.asset.status) }})</span>{% endif %}</dd></div>
+    <div class="field"><dt>Χώρος</dt><dd>{{ where_cell(t) }}</dd></div>
+    <div class="field"><dt>{{ labels.priority }}</dt><dd>{{ ticket_priority_label(t.priority) }}</dd></div>
+    <div class="field"><dt>{{ labels.handler }}</dt><dd>{{ ticket_handler_label(t.handler) }}</dd></div>
+    <div class="field"><dt>{{ labels.external_ref }}</dt><dd>{{ t.external_ref or '—' }}</dd></div>
+    <div class="field"><dt>Άνοιγμα</dt><dd>{{ t.opened_at|datetime }}</dd></div>
+    {% if t.resolved_at %}<div class="field"><dt>{{ 'Επίλυση' if t.status == 'resolved' else 'Κλείσιμο' }}</dt><dd>{{ t.resolved_at|datetime }}</dd></div>{% endif %}
+    <div class="field"><dt>{{ labels.cost }}</dt><dd>{{ t.cost_cents|money or '—' }}</dd></div>
+  </dl>
+  {% if t.description %}<h2>{{ labels.description }}</h2><p class="notes">{{ t.description }}</p>{% endif %}
+  {% if t.resolution %}<h2>{{ labels.resolution }}</h2><p class="notes">{{ t.resolution }}</p>{% endif %}
+</section>
+
+<section class="card no-print" id="energeies">
+  <h2>Ενέργειες</h2>
+  <div class="ticket-actions">
+  {% for new, label in actions %}
+  <details{% if errors.get('status_' ~ new) %} open{% endif %}>
+    <summary class="button{% if new == 'cancelled' or (t.status == 'in_progress' and new == 'open') %} secondary{% endif %}">{{ label }}</summary>
+    <form method="post" action="/tech/tickets/{{ t.id }}/status" class="edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="new" value="{{ new }}">
+      {% if new == 'resolved' %}
+      <p><label for="r-res">Τι έγινε (επίλυση)</label><textarea id="r-res" name="resolution" rows="3">{{ t.resolution or '' }}</textarea></p>
+      <p><label for="r-cost">{{ labels.cost }} (€)</label><input id="r-cost" name="cost" value="{{ cost_value }}" inputmode="decimal" maxlength="20" placeholder="π.χ. 45,50"></p>
+      {% else %}
+      <p><label for="n-{{ new }}">Σημείωση (προαιρετικά)</label><textarea id="n-{{ new }}" name="note" rows="2"></textarea></p>
+      {% endif %}
+      {% if t.asset %}
+      {% set sug = suggested.get(new, '') %}
+      <p><label for="as-{{ new }}">{{ labels.asset_status }} {{ t.asset.code }}</label>
+        <select id="as-{{ new }}" name="asset_status"><option value="">— χωρίς αλλαγή ({{ status_label(t.asset.status) }}) —</option>
+          {% for v, l in asset_statuses %}<option value="{{ v }}"{% if v == sug and v != t.asset.status %} selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select></p>
+      {% endif %}
+      <p><button type="submit">{{ label }}</button></p>
+    </form>
+  </details>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="card" id="xronologio">
+  <h2>Χρονολόγιο</h2>
+  <ol class="timeline">
+    <li><span class="muted">{{ t.opened_at|datetime }}</span> — Άνοιγμα</li>
+    {% for n in t.notes %}
+    <li><span class="muted">{{ n.ts|datetime }}</span> —
+      {% if n.status_to %}<strong>{{ ticket_status_label(n.status_from) }} → {{ ticket_status_label(n.status_to) }}</strong>{% if n.text %}: {% endif %}{% endif %}
+      {% if n.text %}<span class="notes">{{ n.text }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  <form method="post" action="/tech/tickets/{{ t.id }}/notes" class="no-print">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p><label for="n-text">Νέα σημείωση / ενέργεια</label>
+      <textarea id="n-text" name="note" rows="2" maxlength="2000" required placeholder="π.χ. Ήρθε τεχνικός, άλλαξε τροφοδοτικό"></textarea></p>
+    <p><button type="submit">Προσθήκη σημείωσης</button></p>
+  </form>
+</section>
+
+<details class="card no-print" id="stoixeia"{% if errors %} open{% endif %}>
+  <summary><strong>Επεξεργασία στοιχείων</strong></summary>
+  <form method="post" action="/tech/tickets/{{ t.id }}" class="edit-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% include "tech/_fields.html" %}
+    <p><button type="submit">Αποθήκευση</button></p>
+  </form>
+</details>
+{% endblock %}

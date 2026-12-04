@@ -98,6 +98,17 @@
 
   <section>
     <h2>Βλάβες</h2>
+    {% if tickets %}
+    <table>
+      <thead><tr><th>#</th><th>Άνοιγμα</th><th>Τίτλος</th><th>Κατάσταση</th><th>Φορέας / αρ. αιτήματος</th><th>Κόστος</th></tr></thead>
+      <tbody>
+        {% for t in tickets[:10] %}
+        <tr><td>{{ t.id }}</td><td class="nowrap">{{ t.opened_at|date }}</td><td>{{ t.title }}{% if t.resolution %} — {{ t.resolution }}{% endif %}</td>
+          <td>{{ ticket_status_label(t.status) }}</td><td>{{ ticket_handler_label(t.handler) }}{% if t.external_ref %} / {{ t.external_ref }}{% endif %}</td><td class="nowrap">{{ t.cost_cents|money }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
     <p class="blank-lines">&nbsp;</p>
   </section>
 

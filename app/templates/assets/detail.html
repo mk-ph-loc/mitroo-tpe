@@ -205,7 +205,28 @@
 </section>
 
 <section id="logismiko" class="card"><h2>Λογισμικό</h2>{{ coming("v0.6") }}</section>
-<section id="vlaves" class="card"><h2>Βλάβες</h2>{{ coming("v0.6") }}</section>
+<section id="vlaves" class="card">
+  <h2>Βλάβες ({{ tickets|length }})</h2>
+  {% if tickets %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th class="num">#</th><th>Τίτλος</th><th>Κατάσταση</th><th>Φορέας</th><th>Άνοιγμα</th><th>Επίλυση</th><th class="num">Κόστος</th></tr></thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr><td class="num"><a href="/tech/tickets/{{ t.id }}">#{{ t.id }}</a></td>
+          <td><a href="/tech/tickets/{{ t.id }}">{{ t.title }}</a></td>
+          <td>{{ ticket_status_label(t.status) }}</td>
+          <td>{{ ticket_handler_label(t.handler) }}</td>
+          <td class="nowrap">{{ t.opened_at|date }}</td>
+          <td class="nowrap">{{ t.resolved_at|date if t.status == 'resolved' else '' }}</td>
+          <td class="num nowrap">{{ t.cost_cents|money }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">Καμία βλάβη.</p>{% endif %}
+  <p class="toolbar"><a class="button secondary" href="/tech/tickets/new?asset={{ a.code|urlencode }}">+ Νέα βλάβη</a></p>
+</section>
 
 <section id="istoriko" class="card">
   <h2>Ιστορικό</h2>

@@ -23,7 +23,11 @@ from app.domain.enums import (
     ComponentOrigin,
     EventOrigin,
     EventType,
+    TicketHandler,
+    TicketPriority,
+    TicketStatus,
 )
+from app.domain.tickets import format_cost
 from app.web.menu import MAIN_MENU, SEARCH_ACTION, active_key
 
 APP_DIR = Path(__file__).resolve().parent.parent
@@ -82,9 +86,13 @@ templates.env.globals.update(
     event_origin_label=_labeler(EventOrigin),
     campaign_state_label=_labeler(CampaignState),
     result_label=_labeler(CheckResult),
+    ticket_status_label=_labeler(TicketStatus),
+    ticket_priority_label=_labeler(TicketPriority),
+    ticket_handler_label=_labeler(TicketHandler),
 )
 templates.env.filters["date"] = _date_filter
 templates.env.filters["datetime"] = _datetime_filter
+templates.env.filters["money"] = format_cost
 
 
 def get_settings_dep(request: Request) -> Settings:

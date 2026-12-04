@@ -19,6 +19,7 @@ from app.services import locations as ls
 from app.services import plan_positions as pp
 from app.services import plans
 from app.services.attachments import discard_file
+from app.services.tickets import location_open_tickets
 from app.web.deps import flash, get_db, get_settings_dep, render
 
 router = APIRouter()
@@ -98,6 +99,7 @@ def _detail(
             "in_use": ls.is_in_use(db, location),
             "plan": location.plan,
             "markers": pp.markers(db, location),
+            "open_tickets": location_open_tickets(db, location),
         },
         status,
     )

@@ -38,6 +38,9 @@ from app.domain.enums import (
     PendingKind,
     SnapshotSource,
     SnapshotState,
+    TicketHandler,
+    TicketPriority,
+    TicketStatus,
 )
 
 
@@ -441,3 +444,64 @@ class FloorPlan(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
     location: Mapped[Location | None] = relationship(back_populates="plan")
+
+
+class Ticket(Base):
+    """Βλάβη/αίτημα τεχνικής υποστήριξης (FR-TEC-01, M6-T01, migration `0007`).
+
+    Αφορά είδος, θέση ή χώρο (ή κανένα — γενικό αίτημα, π.χ. δίκτυο). Όταν ανοίγει από είδος
+    κρατά και τον χώρο/θέση εκείνης της στιγμής. Κόστος σε λεπτά του ευρώ (`cost_cents`).
+    """
+
+    __tablename__ = "ticket"
+    __table_args__ = (
+        check_in("status", TicketStatus.values(), name="status"),
+        check_in("priority", TicketPriority.values(), name="priority"),
+        check_in("handler", TicketHandler.values(), name="handler"),
+        CheckConstraint("cost_cents IS NULL OR cost_cents >= 0", name="cost_not_negative"),
+        Index("ix_ticket_status_opened", "status", "opened_at"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    asset_id: Mapped[int | None] = mapped_column(
+        ForeignKey("asset.id", ondelete="SET NULL"), index=True
+    )
+    seat_id: Mapped[int | None] = mapped_column(
+        ForeignKey("seat.id", ondelete="SET NULL"), index=True
+    )
+    location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("location.id", ondelete="SET NULL"), index=True
+    )
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20), default=TicketStatus.OPEN.value)
+    priority: Mapped[str] = mapped_column(String(10), default=TicketPriority.NORMAL.value)
+    handler: Mapped[str] = mapped_column(String(20), default=TicketHandler.SELF.value)
+    external_ref: Mapped[str | None] = mapped_column(String(100))
+    opened_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    cost_cents: Mapped[int | None] = mapped_column(Integer)
+    resolution: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+    asset: Mapped[Asset | None] = relationship()
+    seat: Mapped[Seat | None] = relationship()
+    location: Mapped[Location | None] = relationship()
+    notes: Mapped[list[TicketNote]] = relationship(
+        back_populates="ticket", cascade="all, delete-orphan", order_by="TicketNote.ts"
+    )
+
+
+class TicketNote(Base):
+    """Σημείωση/ενέργεια σε βλάβη· οι αλλαγές κατάστασης γράφονται με `status_from/to`."""
+
+    __tablename__ = "ticket_note"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticket_id: Mapped[int] = mapped_column(ForeignKey("ticket.id", ondelete="CASCADE"), index=True)
+    ts: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    text: Mapped[str | None] = mapped_column(Text)
+    status_from: Mapped[str | None] = mapped_column(String(20))
+    status_to: Mapped[str | None] = mapped_column(String(20))
+
+    ticket: Mapped[Ticket] = relationship(back_populates="notes")

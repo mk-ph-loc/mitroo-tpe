@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Νέα βλάβη · Τεχνικά · Μητρώο ΤΠΕ{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/tech/tickets">Βλάβες</a> › Νέα</p>
+<h1>Νέα βλάβη</h1>
+{% if 'target' in errors %}<p role="alert" class="flash">{{ errors.target }}</p>{% endif %}
+<form method="post" action="/tech/tickets/new" class="card edit-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% set t = none %}{% set cost_value = '' %}
+  <p>Αφορά: <strong>{{ target.label }}</strong>
+    {% if target.asset %}<input type="hidden" name="asset" value="{{ target.asset.code }}">
+      {% if target.location %}<span class="muted">· {{ target.location.official_name }}{% if target.seat %} · θέση {{ target.seat.label }}{% endif %}</span>{% endif %}
+    {% elif target.seat %}<input type="hidden" name="seat" value="{{ target.seat.id }}">{% endif %}</p>
+  {% if not target.asset and not target.seat %}
+  <div class="form-grid">
+    <div class="form-field">
+      <label for="t-location">Χώρος</label>
+      <select id="t-location" name="location"><option value="">— Γενικό αίτημα —</option>
+        {% set cur = (values.location or (target.location.id if target.location else ''))|string %}
+        {% for o in locations %}<option value="{{ o.value }}"{% if o.value == cur %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>
+      <p class="muted">Για βλάβη συγκεκριμένου είδους, ανοίξτε τη από την καρτέλα του.</p>
+    </div>
+  </div>
+  {% endif %}
+  {% include "tech/_fields.html" %}
+  {% if target.asset %}
+  <p><label for="t-asset_status">{{ labels.asset_status }}</label>
+    <select id="t-asset_status" name="asset_status"><option value="">— χωρίς αλλαγή ({{ status_label(target.asset.status) }}) —</option>
+      {% for v, l in asset_statuses %}<option value="{{ v }}"{% if values.get('asset_status') == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select></p>
+  {% endif %}
+  <p><button type="submit">Καταχώριση</button></p>
+</form>
+{% endblock %}
